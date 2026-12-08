@@ -1,0 +1,1035 @@
+
+<style>
+#hmAgentLaunch{position:fixed;bottom:67px;right:12px;z-index:90;min-height:44px;background:#3648b8;color:#fff;border:1px solid #5364d8;border-radius:22px;padding:8px 15px;font-weight:700;box-shadow:0 6px 20px #0003}
+#hmAgentDialog{--ha-ink:#17213c;--ha-muted:#5c667d;--ha-line:#e4e7ef;--ha-accent:#414fc5;position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;padding:0;border:0;border-radius:0;background:#fff;color:var(--ha-ink);font:14px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden;color-scheme:light}
+#hmAgentDialog[open]{display:flex;flex-direction:column}#hmAgentDialog::backdrop{background:#0f172a99}#hmAgentDialog *{box-sizing:border-box}#hmAgentDialog [hidden]{display:none!important}
+#hmAgentDialog button{font:inherit;cursor:pointer;background:white;color:var(--ha-ink);border:1px solid var(--ha-line);border-radius:10px;padding:9px 13px;min-height:40px;line-height:1.35;box-shadow:none}#hmAgentDialog button:hover{background:#f4f5fb;border-color:#bbc4e8}#hmAgentDialog button:disabled{opacity:.52;cursor:not-allowed}#hmAgentDialog button:focus-visible,#hmAgentDialog textarea:focus-visible,#hmAgentDialog select:focus-visible,#hmAgentDialog input:focus-visible,#hmAgentDialog summary:focus-visible{outline:2px solid #5164e0;outline-offset:3px}
+#hmAgentDialog .ha-head{height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;border-bottom:1px solid var(--ha-line);flex:none;background:#fff}#hmAgentDialog .ha-brand{display:flex;gap:12px;align-items:center;min-width:0}#hmAgentDialog .ha-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:#eef0ff;color:var(--ha-accent);font-size:25px}#hmAgentDialog h2{margin:0;color:var(--ha-ink);font-size:20px;letter-spacing:-.04em;line-height:1.25}#hmAgentDialog p{margin:0;line-height:1.55}#hmAgentDialog small{font-size:12px;color:var(--ha-muted);line-height:1.5;overflow-wrap:anywhere}#hmAgentDialog .ha-header-actions{display:flex;align-items:center;gap:8px}#hmAgentDialog .ha-body{flex:1;min-height:0;display:grid;grid-template-columns:224px minmax(0,1fr);position:relative}#hmAgentDialog .ha-body.ha-config-open{grid-template-columns:224px minmax(0,1fr) 310px}
+#hmAgentDialog .ha-rail{min-height:0;overflow:auto;background:#f8f9fc;border-right:1px solid var(--ha-line);padding:24px 16px;display:flex;flex-direction:column;gap:16px}#hmAgentDialog .ha-rail>button{width:100%;text-align:left}#hmAgentDialog .ha-rail-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ha-muted)}#hmAgentDialog .ha-current{padding:10px;border-radius:9px;background:#eceffd;color:#3543a3;overflow-wrap:anywhere;font-weight:600}#hmAgentDialog .ha-rail-footer{margin-top:auto;display:grid;gap:12px}#hmAgentDialog .ha-rail details{border-top:1px solid var(--ha-line);padding-top:12px}#hmAgentDialog summary{cursor:pointer;font-weight:600}
+#hmAgentDialog .ha-main{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff}#hmAgentDialog .ha-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:32px clamp(16px,5vw,64px) 20px}#hmAgentDialog .ha-content{width:min(100%,760px);margin:0 auto;min-width:0}#hmAgentDialog .ha-scroll.ha-empty .ha-content{margin:auto}#hmAgentDialog .ha-welcome{text-align:center;padding:20px 0 32px}#hmAgentDialog .ha-welcome-mark{width:66px;height:66px;border-radius:23px;background:#eef0ff;color:var(--ha-accent);font-size:40px;margin:0 auto 20px;display:grid;place-items:center}#hmAgentDialog .ha-welcome h3{margin:0 0 6px;font-size:clamp(25px,3vw,36px);line-height:1.2;letter-spacing:-.045em;color:var(--ha-ink)}#hmAgentDialog .ha-welcome p{color:var(--ha-muted);font-size:16px}#hmAgentDialog .ha-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:26px auto 0;max-width:640px}#hmAgentDialog .ha-shortcuts button{text-align:left;display:flex;flex-direction:column;gap:5px;border:1px solid var(--ha-line);border-radius:14px;padding:15px;min-height:80px}#hmAgentDialog .ha-shortcuts strong{font-size:14px;color:var(--ha-ink)}#hmAgentDialog .ha-shortcuts small{font-size:12px}#hmAgentDialog .ha-log{display:flex;flex-direction:column;gap:24px;min-width:0}#hmAgentDialog .ha-msg{max-width:100%;overflow-wrap:anywhere;line-height:1.7;font-size:15px}#hmAgentDialog .ha-msg>small{display:block;font-weight:600;margin-bottom:8px;color:var(--ha-muted)}#hmAgentDialog .ha-msg>div{white-space:pre-wrap}#hmAgentDialog .ha-user{align-self:flex-end;background:#f0f2ff;color:#25305a;border-radius:20px 20px 5px 20px;padding:12px 17px;max-width:85%}#hmAgentDialog .ha-user>small{font-size:11px;margin:0 0 3px}#hmAgentDialog .ha-assistant{align-self:stretch;padding:0 0 6px 38px;position:relative}#hmAgentDialog .ha-assistant:before{content:'✦';position:absolute;left:0;top:0;width:28px;height:28px;background:#eef0ff;color:var(--ha-accent);border-radius:9px;display:grid;place-items:center;font-size:18px}#hmAgentDialog .ha-agenda{border:1px solid var(--ha-line);border-radius:14px;margin:14px 0;padding:14px;background:#fbfcff}#hmAgentDialog .ha-agenda h4{margin:0 0 8px;font-size:14px;color:var(--ha-ink)}#hmAgentDialog .ha-agenda-row{display:flex;gap:12px;align-items:baseline;border-top:1px solid var(--ha-line);padding:9px 0;white-space:normal}#hmAgentDialog .ha-agenda-time{font-variant-numeric:tabular-nums;flex:0 0 66px;color:var(--ha-accent);font-weight:600;font-size:13px}#hmAgentDialog .ha-agenda-note{white-space:normal;font-size:12px;color:var(--ha-muted)}
+#hmAgentDialog .ha-bottom{flex:none;padding:12px clamp(16px,5vw,64px) 14px;background:white;border-top:1px solid #f1f2f6}#hmAgentDialog .ha-bottom-inner{max-width:760px;margin:auto}#hmAgentDialog .ha-status{font-size:12px;color:var(--ha-muted);min-height:0;margin:0 0 6px;overflow-wrap:anywhere}#hmAgentDialog .ha-status:empty{display:none}#hmAgentDialog .ha-composer{border:1px solid #cfd5e5;border-radius:18px;padding:11px 12px 9px;background:#fff;box-shadow:0 3px 14px #25305a0a}#hmAgentDialog textarea{width:100%;min-height:54px;max-height:140px;resize:vertical;background:#fff;color:var(--ha-ink);border:0;border-radius:8px;padding:5px 7px;font:inherit;box-shadow:none}#hmAgentDialog textarea::placeholder{color:#69748a}#hmAgentDialog .ha-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#hmAgentDialog .ha-send{background:#414fc5;color:white;border-color:#414fc5;min-width:44px;font-weight:650}#hmAgentDialog .ha-send:hover{background:#303da8;color:white}#hmAgentDialog .ha-mode-btn{color:#3643a5;background:#f5f6ff;font-size:12px;text-align:left}#hmAgentDialog .ha-disclaimer{display:block;text-align:center;margin-top:8px}
+#hmAgentDialog .ha-config{background:#fafbfe;border-left:1px solid var(--ha-line);padding:22px 18px;overflow:auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}#hmAgentDialog .ha-config-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#hmAgentDialog .ha-config h3{margin:0;font-size:16px}#hmAgentDialog label{display:grid;gap:6px;font-size:12px;color:var(--ha-ink)}#hmAgentDialog input:not([type=checkbox]),#hmAgentDialog select{width:100%;min-width:0;background:white;color:var(--ha-ink);border:1px solid #cfd5e5;border-radius:9px;padding:9px;box-sizing:border-box;font:inherit}#hmAgentDialog .ha-consent{display:flex;align-items:flex-start;gap:9px;line-height:1.5}#hmAgentDialog input[type=checkbox]{accent-color:#414fc5;width:17px;height:17px;flex:none;margin-top:2px}#hmAgentDialog .ha-config .ha-status{padding:12px;background:white;border:1px solid var(--ha-line);border-radius:10px}#hmAgentDialog .ha-grid{display:grid;grid-template-columns:1fr;gap:8px}#hmAgentDialog .ha-draft{padding:15px;border:1px solid #cbd2ff;border-radius:14px;margin:18px 0;background:#f7f8ff}#hmAgentDialog .ha-draft strong{display:block;overflow-wrap:anywhere}#hmAgentDialog .ha-draft p{margin:8px 0}#hmAgentDialog .ha-draft button{margin:4px 6px 0 0}#hmAgentDialog .ha-mobile-new{display:none}
+@media(max-width:1050px){#hmAgentDialog .ha-body,#hmAgentDialog .ha-body.ha-config-open{grid-template-columns:180px minmax(0,1fr)}#hmAgentDialog .ha-config{position:absolute;right:0;top:0;bottom:0;width:min(340px,100%);z-index:4;box-shadow:-12px 0 35px #19224b20}#hmAgentDialog .ha-scroll,#hmAgentDialog .ha-bottom{padding-left:22px;padding-right:22px}}
+@media(max-width:650px){#hmAgentDialog .ha-head{height:64px;padding:0 12px;gap:6px}#hmAgentDialog h2{font-size:17px}#hmAgentDialog .ha-brand small{display:none}#hmAgentDialog .ha-mark{width:33px;height:33px;border-radius:10px;font-size:20px}#hmAgentDialog .ha-header-actions{gap:4px}#hmAgentDialog .ha-header-actions button{padding:7px;min-height:40px;font-size:12px}#hmAgentDialog .ha-body,#hmAgentDialog .ha-body.ha-config-open{grid-template-columns:minmax(0,1fr)}#hmAgentDialog .ha-rail{display:none}#hmAgentDialog .ha-mobile-new{display:inline-block}#hmAgentDialog .ha-scroll{padding:18px 13px 10px}#hmAgentDialog .ha-bottom{padding:8px 12px 10px}#hmAgentDialog .ha-welcome{padding:8px 0 20px}#hmAgentDialog .ha-shortcuts{gap:8px;margin-top:18px}#hmAgentDialog .ha-shortcuts button{padding:10px;min-height:75px}#hmAgentDialog .ha-assistant{padding-left:33px}#hmAgentDialog .ha-msg{font-size:14px}#hmAgentDialog .ha-disclaimer{font-size:11px}#hmAgentLaunch{bottom:76px;font-size:12px}}
+
+
+#hmAgentDialog .ha-action-version{border-top:1px solid #dfe3f6;padding:10px 0;margin-top:8px}#hmAgentDialog .ha-action-version p{margin:4px 0}#hmAgentDialog .ha-action-version small{display:block}#hmAgentDialog .ha-draft details p{max-height:140px;overflow:auto;overflow-wrap:anywhere}#hmAgentDialog .ha-voice-controls{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap}#hmAgentDialog button.ha-voice-button{display:grid;place-items:center;min-width:40px;width:40px;height:40px;padding:8px;border-radius:12px;color:#535d79}#hmAgentDialog button.ha-voice-active{background:#eef0ff;border-color:#aab2ee;color:#414fc5}#hmAgentDialog .ha-voice-status{flex:1 1 90px;min-width:0;font-size:11px;color:var(--ha-muted);overflow-wrap:anywhere;line-height:1.35}#hmAgentDialog .ha-voice-status:empty{display:none}#hmAgentDialog button.ha-read-aloud{min-height:30px;min-width:30px;padding:4px 8px;display:inline-grid;place-items:center;color:#5d6682;margin-top:8px;border:0;background:transparent}#hmAgentDialog .ha-rail{gap:12px}#hmAgentDialog .ha-history-list{display:grid;gap:4px}#hmAgentDialog .ha-history-list button{width:100%;text-align:left;background:transparent;border:1px solid transparent;font-size:12px;min-height:44px;padding:8px;overflow-wrap:anywhere}#hmAgentDialog .ha-history-list button:hover,#hmAgentDialog .ha-history-list button[aria-current="true"]{background:#e8ecfd;border-color:#dbe1fa;color:#3543a3}#hmAgentDialog .ha-history-list small{display:block;font-size:11px}#hmAgentDialog .ha-memory-note{padding:9px 0;border-top:1px solid var(--ha-line);font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}#hmAgentDialog .ha-memory-note button{display:block;font-size:11px;min-height:32px;margin-top:6px;padding:5px 8px}#hmAgentDialog .ha-memory-actions{display:flex;flex-wrap:wrap;gap:6px}#hmAgentDialog .ha-memory-actions button{font-size:11px;padding:5px 8px;min-height:34px}#hmAgentDialog .ha-memory-state{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:11px;color:var(--ha-muted)}#hmAgentDialog .ha-memory-state button{font-size:11px;min-height:32px;padding:5px 8px}#hmAgentDialog .ha-note-form{display:grid;gap:6px;margin:10px 0}#hmAgentDialog .ha-note-form textarea{border:1px solid #cfd5e5;min-height:70px;font-size:12px}#hmAgentDialog .ha-note-selection{max-height:210px;overflow:auto;display:grid;gap:8px}#hmAgentDialog .ha-mobile-history{display:none}#hmAgentDialog .ha-search-form{display:flex;gap:4px}#hmAgentDialog .ha-search-form input{font-size:12px}#hmAgentDialog .ha-search-form button{padding:6px;font-size:11px}#hmAgentDialog .ha-memory-error{color:#a12739;font-weight:600}
+@media(max-width:650px){#hmAgentDialog .ha-mobile-history{display:inline-block}#hmAgentDialog .ha-body.ha-history-open .ha-rail{display:flex;position:absolute;inset:0 auto 0 0;width:min(310px,100%);z-index:5;box-shadow:12px 0 35px #19224b20}#hmAgentDialog .ha-head h2{font-size:15px}#hmAgentDialog .ha-header-actions button{font-size:11px;padding:6px}}
+#hmAgentDialog .ha-bottom .ha-draft{margin:0 0 8px;padding:10px 12px;max-width:100%;display:flex;flex-direction:column;gap:6px}#hmAgentDialog .ha-draft-summary{max-height:min(28vh,230px);overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}#hmAgentDialog .ha-draft-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#hmAgentDialog .ha-draft-actions button{margin:0;min-height:44px}#hmAgentDialog .ha-draft-feedback{display:block;color:#535d79;font-size:12px}#hmAgentDialog .ha-draft-actions .ha-send{flex:1}#hmAgentDialog .ha-bottom-inner{min-width:0}@media(max-height:500px){#hmAgentDialog .ha-draft-summary{max-height:18vh}}
+
+/* V73 - the chat composer alone grows with the message, then scrolls internally. */
+#hmAgentDialog #hmAgentQuestion{display:block;width:100%;height:auto;min-height:54px;max-height:min(300px,32vh);max-height:min(300px,32dvh);resize:none;overflow-y:auto;overscroll-behavior:contain;field-sizing:content;overflow-wrap:anywhere}
+@media(max-width:650px){#hmAgentDialog #hmAgentQuestion{max-height:min(200px,27vh);max-height:min(200px,27dvh)}}
+
+/* V100: chat-first authenticated workspace */
+#hmAgentDialog .ha-local-catalog .ha-catalog-body{display:grid;gap:8px;margin-top:8px}
+#hmAgentDialog .ha-local-catalog .ha-catalog-body details{border:0;padding:0}
+#hmAgentDialog .ha-local-catalog ul{margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.55}
+#hmAgentDialog .ha-local-catalog li{margin:4px 0}
+#hmAgentDialog .ha-modules{font-weight:650;border-color:#cfd5e5}
+#hmAgentTitle:focus{outline:none}
+@media(max-width:650px){#hmAgentDialog .ha-header-actions{flex-shrink:0}#hmAgentDialog .ha-header-actions .ha-modules{white-space:nowrap}#hmAgentDialog .ha-brand{min-width:0}#hmAgentDialog .ha-head h2{white-space:nowrap}#hmAgentDialog .ha-mark{display:none}}
+
+</style>
+
+<script>
+
+/* V89: server-published capability metadata; local handlers use existing business rules. */
+const hmUniversalSpecs_=new Map((Array.isArray(hmBoot.actionRegistry)?hmBoot.actionRegistry:[]).filter(s=>s&&s.status==='active'&&typeof s.id==='string'&&s.confirmation==='required').map(s=>[s.id,Object.freeze({...s})]));
+const hmUniversalHandlers_=new Map();let hmUniversalActionBusy_=false;
+function hmActionSpec_(kind){return typeof kind==='string'?hmUniversalSpecs_.get(kind)||null:null;}
+function hmAgentDraft_(x){const spec=hmActionSpec_(x?.kind);if(!spec)return null;switch(spec.contract){case 'calendar_mission_v1':return hmCalendarAgentDraft_(x);case 'calendar_extended_v1':return hmCalendarExtraDraft_(x);case 'mission_check_v1':return hmMissionCheckDraft_(x);case 'pilot_action_v1':return hmPilotAgentDraft_(x);case 'deliverable_action_v1':return hmDeliverableAgentDraft_(x);case 'vision_action_v1':return hmVisionAgentDraft_(x);case 'finance_action_v1':return hmFinanceAgentDraft_(x);case 'review_action_v1':return hmReviewDraft_(x);case 'notification_action_v1':return hmNoticeAgentDraft_(x);case 'memory_skill_action_v1':return hmMemorySkillDraft_(x);case 'admin_action_v1':return hmAdminDraft_(x);default:return null;}}
+function hmUniversalActionRegister_(module,handler){if(![...hmUniversalSpecs_.values()].some(x=>x.module===module)||hmUniversalHandlers_.has(module)||!handler||typeof handler.preview!=='function'||typeof handler.apply!=='function'||typeof handler.present!=='function')return false;hmUniversalHandlers_.set(module,Object.freeze({...handler}));return true;}
+function hmUniversalActionPreview_(raw){try{const action=hmAgentDraft_(raw),spec=hmActionSpec_(action?.kind),handler=spec&&hmUniversalHandlers_.get(spec.module);if(!spec||!handler)return {ok:false,error:'Action non disponible.'};if(!hmRemote.healthy())return {ok:false,error:'Synchronisation non confirmée. Recharge ou répare la sauvegarde.'};const plan=handler.preview(action);if(!plan?.ok)return {ok:false,error:plan?.error||'Proposition non disponible.'};if(typeof plan.signature!=='string'||!plan.signature)return {ok:false,error:'Proposition non vérifiable.'};const view=handler.present(plan,spec);if(!view||typeof view.summary!=='string'||!view.after)return {ok:false,error:'Présentation incomplète.'};return {...view,ok:true,kind:spec.id,moduleLabel:spec.moduleLabel,signature:JSON.stringify([spec.id,hmRemote.revision,plan.signature])};}catch(e){return {ok:false,error:'Impossible de préparer cette action.'};}}
+async function hmUniversalActionApply_(raw,signature){if(hmUniversalActionBusy_)return {ok:false,error:'Une sauvegarde est déjà en cours.'};if(typeof signature!=='string'||!signature)return {ok:false,error:'Confirmation manquante.'};const fresh=hmUniversalActionPreview_(raw);if(!fresh.ok||fresh.signature!==signature)return {ok:false,stale:true,error:fresh.error||'Les données ont changé. Vérifie la nouvelle proposition avant de confirmer.'};const action=hmAgentDraft_(raw),spec=hmActionSpec_(action.kind),handler=hmUniversalHandlers_.get(spec.module);hmUniversalActionBusy_=true;try{const result=await handler.apply(action,JSON.parse(signature)[2]);if(!result?.ok)return result||{ok:false,error:'Enregistrement non confirmé.'};if(typeof result.message!=='string'||!result.message.trim())return {ok:false,error:'Enregistrement non vérifiable. Vérifie les données avant de recommencer.'};return {ok:true,message:result.message};}catch(e){return {ok:false,error:'Enregistrement non confirmé. Ne relance pas avant vérification.'};}finally{hmUniversalActionBusy_=false;}}
+hmUniversalActionRegister_('calendar',{preview:a=>window.hmAgentPreviewAction?.(a),apply:(a,s)=>window.hmAgentApplyAction?.(a,s),present:(p,s)=>{
+ if(p.view)return p.view;
+ const dateLabel=e=>[e.date||'Sans date',e.time?(e.time+(e.end?' - '+e.end:'')):'Sans horaire'].join(' · ');
+ const describe=(e,heading)=>({heading,name:e.name,lines:[{text:dateLabel(e)},{text:e.type+' · '+e.domain+' · priorité '+e.priority,small:true},{text:'Livrable(s) : '+e.labels.join(' ; ')},...(e.goalName?[{text:'Objectif associé : '+e.goalName}]:[])]});
+ return {title:s.title+' · '+p.after.name,before:p.before?describe(p.before,'Avant'):null,after:describe(p.after,p.before?'Après':'Nouvelle mission'),dates:p.dates,warning:p.warning,summary:p.after.name+' · '+dateLabel(p.after)+(p.dates.length>1?' · '+p.dates.length+' occurrences jusqu’au '+p.dates[p.dates.length-1]:'')};
+}});
+
+
+
+function hmAdminFields_(k){const f={"set_display_name":["name"],"set_home_page":["page"],"set_legacy_routine_enabled":["routineName","enabled"],"reset_display_preferences":[],"export_cockpit_backup":[]};return Object.hasOwn(f,k)?f[k]:null;}
+
+function hmAdminDraft_(x){
+ const keys=hmAdminFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;const a={kind:x.kind};
+ for(const k of keys){const v=x[k];if(k==='enabled'){if(typeof v!=='boolean')return null;a[k]=v;}else{if(typeof v!=='string'||v.length>(k==='routineName'?180:60)||!v.trim()||/[\u0000-\u001f]/.test(v))return null;a[k]=v.trim();}}
+ return a;
+}
+
+
+function hmAdminPlan_(raw){
+ const a=hmAdminDraft_(raw);if(!a)throw Error('Proposition invalide.');if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const kind=a.kind,prefs=state.settings,defaults={name:'',home:0,period:'today',domain:'all'},norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text:String(text)}))}),title=hmActionSpec_(kind).title;
+ let before=null,after=null,warning=null,signatureData=[],apply;
+ if(['set_display_name','set_home_page','reset_display_preferences'].includes(kind)){
+  if(window.hmAdminFieldsClean?.()===false)throw Error('Préférences manuelles non enregistrées. Enregistre-les ou annule-les.');
+  const next={...prefs};
+  if(kind==='set_display_name')next.name=a.name;
+  else if(kind==='set_home_page'){const found=routes.map((r,i)=>({name:r[0],i})).filter(r=>norm(r.name)===norm(a.page));if(found.length!==1)throw Error('Page inconnue. Utilise son intitulé exact dans le menu.');next.home=found[0].i;}
+  else Object.assign(next,defaults);
+  if(JSON.stringify(next)===JSON.stringify(prefs))throw Error('Aucun changement.');
+  const describe=p=>['Nom : '+(p.name||'Espace personnel'),'Accueil : '+(routes[p.home]?.[0]||routes[0][0]),'Période : '+p.period,'Domaine : '+p.domain];
+  before=card('Avant','Préférences',describe(prefs));after=card('Après','Préférences',describe(next));warning='Seules les préférences d’affichage changent. La page d’accueil s’applique à la prochaine ouverture. Les données restent intactes.';signatureData=[prefs,next];
+  apply=async()=>{state.settings=next;await hmRemote.commit(state);window.hmRefreshAdminFields?.();};
+ }else if(kind==='set_legacy_routine_enabled'){
+  if(!hmBoot.account?.isOwner)throw Error('Routine historique réservée au propriétaire.');
+  const found=routine.filter(([id,name])=>norm(name)===norm(a.routineName));if(found.length!==1)throw Error(found.length?'Routine ambiguë.':'Routine historique introuvable. Pour une action Daily Routine, utilise son module.');
+  const [id,name]=found[0],rules=state.routineRules?.[id]||[],n=hmToday,r=rules.filter(x=>x.from<=n).sort((a,b)=>b.from.localeCompare(a.from))[0]||{enabled:true,time:'',end:''};
+  if(r.enabled===a.enabled)throw Error('Routine déjà dans cet état.');
+  if(a.enabled&&r.time)throw Error('Réactivation d’une routine avec horaire : vérification manuelle des conflits requise.');
+  if(state.checks[n+'-'+id]||state.deliveryDates?.[n+'-'+id]||state.deliveryProofs?.[n+'-'+id])throw Error('Occurrence du jour protégée. Modifie cette règle manuellement.');
+  const next=[...rules.filter(x=>x.from!==n),{from:n,enabled:a.enabled,time:r.time||'',end:r.end||''}];
+  before=card('Avant',name,[r.enabled?'Active':'Inactive',r.time||'Sans horaire']);after=card('Après',name,[a.enabled?'Active':'Inactive','À partir du '+n,'Horaire conservé : '+(r.time||'Sans horaire')]);
+  warning='Les dates passées et les preuves restent intactes. Les règles futures déjà programmées restent prioritaires à leur date.';signatureData=[id,rules,next];apply=async()=>{state.routineRules=state.routineRules||{};state.routineRules[id]=next;await hmRemote.commit(state);try{window.hmSyncMissions?.();window.hmDailyAfterSave?.(n);window.hmRefreshAdminFields?.();}catch(_){}};
+ }else if(kind==='export_cockpit_backup'){
+  after=card('Après','Sauvegarde JSON',['Données du cockpit, version 1','Les conversations privées séparées ne sont pas incluses.']);warning='Le fichier contient des données privées, potentiellement financières et des justificatifs. Conserve-le dans un endroit sûr. Aucun envoi externe.';signatureData=[hmRemote.revision];apply=async()=>{if(typeof window.hmExportCockpitBackup!=='function')throw Error('Export indisponible.');window.hmExportCockpitBackup();};
+ }
+ if(!after||!apply)throw Error('Action non prise en charge.');
+ return {a,apply,signature:JSON.stringify([hmRemote.revision,hmToday,a,signatureData]),view:{title,before,after,dates:[],warning,summary:title+' · '+after.name}};
+}
+function hmAdminPreview_(raw){try{const p=hmAdminPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmAdminApply_(raw,signature){
+ let p;try{p=hmAdminPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{await p.apply();return {ok:true,message:p.a.kind==='export_cockpit_backup'?'Export JSON demandé au navigateur. Vérifie les téléchargements.':p.view.summary+'. Enregistrement confirmé.'};}catch(e){return {ok:false,error:'Opération non confirmée. Vérifie les données avant de recommencer.'};}
+}
+hmUniversalActionRegister_('administration',{preview:hmAdminPreview_,apply:hmAdminApply_,present:p=>p.view});
+
+function hmMemorySkillFields_(k){const f={"create_custom_skill":["name","description","instructions","active"],"update_custom_skill":["skillName","name","description","instructions","activeMode"],"delete_custom_skill":["skillName"],"add_skill_source":["skillName","sourceName","text"],"remove_skill_source":["skillName","sourceName"],"save_memory_note":["content"],"delete_memory_note":["content"],"delete_archived_thread":["title"],"export_archived_thread":["title"]};return Object.hasOwn(f,k)?f[k]:null;}
+
+function hmMemorySkillDraft_(x){
+ const keys=hmMemorySkillFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},lens={name:80,skillName:80,description:300,instructions:2200,activeMode:10,sourceName:180,text:1800,content:1000,title:100};
+ for(const k of keys){const v=x[k];if(k==='active'){if(typeof v!=='boolean')return null;a[k]=v;continue;}if(typeof v!=='string'||v.length>lens[k]||v.includes('\0'))return null;a[k]=v.trim();}
+ for(const k of ['skillName','sourceName','text','content','title'])if(keys.includes(k)&&!a[k])return null;
+ if(a.kind==='create_custom_skill'&&(!a.name||!a.instructions))return null;
+ if(a.kind==='update_custom_skill'&&(!['keep','enable','disable'].includes(a.activeMode)||!a.name&&!a.description&&!a.instructions&&a.activeMode==='keep'))return null;
+ // Reject common credential formats rather than storing them in reusable instructions or notes.
+ const secret=/(?:\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}|\bAIza[A-Za-z0-9_-]{30,}|\b(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/;
+ if(['create_custom_skill','update_custom_skill','add_skill_source','save_memory_note'].includes(a.kind)&&Object.values(a).some(v=>typeof v==='string'&&secret.test(v)))return null;
+ return a;
+}
+
+
+function hmMemorySkillPlan_(raw){
+ const a=hmMemorySkillDraft_(raw);if(!a)throw Error('Proposition invalide.');if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');if(!hmBoot.account?.isOwner)throw Error('Action réservée au propriétaire.');
+ const kind=a.kind,rows=Array.isArray(state.skills)?state.skills:[],norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),same=(x,y)=>norm(x)===norm(y),find=(xs,name,key,label)=>{const found=xs.filter(x=>same(x[key],name));if(found.length!==1)throw Error(found.length?'Plusieurs '+label+' correspondent. Utilise le panneau manuel.':label+' introuvable.');return found[0];};
+ const card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text:String(text)}))}),title=hmActionSpec_(kind).title,uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+ const protectedSkill=s=>['organization_master_v1','meeting_intelligence_v1'].includes(s.id),reservedName=n=>['organisation master','organization master','meeting intelligence','general'].includes(norm(n)),duplicate=(name,id='')=>rows.some(s=>s.id!==id&&same(s.name,name));
+ const skillLines=s=>[s.active?'Actif':'Inactif',s.description||'Sans description','Instructions : '+s.instructions,s.sources.length+' source(s)'];
+ let before=null,after=null,warning=null,signatureData=[],apply;
+ if(['create_custom_skill','update_custom_skill','delete_custom_skill','add_skill_source','remove_skill_source'].includes(kind)){
+  if(window.hmSkillEditorCanChange?.()===false)throw Error('Des modifications du Skill sont en attente dans le panneau manuel. Enregistre-les ou annule-les avant de continuer.');
+  const s=kind==='create_custom_skill'?null:find(rows,a.skillName,'name','Skill personnalisé');if(s&&protectedSkill(s))throw Error('Skill natif protégé.');
+  let next;
+  if(kind==='create_custom_skill'){
+   if(rows.length>=30||reservedName(a.name)||duplicate(a.name))throw Error('Nom réservé, doublon ou limite de 30 Skills.');
+   const v={id:'preview-new',name:a.name,description:a.description,instructions:a.instructions,active:a.active,sources:[]};next=[...rows,v];
+   after=card('Nouveau Skill',v.name,skillLines(v));signatureData=[v];warning='Les instructions ne modifient pas les règles de sécurité ou les autorisations.';
+   apply=()=>{state.skills=[...rows,{...v,id:uid()}];};
+  }else if(kind==='update_custom_skill'){
+   const v={...s,name:a.name||s.name,description:a.description||s.description,instructions:a.instructions||s.instructions,active:a.activeMode==='keep'?s.active:a.activeMode==='enable'};
+   if(reservedName(v.name)||duplicate(v.name,s.id))throw Error('Nom réservé ou doublon.');if(JSON.stringify(v)===JSON.stringify(s))throw Error('Aucun changement.');
+   next=rows.map(x=>x.id===s.id?v:x);before=card('Avant',s.name,skillLines(s));after=card('Après',v.name,skillLines(v));warning='Les sources et l’identifiant sont conservés. Les champs non renseignés restent inchangés.';signatureData=[s.id,s.name,s.description,s.instructions,s.active,s.sources.map(x=>[x.id,x.name,x.text.length])];apply=()=>{state.skills=next;};
+  }else if(kind==='delete_custom_skill'){
+   if(window.hmMemorySkillCurrent?.().skillId===s.id)throw Error('Ce Skill est utilisé dans la conversation actuelle. Ouvre une autre conversation avant de le supprimer.');
+   next=rows.filter(x=>x.id!==s.id);before=card('Avant',s.name,[...skillLines(s),...s.sources.map(x=>x.name+' · '+x.text.length+' caractères')]);after=card('Après','Skill supprimé',[s.name,s.sources.length+' source(s) supprimée(s)','Conversations archivées conservées']);warning='Suppression du Skill et de toutes ses sources ; les archives restent, mais ce Skill ne sera plus disponible.';signatureData=[s.id,s.name,s.instructions,s.active,s.sources.map(x=>[x.id,x.name,x.text.length])];apply=()=>{state.skills=next;};
+  }else if(kind==='add_skill_source'){
+   if(s.sources.length>=20||s.sources.some(x=>same(x.name,a.sourceName)))throw Error('Source en doublon ou limite de 20 sources.');
+   const src={id:'preview-source',name:a.sourceName,text:a.text};next=rows.map(x=>x.id===s.id?{...s,sources:[...s.sources,src]}:x);
+   before=card('Avant',s.name,[s.sources.length+' source(s)']);after=card('Après',a.sourceName,[s.name,a.text]);warning='Le texte fourni pourra être transmis à OpenAI lorsque ce Skill sera utilisé. N’enregistre aucun secret.';signatureData=[s.id,s.sources.map(x=>[x.id,x.name,x.text.length]),src];apply=()=>{state.skills=rows.map(x=>x.id===s.id?{...s,sources:[...s.sources,{...src,id:uid()}]}:x);};
+  }else{
+   const src=find(s.sources,a.sourceName,'name','Source');next=rows.map(x=>x.id===s.id?{...s,sources:s.sources.filter(y=>y.id!==src.id)}:x);
+   before=card('Avant',src.name,[s.name,src.text.length+' caractères']);after=card('Après','Source retirée',[src.name,'Les autres sources sont conservées']);warning='Le document sera retiré de ce Skill. Les extraits déjà présents dans les conversations ne sont pas effacés.';signatureData=[s.id,src.id,src.name,src.text.length];apply=()=>{state.skills=next;};
+  }
+  hmValidateSkills_({skills:next});const change=apply;apply=async()=>{if(window.hmSkillEditorCanChange?.()===false)throw Error('Brouillon manuel en attente.');change();await hmRemote.commit(state);window.hmRefreshSkillLibrary?.();};
+ }else{
+  const c=window.hmMemorySkillCache?.();if(!c?.loaded)throw Error('Historique indisponible. Actualise la mémoire avant de continuer.');
+  if(kind==='save_memory_note'){
+   if(c.notes.length>=100||c.notes.some(x=>x.content===a.content))throw Error('Décision déjà mémorisée ou limite atteinte.');
+   after=card('Nouvelle décision','Mémoire privée',[a.content]);warning='Cette note restera dans la mémoire privée. Sa transmission à OpenAI dépend des usages et autorisations existants.';signatureData=[a.content];apply=async()=>{const r=await window.hmMemorySkillCall('agentAddNote',{content:a.content});if(!r?.ok){const e=Error('Mémoire modifiée ou limite atteinte.');e.stale=true;throw e;}};
+  }else if(kind==='delete_memory_note'){
+   const matches=c.notes.filter(x=>x.content===a.content);if(matches.length!==1)throw Error(matches.length?'Plusieurs décisions identiques. Utilise le panneau manuel.':'Décision exacte introuvable.');
+   const note=matches[0];before=card('Avant','Décision mémorisée',[note.content]);after=card('Après','Décision supprimée',['Note retirée de la mémoire']);warning='Les copies éventuelles dans les conversations et les sources ne sont pas supprimées.';signatureData=[note.id,note.rev,note.content];apply=async()=>{const r=await window.hmMemorySkillCall('agentDelete',{id:note.id,rev:note.rev,kind:'note'});if(!r?.ok){const e=Error('Décision modifiée. Actualise la mémoire.');e.stale=true;throw e;}};
+  }else{
+   if(!c.full)throw Error('Efface le filtre de recherche dans l’historique puis actualise-le.');
+   const t=find(c.threads,a.title,'title','Conversation');if(t.id===c.currentId)throw Error('La conversation actuelle est gérée depuis le panneau Historique.');
+   if(t.skillId==='meeting_intelligence_v1')throw Error('Archive de réunion protégée : utilise le panneau Historique pour conserver ou exporter sa transcription.');
+   before=card('Avant',t.title,[t.count+' message(s)','Dernière modification : '+String(t.updated||'').slice(0,10)]);
+   signatureData=[t.id,t.rev,t.title,t.count,t.skillId||''];
+   if(kind==='delete_archived_thread'){
+    after=card('Après','Conversation supprimée',[t.title,t.count+' message(s) retiré(s)']);warning='Suppression de cette archive uniquement, sans supprimer les notes, missions ou autres données. Cette opération est irréversible dans l’application.';apply=async()=>{const r=await window.hmMemorySkillCall('agentDelete',{id:t.id,rev:t.rev,kind:'thread'});if(!r?.ok){const e=Error('Archive modifiée. Actualise l’historique.');e.stale=true;throw e;}};
+   }else if(kind==='export_archived_thread'){
+    after=card('Après','Export texte',[t.title,t.count+' message(s)','Fichier TXT local']);warning='L’export ne modifie pas l’archive. Le navigateur devra autoriser le téléchargement.';apply=async()=>{const r=await window.hmMemorySkillCall('agentExport',{id:t.id,rev:t.rev});if(!r?.ok){const e=Error('Archive modifiée ou export indisponible.');e.stale=true;throw e;}};
+   }else throw Error('Action non prise en charge.');
+  }
+ }
+ if(!after||!apply)throw Error('Action non prise en charge.');
+ return {a,apply,signature:JSON.stringify([hmRemote.revision,a,signatureData]),view:{title,before,after,dates:[],warning,summary:title+' · '+after.name}};
+}
+function hmMemorySkillPreview_(raw){try{const p=hmMemorySkillPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmMemorySkillApply_(raw,signature){
+ let p;try{p=hmMemorySkillPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{await p.apply();return {ok:true,message:p.a.kind==='export_archived_thread'?'Export TXT demandé au navigateur. Vérifie les téléchargements.':p.view.summary+'. Enregistrement confirmé.'};}catch(e){return {ok:false,stale:!!e.stale,error:e.stale?e.message:'Opération non confirmée. Vérifie les données avant de recommencer.'};}
+}
+hmUniversalActionRegister_('memory_skills',{preview:hmMemorySkillPreview_,apply:hmMemorySkillApply_,present:p=>p.view});
+
+function hmNoticeAgentFields_(k){const f={"set_notification_switch":["preference","enabled"],"set_notification_lead":["category","minutes"],"read_notification":["title","date"],"read_all_notifications":[]};return Object.hasOwn(f,k)?f[k]:null;}
+
+function hmNoticeAgentDraft_(x){
+ const keys=hmNoticeAgentFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind};
+ for(const k of keys){const v=x[k];if(k==='enabled'){if(typeof v!=='boolean')return null;}else if(k==='minutes'){if(!Number.isInteger(v)||v<0||v>10080)return null;}else if(typeof v!=='string'||v.trim().length>(k==='title'?80:20))return null;a[k]=typeof v==='string'?v.trim():v;}
+ if(a.kind==='set_notification_switch'&&!['enabled','internal','details'].includes(a.preference))return null;
+ if(a.kind==='set_notification_lead'&&!['mission','appointment','routine','finance'].includes(a.category))return null;
+ if(a.kind==='read_notification'&&(!a.title||a.date&&!hmVisionDay_(a.date)))return null;
+ return a;
+}
+
+
+function hmNoticeAgentPlan_(raw){
+ const a=hmNoticeAgentDraft_(raw);if(!a)throw Error('Proposition invalide.');if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const kind=a.kind,defaults={enabled:false,details:false,internal:true,mission:15,appointment:30,routine:5,finance:1440},prefs={...defaults,...state.notifications},labels={enabled:'Rappels push',internal:'Notifications internes',details:'Afficher le texte sur écran verrouillé',mission:'Missions',appointment:'Rendez-vous',routine:'Routines',finance:'Échéances financières'};
+ const card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text:String(text)}))}),title=hmActionSpec_(kind).title;
+ let before,after,warning,signatureData,apply;
+ if(kind==='set_notification_switch'||kind==='set_notification_lead'){
+  const key=a.preference||a.category,old=prefs[key],next=kind==='set_notification_switch'?a.enabled:a.minutes;
+  if(old===next)throw Error('Préférence déjà configurée.');
+  const display=v=>typeof v==='boolean'?(v?'Activé':'Désactivé'):v+' min avant'+(key==='finance'?' 09:00':'');
+  before=card('Avant',labels[key],[display(old)]);after=card('Après',labels[key],[display(next)]);
+  warning=key==='details'&&next?'Les textes de notification pourront être visibles sur l’écran verrouillé.':key==='enabled'&&next?'Ce réglage n’accorde aucune permission navigateur et n’associe aucun appareil.':'Les rappels personnalisés et les autres préférences restent inchangés.';
+  signatureData=[key,old,next];apply=async()=>{state.notifications={...state.notifications,[key]:next};await hmRemote.commit(state);window.hmRefreshNoticeFields?.();};
+ }else{
+  const cache=window.hmNoticeAgentInbox?.();if(!cache?.loaded)throw Error('Historique indisponible. Ouvre les notifications pour le charger.');
+  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),date=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+  let rows=cache.rows.filter(r=>!r.read);
+  if(kind==='read_notification'){rows=rows.filter(r=>norm(r.title)===norm(a.title)&&(!a.date||date(r.at)===a.date));if(rows.length!==1)throw Error(rows.length?'Plusieurs notifications correspondent. Précise la date ou utilise le panneau Notifications.':'Notification non lue introuvable.');}
+  if(!rows.length)throw Error('Aucune notification non lue.');
+  const ids=rows.map(r=>r.id).sort(),all=kind==='read_all_notifications';
+  before=card('Avant',rows.length+' notification(s) non lue(s)',rows.map(r=>date(r.at)+' · '+r.title));after=card('Après','Marquées comme lues',[rows.length+' notification(s)','Historique conservé']);
+  warning='Seules les notifications affichées dans cette proposition seront marquées comme lues. Aucun rappel futur n’est désactivé.';
+  signatureData=[ids,rows.map(r=>[r.id,r.title,r.at])];apply=async()=>{const r=await window.hmNoticeAgentRead?.(ids,all);if(!r?.ok){const err=Error('Historique modifié. Vérifie la nouvelle proposition.');err.stale=!!r?.stale;throw err;}};
+ }
+ return {apply,signature:JSON.stringify([hmRemote.revision,a,signatureData]),view:{title,before,after,dates:[],warning,summary:title+' · '+after.name}};
+}
+function hmNoticeAgentPreview_(raw){try{const p=hmNoticeAgentPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmNoticeAgentApply_(raw,signature){
+ let p;try{p=hmNoticeAgentPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{await p.apply();return {ok:true,message:p.view.summary+'. Enregistrement confirmé.'};}catch(e){return {ok:false,stale:!!e.stale,error:e.stale?e.message:'Enregistrement non confirmé. Vérifie les notifications avant de recommencer.'};}
+}
+hmUniversalActionRegister_('notifications',{preview:hmNoticeAgentPreview_,apply:hmNoticeAgentApply_,present:p=>p.view});
+
+function hmReviewFields_(k){const f={"set_performance_review":["scope","date","domain","win","block","nextAction"],"set_performance_correction":["scope","date","domain","text"],"close_performance_review":["scope","date","domain"],"reopen_performance_review":["scope","date","domain"]};return Object.hasOwn(f,k)?f[k]:null;}
+
+function hmReviewDraft_(x){
+ const keys=hmReviewFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind};
+ for(const k of keys){const v=x[k];if(typeof v!=='string'||v.trim().length>(['win','block','nextAction','text'].includes(k)?2000:20))return null;a[k]=v.trim();}
+ if(!['D','W','M','Y'].includes(a.scope)||!hmVisionDay_(a.date)||!['all','work','family','finance','admin','spirit','calm','study','health','other'].includes(a.domain))return null;
+ if(a.kind==='set_performance_review'&&!a.win&&!a.block&&!a.nextAction||a.kind==='set_performance_correction'&&!a.text)return null;
+ return a;
+}
+
+
+function hmReviewPlan_(raw){
+ const a=hmReviewDraft_(raw);if(!a)throw Error('Proposition invalide.');if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ if(a.date>hmToday)throw Error('Choisis une période déjà commencée.');
+ const route={D:5,W:13,M:14,Y:15}[a.scope],r=hmCascadeRange(a.scope,a.date),key=[route,r.start,r.end,a.domain].join('|'),old=state.reviews[key]||{},snap=state.reportSnapshots[key],kind=a.kind;
+ const title=hmActionSpec_(kind).title,heading=r.start+(r.start===r.end?'':' – '+r.end)+' · '+a.domain;
+ const card=(h,lines)=>({heading:h,name:heading,lines:lines.map(text=>({text:String(text)}))}),reviewLines=o=>['Réussites : '+(o.rpWin||'Non renseigné'),'Obstacles : '+(o.rpBlock||'Non renseigné'),'Prochaine action : '+(o.rpNextAction||'Non renseignée')];
+ let before=card('Avant',[snap?'Clôturé le '+snap.closedAt:'Ouvert',...reviewLines(old)]),after,warning,apply,signatureData=[old,snap||null];
+ if(kind==='set_performance_review'||kind==='set_performance_correction'){
+  if(snap)throw Error('Bilan clôturé. Rouvre-le avant de modifier la revue.');
+  const next=kind==='set_performance_review'?{...old,rpWin:a.win||old.rpWin||'',rpBlock:a.block||old.rpBlock||'',rpNextAction:a.nextAction||old.rpNextAction||''}:{...old,rpNextAction:a.text};
+  if(JSON.stringify(next)===JSON.stringify(old))throw Error('Aucun changement.');
+  after=card('Après',reviewLines(next));warning='Les champs non fournis et les indicateurs calculés sont conservés. Une action corrective est une note de revue, pas une mission planifiée.';apply=()=>{state.reviews[key]=next;};
+ }else if(kind==='close_performance_review'){
+  if(snap)throw Error('Bilan déjà clôturé.');if(r.end>=hmToday)throw Error('Seules les périodes terminées avant aujourd’hui peuvent être clôturées.');
+  const report=window.hmBuildReviewSnapshot?.(a.scope,a.date,a.domain);if(!report||report.key!==key||!Array.isArray(report.tree)||!report.tree.length)throw Error('Rapport non disponible.');
+  if(JSON.stringify(report.tree).length>1000000)throw Error('Rapport trop volumineux pour la clôture conversationnelle.');
+  after=card('Après',['Clôturé le '+hmToday,...report.kpis,...reviewLines(old)]);warning='Les indicateurs actuels seront figés, pas reconstitués à la date historique. Les missions, preuves et écritures restent inchangées.';signatureData.push(report.tree);apply=()=>{state.reviews[key]={...old,rpWin:old.rpWin||'',rpBlock:old.rpBlock||'',rpNextAction:old.rpNextAction||''};state.reportSnapshots[key]={closedAt:hmToday,tree:report.tree};};
+ }else if(kind==='reopen_performance_review'){
+  if(!snap)throw Error('Bilan déjà ouvert.');
+  after=card('Après',['Bilan ouvert',...reviewLines(old)]);warning='Le rapport figé sera retiré. Les résultats seront recalculés à partir des données actuelles ; la revue écrite sera conservée.';apply=()=>{delete state.reportSnapshots[key];};
+ }
+ if(!after||!apply)throw Error('Action non prise en charge.');
+ return {a,apply,signature:JSON.stringify([hmRemote.revision,hmToday,a,key,signatureData]),view:{title,before,after,dates:[],warning,summary:title+' · '+heading}};
+}
+function hmReviewPreview_(raw){try{const p=hmReviewPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmReviewApply_(raw,signature){
+ let p;try{p=hmReviewPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{p.apply();await hmRemote.commit(state);try{window.hmRenderReviews?.();}catch(_){}return {ok:true,message:p.view.summary+'. Enregistrement confirmé.'};}catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation.'};}
+}
+hmUniversalActionRegister_('performance',{preview:hmReviewPreview_,apply:hmReviewApply_,present:p=>p.view});
+
+function hmFinanceAgentFields_(kind){const f={"create_finance_transaction":["scope","type","label","amount","date","category"],"update_finance_transaction":["scope","targetLabel","targetDate","targetAmount","type","label","amount","date","category"],"delete_finance_transaction":["scope","targetLabel","targetDate","targetAmount"],"set_finance_budget":["scope","month","category","amount"],"delete_finance_budget":["scope","month","category"],"create_finance_obligation":["scope","type","label","amount","due","category"],"settle_finance_obligation":["scope","targetLabel","targetDate","targetAmount","date","amount"],"cancel_finance_settlement":["scope","targetLabel","targetDate","targetAmount","date","amount"],"delete_finance_obligation":["scope","targetLabel","targetDate","targetAmount"],"create_finance_asset":["scope","type","label","amount","target"],"update_finance_asset":["scope","targetLabel","amount"],"delete_finance_asset":["scope","targetLabel"],"set_finance_opening":["scope","date","amount"]};return Object.hasOwn(f,kind)?f[kind]:null;}
+
+function hmFinanceCategories_(){return ['Revenus professionnels','Salaire','Autres revenus','Logement','Alimentation','Transport','Santé','Études','Famille','Impôts et cotisations','Abonnements','Activité professionnelle','Autres dépenses'];}
+function hmFinanceAgentDraft_(x){
+ const keys=hmFinanceAgentFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},lens={scope:10,type:12,label:200,targetLabel:200,date:10,targetDate:10,due:10,month:7,category:50};
+ for(const k of keys){if(['amount','target','targetAmount'].includes(k)){const v=x[k];if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e12||Math.abs(v*100-Math.round(v*100))>0.0001)return null;a[k]=Math.round(v*100)/100;}else{const v=x[k];if(typeof v!=='string'||!v.trim()||v.trim().length>lens[k])return null;a[k]=v.trim();}}
+ if(!['personal','business'].includes(a.scope))return null;
+ for(const k of ['date','targetDate','due'])if(keys.includes(k)&&!hmVisionDay_(a[k]))return null;
+ if(a.month&&!/^(20[2-9]\d|2100)-(0[1-9]|1[0-2])$/.test(a.month))return null;
+ if(keys.includes('targetAmount')&&a.targetAmount<=0)return null;
+ if(keys.includes('amount')&&a.kind!=='set_finance_opening'&&(a.amount<0||a.amount===0&&!['create_finance_asset','update_finance_asset'].includes(a.kind)))return null;
+ if(keys.includes('target')&&a.target<0)return null;
+ const cats=hmFinanceCategories_();
+ if(['create_finance_transaction','update_finance_transaction'].includes(a.kind)&&!['income','expense'].includes(a.type))return null;
+ if(a.kind==='create_finance_obligation'&&!['receivable','payable'].includes(a.type))return null;
+ if(a.kind==='create_finance_asset'&&!['saving','asset'].includes(a.type))return null;
+ if(keys.includes('category')){
+  const index=cats.indexOf(a.category);if(index<0)return null;
+  const income=a.type==='income'||a.type==='receivable';if(income?index>=3:index<3)return null;
+ }
+ return a;
+}
+
+
+function hmFinanceAgentPlan_(raw){
+ const a=hmFinanceAgentDraft_(raw);if(!a)throw Error('Proposition financière invalide. Vérifie le périmètre, les montants en euros, les dates et la catégorie.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const F=state.finance,k=a.kind,n=hmToday,norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),same=(x,y)=>norm(x)===norm(y),cents=v=>Math.round(v*100),eur=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v),scope=a.scope==='personal'?'Personnel':'Professionnel';
+ const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+ const payments=o=>F.transactions.filter(t=>t.obligationId===o.id),left=o=>cents(o.amount)-payments(o).reduce((s,t)=>s+cents(t.amount),0);
+ const unique=(rows,label)=>{if(rows.length!==1)throw Error(rows.length?'Plusieurs '+label+' correspondent. Précise le libellé, la date et le montant.':label+' introuvable.');return rows[0];};
+ const card=(heading,name,lines)=>({heading,name,lines:[scope,...lines].map(text=>({text:String(text)}))}),txLines=t=>[t.type==='income'?'Revenu encaissé':'Dépense payée',t.date,t.category,eur(t.amount)],obLines=o=>[o.type==='receivable'?'Créance':'Dette','Échéance : '+o.due,'Initial : '+eur(o.amount),'Restant : '+eur(left(o)/100),o.category],assetLines=o=>[o.type==='saving'?'Épargne':'Actif','Valeur : '+eur(o.amount),o.target?'Cible : '+eur(o.target):'Sans cible'];
+ const exactTx=t=>t.scope===a.scope&&same(t.label,a.targetLabel)&&t.date===a.targetDate&&cents(t.amount)===cents(a.targetAmount);
+ const exactOb=o=>o.scope===a.scope&&same(o.label,a.targetLabel)&&o.due===a.targetDate&&cents(o.amount)===cents(a.targetAmount);
+ const assertRealDate=d=>{if(d>n)throw Error('Une opération réelle doit être datée au plus tard aujourd’hui.');};
+ const duplicateTx=t=>F.transactions.some(y=>y.id!==t.id&&y.scope===t.scope&&y.type===t.type&&same(y.label,t.label)&&y.date===t.date&&cents(y.amount)===cents(t.amount)&&y.category===t.category);
+ let before=null,after=null,warning=null,signatureData=[],apply;
+ if(k==='create_finance_transaction'||k==='update_finance_transaction'){
+  assertRealDate(a.date);const old=k==='update_finance_transaction'?unique(F.transactions.filter(exactTx),'Opération'):null;
+  if(old?.obligationId)throw Error('Ce mouvement appartient à un règlement. Utilise le contrat de règlement.');
+  const t={scope:a.scope,type:a.type,label:a.label,amount:a.amount,date:a.date,category:a.category};if(duplicateTx({...t,id:old?.id}))throw Error('Une opération identique existe déjà. Vérification manuelle nécessaire.');
+  if(old&&Object.keys(t).every(key=>old[key]===t[key]))throw Error('Aucun changement.');
+  before=old?card('Avant',old.label,txLines(old)):null;after=card('Après',t.label,txLines(t));warning='Écriture de gestion uniquement : aucun mouvement bancaire n’est exécuté.';signatureData=[old,t];apply=()=>{if(old)Object.assign(old,t);else F.transactions.push({...t,id:uid()});};
+ }else if(k==='delete_finance_transaction'){
+  const t=unique(F.transactions.filter(exactTx),'Opération');if(t.obligationId)throw Error('Annule le règlement lié au lieu de supprimer son opération.');
+  before=card('Avant',t.label,txLines(t));after=card('Après','Opération supprimée',[t.label,eur(t.amount)]);warning='Les totaux et soldes enregistrés seront recalculés. Aucun remboursement bancaire n’est effectué.';signatureData=[t];apply=()=>{F.transactions=F.transactions.filter(y=>y.id!==t.id);};
+ }else if(k==='set_finance_budget'||k==='delete_finance_budget'){
+  const matches=F.budgets.filter(y=>y.scope===a.scope&&y.month===a.month&&y.category===a.category);if(matches.length>1)throw Error('Plusieurs budgets identiques : vérification manuelle nécessaire.');
+  const b=matches[0],spent=F.transactions.filter(t=>t.scope===a.scope&&t.type==='expense'&&t.category===a.category&&t.date.startsWith(a.month)).reduce((s,t)=>s+cents(t.amount),0)/100;
+  if(k==='delete_finance_budget'&&!b||k==='set_finance_budget'&&b&&b.amount===a.amount)throw Error('Aucun changement.');
+  before=card('Avant',a.category,[a.month,b?'Plafond : '+eur(b.amount):'Aucun budget','Déjà dépensé : '+eur(spent)]);
+  after=card('Après',a.category,[a.month,k==='delete_finance_budget'?'Budget retiré':'Plafond : '+eur(a.amount),'Dépenses enregistrées : '+eur(spent)]);
+  warning='Le budget ne modifie aucune dépense réelle.';signatureData=[b||null,spent];apply=()=>{if(k==='delete_finance_budget')F.budgets=F.budgets.filter(y=>y.id!==b.id);else if(b)b.amount=a.amount;else F.budgets.push({id:uid(),scope:a.scope,month:a.month,category:a.category,amount:a.amount});};
+ }else if(k==='create_finance_obligation'){
+  const o={scope:a.scope,type:a.type,label:a.label,amount:a.amount,due:a.due,category:a.category,settled:null};if(F.obligations.some(y=>y.scope===o.scope&&y.type===o.type&&same(y.label,o.label)&&y.due===o.due&&cents(y.amount)===cents(o.amount)))throw Error('Une échéance identique existe déjà.');
+  after=card('Nouvelle échéance',o.label,[o.type==='receivable'?'Créance à recevoir':'Dette à payer',o.due,eur(o.amount),o.category]);warning='Création d’une échéance uniquement. Aucun revenu ni dépense n’est enregistré avant un règlement réel déclaré.';signatureData=[o];apply=()=>F.obligations.push({...o,id:uid()});
+ }else if(['settle_finance_obligation','cancel_finance_settlement','delete_finance_obligation'].includes(k)){
+  const o=unique(F.obligations.filter(exactOb),'Échéance'),ps=payments(o),remain=left(o);
+  if(remain<0)throw Error('Échéance incohérente : vérification manuelle nécessaire.');
+  before=card('Avant',o.label,obLines(o));
+  if(k==='delete_finance_obligation'){
+   if(ps.length||o.settled)throw Error('Une échéance avec règlement ou statut réglé ne peut pas être supprimée.');
+   after=card('Après','Échéance supprimée',[o.label,eur(o.amount)]);warning='Aucun mouvement de trésorerie n’est modifié.';signatureData=[o,ps];apply=()=>{F.obligations=F.obligations.filter(y=>y.id!==o.id);};
+  }else if(k==='settle_finance_obligation'){
+   assertRealDate(a.date);if(cents(a.amount)>remain)throw Error('Le règlement dépasse le restant dû.');
+   if(ps.some(t=>t.date===a.date&&cents(t.amount)===cents(a.amount)))throw Error('Un règlement de même date et montant existe déjà. Vérifie manuellement s’il s’agit d’un autre règlement.');
+   after=card('Après',o.label,['Règlement déclaré : '+eur(a.amount),a.date,'Restant : '+eur((remain-cents(a.amount))/100),o.type==='receivable'?'Une opération de revenu sera ajoutée':'Une opération de dépense sera ajoutée']);
+   warning='Le règlement doit avoir réellement eu lieu. HUMBLE AI ne débite ni ne crédite aucun compte bancaire.';signatureData=[o,ps];apply=()=>{F.transactions.push({id:uid(),obligationId:o.id,scope:o.scope,type:o.type==='receivable'?'income':'expense',label:o.label,amount:a.amount,date:a.date,category:o.category});o.settled=left(o)===0?payments(o).map(t=>t.date).sort().at(-1):null;};
+  }else{
+   const t=unique(ps.filter(t=>t.date===a.date&&cents(t.amount)===cents(a.amount)),'Règlement');
+   after=card('Après',o.label,['Annulation de l’écriture de '+eur(t.amount),t.date,'Restant : '+eur((remain+cents(t.amount))/100)]);warning='Seul ce règlement enregistré et son mouvement sont annulés. Aucun remboursement bancaire n’est exécuté.';signatureData=[o,ps,t];apply=()=>{F.transactions=F.transactions.filter(y=>y.id!==t.id);o.settled=null;};
+  }
+ }else if(k==='create_finance_asset'){
+  if(F.assets.some(y=>y.scope===a.scope&&same(y.label,a.label)))throw Error('Un actif porte déjà ce nom dans ce périmètre.');
+  const asset={scope:a.scope,type:a.type,label:a.label,amount:a.amount,target:a.target||null};after=card('Nouvel actif',asset.label,assetLines(asset));warning='Valeur patrimoniale déclarative, distincte du solde et des flux bancaires.';signatureData=[asset];apply=()=>F.assets.push({...asset,id:uid()});
+ }else if(k==='update_finance_asset'||k==='delete_finance_asset'){
+  const asset=unique(F.assets.filter(y=>y.scope===a.scope&&same(y.label,a.targetLabel)),'Actif');
+  if(k==='update_finance_asset'&&asset.amount===a.amount)throw Error('Valeur inchangée.');
+  before=card('Avant',asset.label,assetLines(asset));after=k==='delete_finance_asset'?card('Après','Actif supprimé',[asset.label]):card('Après',asset.label,assetLines({...asset,amount:a.amount}));warning='Aucun flux financier ni solde bancaire n’est modifié.';signatureData=[asset];apply=()=>{if(k==='delete_finance_asset')F.assets=F.assets.filter(y=>y.id!==asset.id);else asset.amount=a.amount;};
+ }else if(k==='set_finance_opening'){
+  const old=F.openings?.[a.scope],o={date:a.date,amount:a.amount};assertRealDate(a.date);if(old&&old.date===o.date&&old.amount===o.amount)throw Error('Solde inchangé.');
+  before=card('Avant','Solde initial',old?[old.date,eur(old.amount)]:['Non défini']);after=card('Après','Solde initial',[o.date,eur(o.amount)]);
+  warning='Solde au début de la date indiquée. Les mouvements à partir de cette date s’ajoutent au solde. Les écritures existantes restent intactes.';signatureData=[old||null];apply=()=>{F.openings=F.openings||{personal:null,business:null};F.openings[a.scope]=o;};
+ }
+ if(!after||!apply)throw Error('Action non prise en charge.');
+ const title=hmActionSpec_(k).title,signature=JSON.stringify([hmRemote.revision,n,a,signatureData]);
+ return {a,apply,signature,view:{title,before,after,dates:[],warning,summary:title+' · '+after.name+' · '+scope}};
+}
+function hmFinanceAgentPreview_(raw){try{const p=hmFinanceAgentPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmFinanceAgentApply_(raw,signature){
+ let p;try{p=hmFinanceAgentPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{p.apply();await hmRemote.commit(state);try{window.hmRenderFinance?.();window.hmRenderCascade?.();vRender();window.hmDailyAfterSave?.(hmToday);if(typeof usRender==='function')usRender();}catch(_){}
+ return {ok:true,message:p.view.summary+'. Écriture enregistrée.'};}catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}
+}
+hmUniversalActionRegister_('finance',{preview:hmFinanceAgentPreview_,apply:hmFinanceAgentApply_,present:p=>p.view});
+
+function hmVisionAgentFields_(kind){const f={"set_vision_text":["period","visionField","domain","text"],"set_daily_priority":["date","text"],"create_objective":["objectiveName","period","domain","due","parentName","krName","unit","start","target","current","krMode","finScope"],"update_objective":["objectiveName","period","newName","due","parentMode","parentName"],"delete_objective":["objectiveName","period"],"add_key_result":["objectiveName","period","krName","unit","start","target","current","krMode","finScope"],"set_key_result_current":["objectiveName","period","krName","current"],"create_okr_metric":["metricName","domain","unit","since","baseline"],"set_okr_daily_result":["metricName","date","valueMode","amount"],"set_okr_period_target":["metricName","scope","date","valueMode","amount"],"set_okr_reference_target":["metricName","scope","date","numberKind","amount"],"create_traguardo":["pathName","domain","date","pathMode"],"set_traguardo_step":["pathName","date","step","text"],"set_traguardo_metric":["pathName","date","linkMode","metricName"]};return Object.hasOwn(f,kind)?f[kind]:null;}
+
+function hmVisionDay_(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2020-01-01'&&d<='2100-12-31'&&Number.isFinite(Date.parse(d))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;}
+function hmVisionPeriod_(p){return /^(20[2-9]\d|2100)(?:-(0[1-9]|1[0-2]))?$/.test(p)||/^W:/.test(p)&&hmVisionDay_(p.slice(2))&&new Date(p.slice(2)+'T12:00:00Z').getUTCDay()===1;}
+function hmVisionAgentDraft_(x){
+ const keys=hmVisionAgentFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},nums=['start','target','current','baseline','amount','step'],lens={objectiveName:200,newName:200,parentName:200,krName:200,metricName:200,pathName:200,unit:30,domain:20,period:12,due:10,date:10,since:10,visionField:20,text:4000,krMode:20,finScope:10,parentMode:10,scope:1,valueMode:10,numberKind:10,pathMode:10,linkMode:10};
+ for(const k of keys){if(nums.includes(k)){if(typeof x[k]!=='number'||!Number.isFinite(x[k])||Math.abs(x[k])>1e12)return null;a[k]=x[k];}else{const v=x[k]??'';if(typeof v!=='string'||v.trim().length>lens[k])return null;a[k]=v.trim();}}
+ for(const k of ['objectiveName','krName','pathName','unit','text'])if(keys.includes(k)&&!a[k])return null;
+ if(keys.includes('metricName')&&!a.metricName&&a.linkMode!=='unlink')return null;
+ if(keys.includes('domain')&&!['work','family','finance','admin','spirit','calm','study','health','other'].includes(a.domain)&&!(a.kind==='set_vision_text'&&a.domain===''))return null;
+ for(const k of ['date','since','due'])if(keys.includes(k)&&!(k==='due'&&a.kind==='update_objective'&&!a.due)&&!hmVisionDay_(a[k]))return null;
+ if(keys.includes('period')&&!hmVisionPeriod_(a.period))return null;
+ if(keys.includes('scope')&&!['Y','H','Q','M','W','D'].includes(a.scope))return null;
+ if(a.kind==='set_vision_text'){
+  if(!['annual','domain','start','destination'].includes(a.visionField))return null;
+  if(['annual','domain'].includes(a.visionField)?a.period.length!==4:a.period.length!==7)return null;
+  if(a.visionField==='domain'?!a.domain||a.domain==='other':!!a.domain)return null;
+ }
+ if(a.kind==='update_objective'&&(!['keep','link','unlink'].includes(a.parentMode)||a.parentMode==='link'&&!a.parentName||a.parentMode!=='link'&&a.parentName||!a.newName&&!a.due&&a.parentMode==='keep'))return null;
+ if(keys.includes('krMode')){
+  if(!['manual','missions','deliverables','income','expense','net'].includes(a.krMode)||!['all','personal','business'].includes(a.finScope)||a.unit.length>25||a.start===a.target||['missions','deliverables','income','expense'].includes(a.krMode)&&a.target<=a.start||a.krMode!=='manual'&&a.current!==a.start)return null;
+ }
+ if(keys.includes('baseline')&&a.baseline<0)return null;
+ if(keys.includes('valueMode')&&(!['set','remove'].includes(a.valueMode)||a.amount<0||a.valueMode==='remove'&&a.amount!==0||a.kind==='set_okr_period_target'&&a.valueMode==='set'&&a.amount===0))return null;
+ if(a.kind==='set_okr_reference_target'&&(!['integer','decimal'].includes(a.numberKind)||a.amount<=0))return null;
+ if(a.kind==='create_traguardo'&&!['full','monthly'].includes(a.pathMode))return null;
+ if(a.kind==='set_traguardo_step'&&(!Number.isInteger(a.step)||a.step<0||a.step>6))return null;
+ if(a.kind==='set_traguardo_metric'&&(!['link','unlink'].includes(a.linkMode)||a.linkMode==='unlink'&&a.metricName))return null;
+ return a;
+}
+
+
+function hmVisionAgentPlan_(raw){
+ const a=hmVisionAgentDraft_(raw);if(!a)throw Error('Proposition invalide. Vérifie les informations requises.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const kind=a.kind,vision=state.vision,objectives=vision.objectives,metrics=state.okrCascade||[],paths=state.traguardo||[],n=hmToday,norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
+ const same=(x,y)=>norm(x)===norm(y),find=(rows,name,label,field='name')=>{const r=rows.filter(x=>same(x[field],name));if(r.length!==1)throw Error(r.length?'Plusieurs '+label+' correspondent. Précise la période ou l’intitulé exact.':label+' introuvable.');return r[0];};
+ const card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text:String(text)}))}),short=x=>String(x??''),uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+ const periodRange=p=>p.startsWith('W:')?hmCascadeRange('W',p.slice(2)):p.length===4?hmCascadeRange('Y',p+'-01-01'):hmCascadeRange('M',p+'-01');
+ const dueCheck=(p,d)=>{const r=periodRange(p);if(d<r.start||d>r.end)throw Error('Échéance hors de la période de l’objectif.');};
+ const parentFor=(p,domain,name)=>{if(!name)return '';if(p.length===4)throw Error('Un objectif annuel n’a pas de parent.');const r=periodRange(p),allowed=p.startsWith('W:')?[r.start.slice(0,7),r.end.slice(0,7)]:[p.slice(0,4)];return find(objectives.filter(o=>allowed.includes(o.period)&&o.domain===domain),name,'Objectif parent compatible').id;};
+ const duplicate=(p,name,id='')=>objectives.some(o=>o.id!==id&&o.period===p&&same(o.name,name));
+ const kr=()=>({name:a.krName,unit:a.unit,start:a.start,target:a.target,current:a.current,mode:a.krMode,finScope:a.finScope});
+ const krLines=k=>[k.name,'Départ : '+k.start+' '+k.unit,'Cible : '+k.target+' '+k.unit,'Actuel déclaré : '+k.current+' '+k.unit,'Calcul : '+(k.mode||'manual')];
+ const objLines=o=>[o.period,'Domaine : '+o.domain,'Échéance : '+o.due,'Parent : '+(objectives.find(x=>x.id===o.parent)?.name||'Aucun'),...o.krs.flatMap(krLines)];
+ let before=null,after=null,warning=null,signatureData=[],apply;
+ if(kind==='set_vision_text'){
+  const annual=a.visionField==='annual'||a.visionField==='domain',legacy=hmBoot.account.isOwner&&a.period==='2026-12',year=vision.years[a.period],month=legacy?state:vision.months[a.period];
+  const old=annual?(a.visionField==='annual'?year?.vision:year?.domains?.[a.domain]):month?.[a.visionField];
+  if((old||'')===a.text)throw Error('Texte inchangé.');
+  before=card('Avant',a.period,[old||'Non défini']);after=card('Après',a.period,[a.visionField+(a.domain?' · '+a.domain:''),a.text]);warning=old?'Le texte précédent sera remplacé.':null;signatureData=[old||''];
+  apply=()=>{if(annual){const y=vision.years[a.period]||(vision.years[a.period]={vision:'',domains:{}});if(a.visionField==='annual')y.vision=a.text;else y.domains[a.domain]=a.text;}else hmMonthData(a.period)[a.visionField]=a.text;};
+ }else if(kind==='set_daily_priority'){
+  const old=state.dailyPriorities?.[a.date]||'';if(old===a.text)throw Error('Priorité inchangée.');if(a.date<n)throw Error('Les priorités passées restent manuelles.');
+  before=card('Avant',a.date,[old||'Non définie']);after=card('Après',a.date,[a.text]);warning=old?'La priorité existante sera remplacée.':null;signatureData=[old];apply=()=>{state.dailyPriorities=state.dailyPriorities||{};state.dailyPriorities[a.date]=a.text;if(hmBoot.account.isOwner&&a.date==='2026-12-01')state.priority=a.text;};
+ }else if(kind==='create_objective'){
+  if(duplicate(a.period,a.objectiveName))throw Error('Un objectif porte déjà ce nom dans cette période.');if(objectives.length>=1000)throw Error('Limite d’objectifs atteinte.');
+  dueCheck(a.period,a.due);const o={period:a.period,name:a.objectiveName,domain:a.domain,due:a.due,parent:parentFor(a.period,a.domain,a.parentName),krs:[kr()]};
+  after=card('Nouvel objectif',o.name,objLines(o));signatureData=[o];apply=()=>objectives.push({...o,id:uid()});
+ }else if(['update_objective','delete_objective','add_key_result','set_key_result_current'].includes(kind)){
+  const o=find(objectives.filter(x=>x.period===a.period),a.objectiveName,'Objectif');
+  if(kind==='update_objective'){
+   const next={...o,name:a.newName||o.name,due:a.due||o.due,parent:a.parentMode==='keep'?o.parent:a.parentMode==='unlink'?'':parentFor(o.period,o.domain,a.parentName)};
+   dueCheck(o.period,next.due);if(duplicate(o.period,next.name,o.id))throw Error('Intitulé déjà utilisé.');
+   if((state.calendarEvents||[]).some(e=>e.goal===o.id&&e.date>next.due))throw Error('Des missions associées dépasseraient la nouvelle échéance.');
+   if(JSON.stringify(o)===JSON.stringify(next))throw Error('Aucun changement.');
+   before=card('Avant',o.name,objLines(o));after=card('Après',next.name,objLines(next));warning='Le domaine, la période et les résultats clés sont conservés.';signatureData=[o,next];apply=()=>Object.assign(o,next);
+  }else if(kind==='delete_objective'){
+   if(objectives.some(x=>x.parent===o.id)||(state.calendarEvents||[]).some(e=>e.goal===o.id)||Object.values(state.calendarLinks||{}).includes(o.id))throw Error('Détache d’abord les missions et les sous-objectifs associés.');
+   if(o.krs.some(k=>(!k.mode||k.mode==='manual')&&k.current!==k.start))throw Error('Cet objectif contient des résultats manuels historiques. Suppression conversationnelle bloquée.');
+   before=card('Avant',o.name,objLines(o));after=card('Après','Objectif supprimé',[o.name,o.krs.length+' résultat(s) clé(s) supprimé(s)']);warning='Suppression de l’objectif et de ses résultats clés. Les autres objectifs sont conservés.';signatureData=[o];apply=()=>{vision.objectives=objectives.filter(x=>x.id!==o.id);};
+  }else if(kind==='add_key_result'){
+   if(o.krs.length>=100||o.krs.some(k=>same(k.name,a.krName)))throw Error('Résultat clé en doublon ou limite atteinte.');
+   const k=kr();before=card('Avant',o.name,[o.krs.length+' résultat(s) clé(s)']);after=card('Après',o.name,krLines(k));signatureData=[o,k];apply=()=>o.krs.push(k);
+  }else{
+   const k=find(o.krs,a.krName,'Résultat clé');if(k.mode&&k.mode!=='manual')throw Error('Ce résultat est calculé automatiquement. Modifie sa source réelle.');
+   if(k.current===a.current)throw Error('Valeur inchangée.');before=card('Avant',k.name,[o.name,k.current+' '+k.unit]);after=card('Après',k.name,[o.name,a.current+' '+k.unit]);warning='Nouvelle valeur actuelle, non additionnelle. Le point de départ et la cible sont conservés.';signatureData=[o.id,k];apply=()=>{k.current=a.current;};
+  }
+ }else if(kind==='create_okr_metric'){
+  if(a.since>n||metrics.length>=100||metrics.some(m=>same(m.name,a.metricName)))throw Error('Indicateur en doublon, limite atteinte ou date de début future.');
+  after=card('Nouvel indicateur',a.metricName,[a.domain,'Unité : '+a.unit,'Depuis : '+a.since,'Valeur initiale : '+a.baseline]);signatureData=[metrics.map(m=>[m.id,m.name])];apply=()=>{state.okrCascade=[...metrics,{id:uid(),name:a.metricName,domain:a.domain,unit:a.unit,since:a.since,baseline:a.baseline,targets:{},days:{}}];};
+ }else if(['set_okr_daily_result','set_okr_period_target','set_okr_reference_target'].includes(kind)){
+  const m=find(metrics,a.metricName,'Indicateur');
+  if(kind==='set_okr_reference_target'){
+   const plan={scope:a.scope,date:a.date,kind:a.numberKind,amount:a.amount};if(!hmCascadePlanValid(plan,m.since))throw Error('Cible de référence ou précision décimale invalide.');
+   if(JSON.stringify(m.plan||null)===JSON.stringify(plan))throw Error('Cible de référence inchangée.');
+   const describe=p=>p?[p.scope+' · '+p.date,p.amount+' '+m.unit,p.kind]:['Aucune cible de référence'];before=card('Avant',m.name,describe(m.plan));after=card('Après',m.name,describe(plan));warning='Les cibles dérivées seront recalculées. Les résultats réels et cibles manuelles restent intacts.';signatureData=[m.id,m.since,m.plan||null];apply=()=>{m.plan=plan;};
+  }else{
+   const daily=kind==='set_okr_daily_result',r=daily?null:hmCascadeRange(a.scope,a.date),key=daily?a.date:r.key,table=daily?m.days:m.targets,exists=Object.hasOwn(table,key);
+   if(daily&&(a.date<m.since||a.date>n)||!daily&&r.end<m.since)throw Error('Date hors de la période de suivi.');
+   if(a.valueMode==='remove'&&!exists||a.valueMode==='set'&&exists&&table[key]===a.amount)throw Error('Aucun changement.');
+   if(!exists&&Object.keys(table).length>=10000)throw Error('Limite de résultats ou cibles atteinte.');
+   const label=daily?a.date:r.start+' – '+r.end,old=exists?table[key]+' '+m.unit:'Non défini',next=a.valueMode==='remove'?'Effacé':a.amount+' '+m.unit;
+   before=card('Avant',m.name,[label,old]);after=card('Après',m.name,[label,next]);warning=daily?'Valeur réelle de ce jour, non cumulative. Les autres jours sont conservés.':'Cible manuelle de la période. Les résultats réels restent inchangés.';signatureData=[m.id,m.since,key,exists?table[key]:null];apply=()=>{if(a.valueMode==='remove')delete table[key];else table[key]=a.amount;};
+  }
+ }else if(kind==='create_traguardo'){
+  if(paths.length>=1000||paths.some(p=>p.date===a.date&&same(p.title,a.pathName)))throw Error('Parcours déjà existant ou limite atteinte.');
+  const start=a.pathMode==='monthly'?3:0;after=card('Nouveau parcours',a.pathName,[a.domain,a.date,start===3?'Mensuel – 4 étapes':'Complet – 7 étapes']);signatureData=[paths.map(p=>[p.id,p.title,p.date])];apply=()=>{state.traguardo=[...paths,{id:uid(),title:a.pathName,domain:a.domain,date:a.date,start,answers:Array(7).fill(''),reviewed:start-1,metric:''}];};
+ }else if(kind==='set_traguardo_step'||kind==='set_traguardo_metric'){
+  const p=find(paths.filter(p=>p.date===a.date),a.pathName,'Parcours','title');
+  if(kind==='set_traguardo_step'){
+   if(a.step<p.start||a.step>p.reviewed+1)throw Error('Valide les étapes précédentes dans l’ordre.');
+   if(p.answers[a.step]===a.text&&a.step<=p.reviewed)throw Error('Étape déjà validée.');
+   const labels=['Objectif ultime','Objectif à cinq ans','Objectif annuel','Objectif mensuel','Objectif hebdomadaire','Objectif du jour','Action immédiate'];
+   const reviewed=p.answers[a.step]!==a.text?a.step:Math.max(p.reviewed,a.step);
+   before=card('Avant',p.title,[labels[a.step],p.answers[a.step]||'Non défini','Dernière étape validée : '+(p.reviewed>=p.start?labels[p.reviewed]:'Aucune')]);after=card('Après',p.title,[labels[a.step],a.text,'Dernière étape validée : '+labels[reviewed]]);
+   warning=reviewed<p.reviewed?'Les textes suivants sont conservés mais devront être revalidés.':null;signatureData=[p];apply=()=>{p.answers[a.step]=a.text;p.reviewed=reviewed;};
+  }else{
+   const m=a.linkMode==='link'?find(metrics.filter(m=>m.domain===p.domain),a.metricName,'Indicateur compatible'):null;if((p.metric||'')===(m?.id||''))throw Error('Association inchangée.');
+   before=card('Avant',p.title,[metrics.find(m=>m.id===p.metric)?.name||'Aucun indicateur']);after=card('Après',p.title,[m?.name||'Aucun indicateur']);signatureData=[p.id,p.metric,m?.id||''];apply=()=>{p.metric=m?.id||'';};
+  }
+ }
+ if(!after||!apply)throw Error('Action non prise en charge.');
+ const title=hmActionSpec_(kind).title,signature=JSON.stringify([hmRemote.revision,n,a,signatureData]);
+ return {a,apply,signature,view:{title,before,after,dates:[],warning,summary:title+' · '+after.name}};
+}
+function hmVisionAgentPreview_(raw){try{const p=hmVisionAgentPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmVisionAgentApply_(raw,signature){
+ let p;try{p=hmVisionAgentPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ try{p.apply();await hmRemote.commit(state);
+ try{vRender();window.hmRenderCascade?.();window.hmRenderTraguardo?.();window.hmPilotRefresh?.();window.hmSyncMissions?.();window.hmRenderMissions?.();window.hmDailyAfterSave?.(p.a.date||hmToday);if(typeof usRender==='function')usRender();}catch(_){}
+ return {ok:true,message:p.view.summary+'. Enregistrement confirmé.'};}catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}
+}
+hmUniversalActionRegister_('vision',{preview:hmVisionAgentPreview_,apply:hmVisionAgentApply_,present:p=>p.view});
+
+function hmDeliverableAgentFields_(kind){const f={"add_mission_deliverable":["targetName","targetDate","itemLabel"],"rename_mission_deliverable":["targetName","targetDate","itemLabel","newLabel"],"remove_mission_deliverable":["targetName","targetDate","itemLabel"],"set_deliverable_note":["targetName","targetDate","itemLabel","note"],"set_deliverable_url":["targetName","targetDate","itemLabel","url"],"remove_deliverable_proof":["targetName","targetDate","itemLabel","proofKind"]};return Object.hasOwn(f,kind)?f[kind]:null;}
+
+function hmDeliverableAgentDraft_(x){
+ const keys=hmDeliverableAgentFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},lens={targetName:180,targetDate:10,itemLabel:500,newLabel:500,note:2000,url:2048,proofKind:10};
+ for(const k of keys){const v=x[k]??'';if(typeof v!=='string'||v.trim().length>lens[k])return null;a[k]=v.trim();}
+ if(!a.targetName||!a.itemLabel||keys.includes('newLabel')&&!a.newLabel||keys.includes('note')&&!a.note)return null;
+ if(a.targetDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(a.targetDate)||a.targetDate<'2020-01-01'||a.targetDate>'2100-12-31'||!Number.isFinite(Date.parse(a.targetDate))||new Date(a.targetDate+'T12:00:00Z').toISOString().slice(0,10)!==a.targetDate))return null;
+ if(keys.includes('url')&&!/^https?:\/\/[^/\s?#]+[^\s]*$/i.test(a.url))return null;
+ if(keys.includes('proofKind')&&!['note','url','file','all'].includes(a.proofKind))return null;
+ return a;
+}
+
+
+function hmDeliverableAgentPlan_(raw){
+ const a=hmDeliverableAgentDraft_(raw);if(!a)throw Error('Proposition invalide.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),kind=a.kind;
+ const found=state.calendarEvents.filter(e=>!state.deletedMissionIds.includes(e.id)&&norm(e.name)===norm(a.targetName)&&(!a.targetDate||e.date===a.targetDate));
+ if(found.length!==1)throw Error(found.length?'Plusieurs missions correspondent. Précise la date exacte.':'Mission enregistrée introuvable.');
+ const e=found[0];if(e.base||e.pilot||/^(base\d+|routine-|pilot:)/.test(e.id)||!e.items?.length||e.items.some(i=>!Array.isArray(i)||typeof i[0]!=='string'||typeof i[1]!=='string'||i[0].startsWith('pilot:')))throw Error('Mission générée ou protégée. Utilise son module.');
+ const matches=e.items.filter(i=>norm(i[1])===norm(a.itemLabel)),ids=e.items.map(i=>i[0]);
+ if(new Set(ids).size!==ids.length||state.calendarEvents.some(other=>other.id!==e.id&&other.items?.some(i=>ids.includes(i[0]))))throw Error('Identifiants de livrables ambigus. Vérification manuelle nécessaire.');
+ const card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text}))}),description=[e.name,e.date||'Sans date'];
+ let item=null,id=null,proof=null,before=null,after=null,warning=null,nextProof=null;
+ const proofText=p=>[...(p.note?['Note : '+p.note]:[]),...(p.url?['Lien : '+p.url]:[]),...(p.file?['Pièce jointe : '+p.file.name]:[])];
+ const describeProof=p=>proofText(p).length?proofText(p):['Aucune preuve'];
+ if(kind==='add_mission_deliverable'){
+  if(matches.length)throw Error('Un livrable porte déjà ce nom dans la mission.');
+  if(e.date&&e.date<hmToday||e.items.some(([id])=>state.checks[id]||state.deliveryDates?.[id]||state.deliveryProofs?.[id]))throw Error('Mission passée ou contenant des validations/preuves : ajout conversationnel bloqué pour préserver son historique.');
+  if(e.items.length>=100)throw Error('Limite de 100 livrables par mission.');
+  before=card('Avant',e.name,[...description,e.items.length+' livrable(s)']);
+  after=card('Après',a.itemLabel,[...description,(e.items.length+1)+' livrable(s)','Nouveau livrable non validé']);
+  warning='Seule cette occurrence est modifiée, y compris si elle appartient à une série.';
+ }else{
+  if(matches.length!==1)throw Error(matches.length?'Plusieurs livrables correspondent. Utilise le module manuel.':'Livrable introuvable.');
+  item=matches[0];id=item[0];proof=state.deliveryProofs?.[id]||{};
+  const done=!!state.checks[id],protectedItem=done||!!state.deliveryDates?.[id]||!!(proof.note||proof.url||proof.file);
+  if(kind==='rename_mission_deliverable'||kind==='remove_mission_deliverable'){
+   if(protectedItem||e.date&&e.date<hmToday)throw Error('Livrable validé, avec preuve, date de validation ou mission passée : modification structurelle bloquée.');
+   if(kind==='rename_mission_deliverable'){
+    if(norm(a.newLabel)===norm(item[1])&&a.newLabel===item[1])throw Error('Intitulé inchangé.');
+    if(e.items.some(i=>i[0]!==id&&norm(i[1])===norm(a.newLabel)))throw Error('Ce nouvel intitulé existe déjà.');
+    before=card('Avant',item[1],description);after=card('Après',a.newLabel,[...description,'Identifiant conservé']);
+   }else{
+    if(e.items.length===1)throw Error('Une mission doit conserver au moins un livrable.');
+    before=card('Avant',item[1],[...description,e.items.length+' livrable(s)']);after=card('Après','Livrable retiré',[...description,(e.items.length-1)+' livrable(s) conservé(s)']);
+   }
+   warning='Seule cette occurrence est modifiée. Les autres livrables et leurs preuves restent inchangés.';
+  }else{
+   if(typeof proof.note==='string'&&proof.note.length>2000||typeof proof.url==='string'&&proof.url.length>2048)throw Error('Preuve existante trop longue pour une confirmation complète : utilise le module manuel.');
+   nextProof={...proof};
+   if(kind==='set_deliverable_note'){if(proof.note===a.note)throw Error('Note inchangée.');nextProof.note=a.note;}
+   else if(kind==='set_deliverable_url'){const u=hmDeliverableSafeUrl_(a.url);if(!u)throw Error('Lien HTTP ou HTTPS invalide.');if(proof.url===u)throw Error('Lien inchangé.');nextProof.url=u;}
+   else if(kind==='remove_deliverable_proof'){
+    const keys=a.proofKind==='all'?['note','url','file']:[a.proofKind];if(!keys.some(k=>!!proof[k]))throw Error('Aucune preuve de ce type à retirer.');for(const k of keys)delete nextProof[k];
+   }else throw Error('Action non prise en charge.');
+   before=card('Avant',item[1],[...description,...describeProof(proof)]);after=card('Après',item[1],[...description,...describeProof(nextProof)]);
+   warning=kind==='remove_deliverable_proof'?'Retrait explicite des justificatifs sélectionnés. La validation et sa date restent inchangées.':'Le justificatif est fourni par toi, non vérifié par HUMBLE AI. Les autres preuves et la validation restent inchangées.';
+  }
+ }
+ const signature=JSON.stringify([hmRemote.revision,hmToday,a,e.id,e.date,e.items,id,id?state.checks[id]??null:null,id?state.deliveryDates?.[id]||'':'',proof?{note:proof.note,url:proof.url,file:proof.file?{name:proof.file.name,length:proof.file.data?.length}:null}:null]);
+ const title=hmActionSpec_(kind).title;
+ return {a,e,id,nextProof,signature,view:{title:title+' · '+a.itemLabel,before,after,dates:[],warning,summary:title+' · '+e.name+' · '+a.itemLabel}};
+}
+function hmDeliverableAgentPreview_(raw){try{const p=hmDeliverableAgentPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmDeliverableAgentApply_(raw,signature){
+ let p;try{p=hmDeliverableAgentPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ const {a,e,id,nextProof}=p;
+ try{
+  if(a.kind==='add_mission_deliverable'){
+   const uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),newId=e.id+'-'+uuid();
+   if(state.calendarEvents.some(x=>x.items?.some(i=>i[0]===newId))||Object.hasOwn(state.checks,newId)||Object.hasOwn(state.deliveryProofs||{},newId))throw Error('Identifiant déjà utilisé.');
+   e.items=[...e.items,[newId,a.itemLabel]];
+  }else if(a.kind==='rename_mission_deliverable')e.items=e.items.map(i=>i[0]===id?[id,a.newLabel]:i);
+  else if(a.kind==='remove_mission_deliverable'){e.items=e.items.filter(i=>i[0]!==id);delete state.checks[id];if(state.deliveryDates)delete state.deliveryDates[id];if(state.deliveryProofs)delete state.deliveryProofs[id];}
+  else {state.deliveryProofs=state.deliveryProofs||{};if(nextProof.note||nextProof.url||nextProof.file||Object.keys(nextProof).some(k=>!['note','url','file'].includes(k)))state.deliveryProofs[id]=nextProof;else delete state.deliveryProofs[id];}
+  await hmRemote.commit(state);
+  try{window.hmSyncMissions?.();window.hmRenderMissions?.();window.hmRenderDeliverables?.();window.hmDailyAfterSave?.(e.date||hmToday);window.hmPilotRefresh?.();window.hmRenderCascade?.();}catch(_){}
+  return {ok:true,message:hmActionSpec_(a.kind).title+' : '+a.itemLabel+' · '+e.name+'. Enregistrement confirmé.'};
+ }catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}
+}
+hmUniversalActionRegister_('deliverables',{preview:hmDeliverableAgentPreview_,apply:hmDeliverableAgentApply_,present:p=>p.view});
+
+function hmPilotAgentFields_(kind){const f={"create_pilot_project":["projectName","domain"],"create_pilot_action":["projectName","actionLabel","from","until","repeat","main","time","end"],"complete_pilot_action":["projectName","actionLabel","date"],"reopen_pilot_action":["projectName","actionLabel","date"],"set_pilot_slot":["projectName","actionLabel","date","time","end"],"stop_pilot_action":["projectName","actionLabel"],"set_pilot_reminder":["projectName","actionLabel","alertAt","messageMode","alertTitle","alertBody"],"set_pilot_project_metric":["projectName","metricName","linkMode"],"link_pilot_action_metric":["projectName","actionLabel","metricName","from"]};return Object.hasOwn(f,kind)?f[kind]:null;}
+
+function hmPilotAgentDraft_(x){
+ const keys=hmPilotAgentFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},lens={projectName:200,actionLabel:500,metricName:200,domain:20,from:10,until:10,date:10,repeat:10,time:5,end:5,alertAt:10,messageMode:10,alertTitle:80,alertBody:240,linkMode:10};
+ const day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2020-01-01'&&d<='2100-12-31'&&Number.isFinite(Date.parse(d))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
+ const time=t=>t===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ for(const k of keys){if(k==='main'){if(typeof x[k]!=='boolean')return null;a[k]=x[k];}else{const v=x[k]??'';if(typeof v!=='string'||v.trim().length>lens[k])return null;a[k]=v.trim();}}
+ if(!a.projectName||keys.includes('actionLabel')&&!a.actionLabel||keys.includes('metricName')&&!a.metricName||keys.includes('date')&&!day(a.date)||keys.includes('from')&&!day(a.from)||a.until&&(!day(a.until)||a.until<a.from))return null;
+ if(keys.includes('time')&&(!time(a.time)||!time(a.end)||a.end&&(!a.time||a.end<=a.time)))return null;
+ if(a.kind==='create_pilot_project'&&!['work','family','finance','admin','spirit','calm','study','health','other'].includes(a.domain))return null;
+ if(a.kind==='create_pilot_action'){
+  if(!['once','daily'].includes(a.repeat)||a.repeat==='once'&&a.until&&a.until!==a.from)return null;
+  if(a.repeat==='once')a.until=a.from;
+  if(a.repeat==='daily'&&a.time&&(!a.until||Date.parse(a.until)-Date.parse(a.from)>366*86400000))return null;
+ }
+ if(a.kind==='set_pilot_reminder'&&(!['default','off'].includes(a.alertAt)&&(!a.alertAt||!time(a.alertAt))||!['keep','replace'].includes(a.messageMode)||a.messageMode==='keep'&&(a.alertTitle||a.alertBody)))return null;
+ if(a.kind==='set_pilot_project_metric'&&!['link','unlink'].includes(a.linkMode))return null;
+ return a;
+}
+
+
+function hmPilotAgentPlan_(raw){
+ const a=hmPilotAgentDraft_(raw);if(!a)throw Error('Proposition invalide. Vérifie le projet, l’action, les dates et les horaires.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const db=state.dailyPilot||{projects:[],logs:{}},norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),n=hmToday,kind=a.kind,find=(rows,name,label)=>{const found=rows.filter(x=>norm(x.name??x.label)===norm(name));if(found.length!==1)throw Error(found.length?'Plusieurs '+label+' correspondent. Utilise un intitulé non ambigu.':label+' introuvable.');return found[0];};
+ const card=(heading,name,lines)=>({heading,name,lines:lines.map(text=>({text}))});
+ const slotText=x=>x.time?x.time+(x.end?' – '+x.end:' (fin non précisée)'):'Sans horaire';
+ const safeCalendar=(date,fn)=>{const old=state.checks;state.checks={...old};try{return fn(window.hmCalendarEventsForDate(date));}finally{state.checks=old;}};
+ const clash=(date,time,end,exclude='')=>{if(!time)return;const error=safeCalendar(date,rows=>{const actual=exclude?rows.find(e=>e.id===exclude):null;if(exclude&&!actual)return 'Occurrence indisponible.';return window.hmCalendarFlexCheck(actual,date,time,end);});if(error)throw Error(date+' : '+error);};
+ let p=null,x=null,r=null,m=null,before=null,after=null,warning=null,signatureData=[];
+ if(kind==='create_pilot_project'){
+  if(db.projects.length>=100)throw Error('Limite de projets atteinte.');if(db.projects.some(y=>norm(y.name)===norm(a.projectName)))throw Error('Un projet porte déjà ce nom.');
+  after=card('Nouveau projet',a.projectName,['Domaine : '+a.domain]);signatureData=[db.projects.map(y=>[y.id,y.name,y.domain])];
+ }else{
+  p=find(db.projects,a.projectName,'Projet');
+  if(kind==='create_pilot_action'){
+   if(p.actions.length>=500)throw Error('Limite d’actions atteinte.');if(a.from<n)throw Error('Choisis un début à partir d’aujourd’hui.');
+   if(p.actions.some(y=>norm(y.label)===norm(a.actionLabel)))throw Error('Une action porte déjà ce nom dans le projet.');
+   if(a.time){for(let d=a.from;d<=a.until;d=new Date(Date.parse(d)+86400000).toISOString().slice(0,10))clash(d,a.time,a.end);}
+   after=card('Nouvelle action',a.actionLabel,[p.name,'Début : '+a.from,'Fin : '+(a.until||'sans date de fin'),a.repeat==='daily'?'Chaque jour':'Une seule journée',slotText(a),a.main?'Prioritaire':'Normale']);
+   warning=a.time?'Les activités sans horaire ne bloquent pas de créneau. Vérification des dates de la période demandée.':'Action sans horaire. Elle ne réserve aucun créneau.';
+   signatureData=[p];
+  }else if(kind==='set_pilot_project_metric'){
+   m=find((state.okrCascade||[]).filter(y=>y.domain===p.domain),a.metricName,'Indicateur du même domaine');
+   const linked=p.metrics.includes(m.id);if(linked===(a.linkMode==='link'))throw Error('Cette association est déjà dans l’état demandé.');if(!linked&&p.metrics.length>=100)throw Error('Limite d’indicateurs atteinte.');
+   before=card('Avant',p.name,[m.name,linked?'Associé au projet':'Non associé']);after=card('Après',p.name,[m.name,a.linkMode==='link'?'Associé au projet':'Détaché du projet']);warning='Cette opération ne modifie ni les résultats numériques ni les liens de comptage des actions.';signatureData=[p.metrics,m.id,m.domain];
+  }else{
+   x=find(p.actions,a.actionLabel,'Action');
+   if(['complete_pilot_action','reopen_pilot_action','set_pilot_slot'].includes(kind)){
+    r=hmPilotRows(state,a.date).find(y=>y.project.id===p.id&&y.action.id===x.id);
+    if(!r||!r.action.source||r.action.historical)throw Error('Occurrence absente ou historique.');
+    const log=db.logs?.[a.date]?.[x.id],proof=state.deliveryProofs?.[r.key];
+    before=card('Avant',x.label,[p.name,a.date,slotText(r.action),r.done?'Validée':'Non validée']);
+    if(kind==='set_pilot_slot'){
+     if(a.date<n||r.done||log||proof||state.checks[r.key])throw Error('Occurrence passée ou protégée par une validation, un journal ou une preuve.');
+     if((r.action.time||'')===a.time&&(r.action.end||'')===a.end)throw Error('Aucun changement de créneau.');
+     clash(a.date,a.time,a.end,r.key);
+     after=card('Après',x.label,[p.name,a.date,slotText(a),'Une seule occurrence']);warning='Les autres jours et leurs horaires restent inchangés.';
+    }else{
+     if(a.date>n)throw Error('Impossible de valider une occurrence future.');
+     if(log&&(log.project!==p.id||log.label!==x.label))throw Error('Journal incompatible : vérification manuelle nécessaire.');
+     if(r.done===(kind==='complete_pilot_action'))throw Error('Aucun changement de validation.');
+     after=card('Après',x.label,[p.name,a.date,kind==='complete_pilot_action'?'Validée':'Non validée']);
+     warning='Le journal quotidien et la date de validation seront synchronisés. Les preuves restent conservées.';
+    }
+    signatureData=[p.id,x,r.key,log||null,!!proof,state.checks[r.key]??null,state.deliveryDates?.[r.key]||''];
+   }else if(kind==='stop_pilot_action'){
+    if(x.repeat!=='daily'||x.from>n||x.until&&x.until<=n)throw Error('Cette action ne peut pas être arrêtée après aujourd’hui.');
+    const prefix='pilot:',suffix=':'+encodeURIComponent(p.id)+':'+encodeURIComponent(x.id);
+    if(Object.keys(state.deliveryProofs||{}).some(k=>k.startsWith(prefix)&&k.endsWith(suffix)&&k.slice(6,16)>n))throw Error('Des preuves futures sont liées à cette action.');
+    before=card('Avant',x.label,[p.name,'Fin : '+(x.until||'sans date de fin')]);after=card('Après',x.label,[p.name,'Dernière occurrence : '+n]);warning='Les occurrences jusqu’à aujourd’hui et leur historique sont conservés ; les futures ne seront plus générées.';signatureData=[p.id,x];
+   }else if(kind==='set_pilot_reminder'){
+    const text=a.messageMode==='keep'?hmNoticeText(x.alertText):hmNoticeText({title:a.alertTitle,body:a.alertBody});
+    if((x.alertAt||'default')===a.alertAt&&JSON.stringify(hmNoticeText(x.alertText))===JSON.stringify(text))throw Error('Rappel déjà configuré.');
+    before=card('Avant',x.label,[p.name,'Rappel : '+(x.alertAt||'default')]);after=card('Après',x.label,[p.name,'Rappel : '+a.alertAt,...(text.title?[text.title]:[]),...(text.body?[text.body]:[])]);warning='Le rappel de base est modifié. Les exceptions et règles de rappel déjà enregistrées restent prioritaires.';signatureData=[p.id,x.alertAt,x.alertText,text];
+   }else if(kind==='link_pilot_action_metric'){
+    m=find((state.okrCascade||[]).filter(y=>y.domain===p.domain),a.metricName,'Indicateur du même domaine');
+    const links=m.actionLinks||[];if(a.from<m.since||a.from>n||links.length>=100||links.some(l=>l.kind==='pilot'&&l.id===x.id&&(!l.until||l.until>=a.from)))throw Error('Date de suivi invalide ou lien déjà actif.');
+    before=card('Avant',x.label,[p.name,'Indicateur : '+m.name,'Pas de lien actif sur la période demandée']);after=card('Après',x.label,[p.name,'Indicateur : '+m.name,'Suivi à partir du '+a.from,'Une action par occurrence']);warning='Le lien peut recalculer les taux historiques de cet indicateur à partir de la date choisie. Les résultats numériques restent inchangés.';signatureData=[p.id,x.id,m.id,m.since,links];
+   }
+  }
+ }
+ if(!after)throw Error('Action non prise en charge.');
+ const title=hmActionSpec_(kind).title,signature=JSON.stringify([hmRemote.revision,n,a,signatureData]);
+ return {a,p,x,r,m,signature,view:{title:title+' · '+(a.actionLabel||a.projectName),before,after,dates:[],warning,summary:title+' · '+a.projectName+(a.actionLabel?' · '+a.actionLabel:'')}};
+}
+function hmPilotAgentPreview_(raw){try{const p=hmPilotAgentPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmPilotAgentApply_(raw,signature){
+ let plan;try{plan=hmPilotAgentPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(plan.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ const {a,p,x,r,m}=plan,kind=a.kind,uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+ try{
+  if(kind==='create_pilot_project'){state.dailyPilot=state.dailyPilot||{projects:[],logs:{}};state.dailyPilot.projects.push({id:uid(),name:a.projectName,domain:a.domain,actions:[],metrics:[],paths:[]});}
+  else if(kind==='create_pilot_action')p.actions.push({id:uid(),label:a.actionLabel,from:a.from,until:a.until,repeat:a.repeat,main:a.main,time:a.time,end:a.end,alertAt:'default',alertText:hmNoticeText({})});
+  else if(kind==='complete_pilot_action'||kind==='reopen_pilot_action'){if(hmApplyCheckValue_(state,r.key,kind==='complete_pilot_action',hmToday)===false)throw Error('Occurrence non modifiable.');}
+  else if(kind==='set_pilot_slot'){x.slots=x.slots||{};x.slots[a.date]={time:a.time,end:a.end};}
+  else if(kind==='stop_pilot_action')x.until=hmToday;
+  else if(kind==='set_pilot_reminder'){x.alertAt=a.alertAt;x.alertText=a.messageMode==='keep'?hmNoticeText(x.alertText):hmNoticeText({title:a.alertTitle,body:a.alertBody});}
+  else if(kind==='set_pilot_project_metric')p.metrics=a.linkMode==='link'?[...p.metrics,m.id]:p.metrics.filter(id=>id!==m.id);
+  else if(kind==='link_pilot_action_metric')m.actionLinks=[...(m.actionLinks||[]),{kind:'pilot',id:x.id,label:(p.name+' - '+x.label).slice(0,200),mode:'occurrence',from:a.from}];
+  await hmRemote.commit(state);
+  try{update();window.hmSyncMissions?.();window.hmRenderMissions?.();window.hmRenderDeliverables?.();window.hmDailyAfterSave?.(a.date||hmToday);window.hmPilotRefresh?.();window.hmRenderCascade?.();}catch(_){}
+  return {ok:true,message:hmActionSpec_(kind).title+' : '+a.projectName+(a.actionLabel?' · '+a.actionLabel:'')+'. Enregistrement confirmé.'};
+ }catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}
+}
+hmUniversalActionRegister_('daily_routine',{preview:hmPilotAgentPreview_,apply:hmPilotAgentApply_,present:p=>p.view});
+
+function hmMissionCheckFields_(kind){switch(kind){case 'complete_mission':case 'reopen_mission':return ['targetName','targetDate'];case 'complete_mission_item':case 'reopen_mission_item':return ['targetName','targetDate','itemLabel'];default:return null;}}
+function hmMissionCheckDraft_(x){
+ const keys=hmMissionCheckFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind};for(const k of keys){const v=x[k]??'';if(typeof v!=='string'||v.trim().length>(k==='targetDate'?10:k==='itemLabel'?500:180))return null;a[k]=v.trim();}
+ if(!a.targetName||keys.includes('itemLabel')&&!a.itemLabel)return null;
+ if(a.targetDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(a.targetDate)||a.targetDate<'2020-01-01'||a.targetDate>'2100-12-31'||!Number.isFinite(Date.parse(a.targetDate))||new Date(a.targetDate+'T12:00:00Z').toISOString().slice(0,10)!==a.targetDate))return null;
+ return a;
+}
+
+
+function hmMissionCheckPlan_(raw){
+ const a=hmMissionCheckDraft_(raw);if(!a)throw Error('Proposition invalide.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée. Recharge ou répare la sauvegarde.');
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
+ const found=state.calendarEvents.filter(e=>!state.deletedMissionIds.includes(e.id)&&norm(e.name)===norm(a.targetName)&&(!a.targetDate||e.date===a.targetDate));
+ if(found.length!==1)throw Error(found.length?'Plusieurs missions correspondent. Précise la date exacte.':'Mission enregistrée introuvable. Pour une routine générée, utilise son module.');
+ const e=found[0];if(e.base||e.pilot||/^(base\d+|routine-|pilot:)/.test(e.id)||!e.items?.length||e.items.some(i=>!Array.isArray(i)||typeof i[0]!=='string'||typeof i[1]!=='string'||i[0].startsWith('pilot:')))throw Error('Mission protégée ou générée. Utilise son module d’origine.');
+ const complete=a.kind==='complete_mission'||a.kind==='complete_mission_item';
+ if(complete&&e.date>hmToday)throw Error('Impossible de valider une mission future.');
+ const ids=e.items.map(i=>i[0]);if(new Set(ids).size!==ids.length||state.calendarEvents.some(other=>other.id!==e.id&&!state.deletedMissionIds.includes(other.id)&&other.items?.some(i=>ids.includes(i[0]))))throw Error('Identifiants de livrables ambigus. Vérifie les missions manuellement.');
+ const all=e.items.map(([id,label])=>({id,label,done:!!state.checks[id],validatedAt:state.deliveryDates?.[id]||'',proof:!!state.deliveryProofs?.[id]}));
+ const selected=a.itemLabel?all.filter(x=>norm(x.label)===norm(a.itemLabel)):all;
+ if(a.itemLabel&&selected.length!==1)throw Error(selected.length?'Plusieurs livrables portent ce nom. Sélectionne le livrable manuellement.':'Livrable introuvable dans cette mission.');
+ const changes=selected.filter(x=>x.done!==complete);if(!changes.length)throw Error(complete?'Déjà validé : aucune modification.':'Déjà non validé : aucune modification.');
+ const changeIds=new Set(changes.map(x=>x.id)),next=all.map(x=>({...x,done:changeIds.has(x.id)?complete:x.done}));
+ const count=xs=>xs.filter(x=>x.done).length+'/'+xs.length+' livrable(s) validé(s)',mark=x=>(x.done?'Validé : ':'À faire : ')+x.label+(x.proof?' · preuve conservée':'');
+ const describe=(heading,rows,changesOnly=false)=>({heading,name:e.name,lines:[{text:(e.date||'Sans date')+' · '+count(rows)},...(changesOnly?rows.filter(x=>changeIds.has(x.id)):rows).map(x=>({text:mark(x)}))]});
+ const warning=complete?'Validation déclarative : elle enregistre ta confirmation, pas une preuve indépendante de réalisation.':'Les preuves existantes restent attachées. Seuls le statut et la date de validation des livrables sélectionnés sont modifiés.';
+ const signature=JSON.stringify([hmRemote.revision,hmToday,a,e.id,e.date,all,changes.map(x=>x.id)]);
+ return {a,e,complete,changes,signature,view:{title:hmActionSpec_(a.kind).title+' · '+e.name,before:describe('Avant',all,true),after:describe('Après',next,true),dates:[],warning,summary:hmActionSpec_(a.kind).title+' · '+e.name+' · '+changes.length+' livrable(s) concerné(s)'}};
+}
+function hmMissionCheckPreview_(raw){try{const p=hmMissionCheckPlan_(raw);return {ok:true,signature:p.signature,view:p.view};}catch(e){return {ok:false,error:e.message};}}
+async function hmMissionCheckApply_(raw,signature){
+ let p;try{p=hmMissionCheckPlan_(raw);}catch(e){return {ok:false,stale:true,error:e.message};}
+ if(p.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la nouvelle proposition.'};
+ try{const stamp=new Date().toISOString();for(const x of p.changes){if(hmApplyCheckValue_(state,x.id,p.complete,hmToday,stamp)===false)throw Error('Livrable non modifiable.');}
+ await hmRemote.commit(state);
+ try{update();window.hmSyncMissions?.();window.hmRenderMissions?.();window.hmRenderDeliverables?.();window.hmDailyAfterSave?.(p.e.date||hmToday);window.hmPilotRefresh?.();}catch(_){}
+ return {ok:true,message:p.changes.length+' livrable(s) '+(p.complete?'validé(s)':'rouvert(s)')+' : '+p.e.name+'.'};
+ }catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}
+}
+hmUniversalActionRegister_('missions',{preview:hmMissionCheckPreview_,apply:hmMissionCheckApply_,present:p=>p.view});
+
+function hmCalendarExtraFields_(kind){return {"schedule_free_mission":["name","item","date","durationMinutes","windowStart","windowEnd","type","domain","priority"],"create_exact_series":["name","item","dates","time","end","type","domain","priority"],"delete_mission":["targetName","targetDate"],"delete_mission_series":["targetName","targetDate"],"stop_mission_recurrence":["targetName","targetDate"],"change_mission_recurrence":["targetName","targetDate","repeat","until","weekdays","dates","scope"],"set_mission_reminder":["targetName","targetDate","scope","alertAt","messageMode","alertTitle","alertBody"],"set_mission_goal":["targetName","targetDate","goalMode","goalName"]}[kind]||null;}
+function hmCalendarExtraDraft_(x){
+ const keys=hmCalendarExtraFields_(x?.kind);if(!keys||!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>k!=='kind'&&!keys.includes(k)))return null;
+ const a={kind:x.kind},str=(v,n)=>v==null?'':typeof v==='string'&&v.trim().length<=n?v.trim():null,day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2020-01-01'&&d<='2100-12-31'&&Number.isFinite(Date.parse(d))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d,clock=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ const lens={name:180,item:500,date:10,targetName:180,targetDate:10,time:5,end:5,windowStart:5,windowEnd:5,type:30,domain:20,priority:10,repeat:10,until:10,scope:10,alertAt:10,messageMode:10,alertTitle:80,alertBody:240,goalMode:10,goalName:180};
+ for(const k of keys){if(k==='durationMinutes'){if(!Number.isInteger(x[k])||x[k]<5||x[k]>960)return null;a[k]=x[k];}else if(k==='dates'||k==='weekdays'){const v=x[k]??[];if(!Array.isArray(v)||v.length>(k==='dates'?367:7)||new Set(v).size!==v.length||v.some(y=>k==='dates'?typeof y!=='string'||!day(y):!Number.isInteger(y)||y<0||y>6))return null;a[k]=[...v].sort();}else{a[k]=str(x[k],lens[k]);if(a[k]===null)return null;}}
+ if(keys.includes('targetName')&&!a.targetName||a.targetDate&&!day(a.targetDate)||a.date&&!day(a.date)||a.until&&!day(a.until))return null;
+ if(a.kind==='schedule_free_mission'||a.kind==='create_exact_series'){
+  if(!a.name||!a.item)return null;a.type=a.type||'Mission';a.domain=a.domain||'other';a.priority=a.priority||'normal';
+  if(!['Mission','Rendez-vous','Deep Work','Routine'].includes(a.type)||!['work','family','finance','admin','spirit','calm','study','health','other'].includes(a.domain)||!['high','normal','low'].includes(a.priority))return null;
+  if(a.kind==='schedule_free_mission'){a.windowStart=a.windowStart||'06:00';a.windowEnd=a.windowEnd||'22:00';if(!a.date||!clock(a.windowStart)||!clock(a.windowEnd)||a.windowEnd<=a.windowStart)return null;}
+  else if(a.dates.length<2||Date.parse(a.dates.at(-1))-Date.parse(a.dates[0])>366*86400000||!clock(a.time)||!clock(a.end)||a.end<=a.time)return null;
+ }else if(a.kind==='change_mission_recurrence'){
+  if(!['daily','weekly','monthly','custom','dates'].includes(a.repeat)||!['one','future','all'].includes(a.scope))return null;
+  if(a.repeat==='dates'){if(!a.dates.length||a.until||a.weekdays.length||Date.parse(a.dates.at(-1))-Date.parse(a.dates[0])>366*86400000)return null;}else if(!a.until||a.dates.length||a.repeat==='custom'&&!a.weekdays.length||a.repeat!=='custom'&&a.weekdays.length)return null;
+ }else if(a.kind==='set_mission_reminder'){
+  if(!['one','future'].includes(a.scope)||!['off','default'].includes(a.alertAt)&&!clock(a.alertAt)||!['keep','replace'].includes(a.messageMode)||a.messageMode==='keep'&&(a.alertTitle||a.alertBody))return null;
+ }else if(a.kind==='set_mission_goal'){
+  if(!['link','unlink'].includes(a.goalMode)||a.goalMode==='link'&&!a.goalName||a.goalMode==='unlink'&&a.goalName)return null;
+ }return a;
+}
+
+function hmCalendarAgentDraft_(x){
+ if(!x||typeof x!=='object'||!['create_mission','modify_mission','move_mission','create_recurring_mission'].includes(x.kind))return null;
+ const txt=(v,n)=>v==null?'':typeof v==='string'&&v.trim().length<=n?v.trim():null,validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2020-01-01'&&d<='2100-12-31'&&Number.isFinite(Date.parse(d))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d,validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ const a={kind:x.kind};for(const [k,n] of Object.entries({targetName:180,targetDate:10,name:180,item:500,date:10,time:5,end:5,type:30,domain:20,priority:10,repeat:10,until:10,goalId:100})){a[k]=txt(x[k],n);if(a[k]===null)return null;}
+ if(a.goalId&&a.kind!=='create_mission')return null;
+ a.weekdays=x.weekdays===undefined?[]:x.weekdays;if(!Array.isArray(a.weekdays)||a.weekdays.length>7||new Set(a.weekdays).size!==a.weekdays.length||a.weekdays.some(v=>!Number.isInteger(v)||v<0||v>6))return null;
+ if(['date','targetDate','until'].some(k=>a[k]&&!validDay(a[k]))||['time','end'].some(k=>a[k]&&!validTime(a[k]))||a.time&&a.end&&a.end<=a.time)return null;
+ if(a.type&&!['Mission','Rendez-vous','Deep Work','Routine'].includes(a.type)||a.domain&&!['work','family','finance','admin','spirit','calm','study','health','other'].includes(a.domain)||a.priority&&!['high','normal','low'].includes(a.priority))return null;
+ const create=a.kind==='create_mission'||a.kind==='create_recurring_mission';
+ if(create){if(a.targetName||a.targetDate||!a.name||!a.item||!a.date||!a.time||!a.end)return null;a.type=a.type||'Mission';a.domain=a.domain||'other';a.priority=a.priority||'normal';if(a.kind==='create_recurring_mission'){if(!['daily','weekly','monthly','custom'].includes(a.repeat)||!a.until||a.until<a.date||Date.parse(a.until)-Date.parse(a.date)>366*86400000||a.repeat==='custom'&&!a.weekdays.includes(new Date(a.date+'T12:00:00Z').getUTCDay())||a.repeat!=='custom'&&a.weekdays.length)return null;}else if(a.repeat&&a.repeat!=='none'||a.until||a.weekdays.length)return null;}
+ else{if(!a.targetName||a.repeat&&a.repeat!=='none'||a.until||a.weekdays.length)return null;if(a.kind==='move_mission'){if(!a.date&&!a.time&&!a.end||a.name||a.item||a.type||a.domain||a.priority)return null;}else if(!['name','item','date','time','end','type','domain','priority'].some(k=>a[k]))return null;}
+ return a;
+}
+
+
+function hmAgentLocal_(q,data,history,today){
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),s=norm(q),add=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),d=data||{},arr=x=>Array.isArray(x)?x:[],done=e=>arr(e.items).length>0&&e.items.every(([id])=>d.checks?.[id]===true);
+ const create=/^(?:s'il te plait[, ]*|bro[, ]*)?(programme|programmer|planifie|planifier|cree|creer|ajoute|ajouter|fixe|fixer)\b/.test(s);
+ if(create){
+  if(/\b(?:chaque|tous les|toutes les|r[eé]curr|r[eé]p[eé]ter)\b/i.test(q))return {answer:'Je prépare uniquement des missions uniques. Pour une récurrence, utilise les options du formulaire Calendrier.'};
+  const explicit=q.match(/\b20\d{2}-\d{2}-\d{2}\b/),dm=s.match(/\b(apres-demain|apres demain|demain|aujourd'hui|aujourd’hui)\b/);
+  const date=explicit?explicit[0]:dm?add(today,dm[0].startsWith('apres')?2:dm[0]==='demain'?1:0):'';
+  const times=[...q.matchAll(/(?:^|[\sà])([01]?\d|2[0-3])(?::([0-5]\d)|\s*h(?:\s*([0-5]\d))?)(?![\d\w])/gi)].map(m=>String(Number(m[1])).padStart(2,'0')+':'+(m[2]||m[3]||'00'));
+  const name=q.match(/["«“]([^"»”]{1,180})["»”]/)?.[1]?.trim()||'';
+  if(!date||times.length!==2||!name)return {answer:'Pour préparer une mission sans supposer de détails, indique son titre entre guillemets, la date (ou demain) et les deux heures. Exemple : Programme « Préparer le dossier » demain de 09h00 à 10h00. Tu peux aussi utiliser le bouton Nouveau brouillon.'};
+  const action=hmAgentDraft_({kind:'create_mission',name,item:name,date,time:times[0],end:times[1],type:/rendez-vous/.test(s)?'Rendez-vous':'Mission',domain:'other',priority:/priorite haute/.test(s)?'high':'normal'});
+  return action?{answer:'J’ai préparé un brouillon unique. Vérifie le domaine, la durée et le livrable dans le calendrier avant de l’enregistrer.',action}:{answer:'Le créneau ou le titre est invalide. Vérifie que la fin est postérieure au début et que la date est correcte.'};
+ }
+ const r=hmPiAnalyze(d,history,today),deleted=new Set(arr(d.deletedMissionIds)),es=arr(d.calendarEvents).filter(e=>!deleted.has(e.id));
+ if(/\b(demain|apres[- ]demain)\b/.test(s)&&/\b(missions?|agenda|planning|journee|programme|activites?)\b/.test(s)){
+  const day=add(today,/apres[- ]demain/.test(s)?2:1),list=es.filter(e=>e.date===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  return {answer:day+' : '+list.length+' mission(s) enregistrée(s).'+(list.length?'\n'+list.slice(0,8).map(e=>(e.time||'Sans heure')+' — '+e.name+(done(e)?' (validée)':'')).join('\n'):'')+'\nLes routines récurrentes générées par le calendrier ne sont pas incluses ici.'};
+ }
+ let area='all';if(/financ|depens|revenu|echeance|tresorer|payer|recevoir/.test(s))area='finance';else if(/objectif|okr|vision|traguardo/.test(s))area='vision';else if(/report|calendrier|creneau|planning|horaire/.test(s))area='calendar';else if(/priorit|aujourd|routine|journee|retard/.test(s))area='daily';
+ if(/habitude|performance|productiv|bilan|validation/.test(s)&&area==='all'){const rate=r.missions.total?Math.round(r.missions.done/r.missions.total*100)+' %':'données insuffisantes';return {answer:'Sur les 28 derniers jours terminés : '+r.missions.done+'/'+r.missions.total+' missions enregistrées validées ('+rate+'). '+r.logs.done+'/'+r.logs.n+' résultats de routine journalisés comme réalisés. '+r.history.postponed+' reports ultérieurs observés dans la fenêtre disponible.'+(r.habits.length?'\n'+r.habits.slice(0,3).map(h=>h.title+' : '+h.evidence).join('\n'):'\nAucune habitude suffisamment étayée pour le moment.')};}
+ if(area!=='all'||/conseil|recommand|analyse|situation|prochaine|faire/.test(s)){const rows=r.signals.filter(x=>area==='all'||x.area===area).slice(0,3);return {answer:rows.length?rows.map((x,i)=>(i+1)+'. '+x.title+'\n'+x.evidence+'\n'+x.advice).join('\n\n'):'Aucun signal correspondant dans les données confirmées. Cela ne prouve pas qu’il n’y a aucun problème.'};}
+ return {answer:'Mode local : je réponds aux questions ciblées sur tes priorités, tes missions de demain, tes reports, tes habitudes, tes objectifs et tes échéances. Pour une conversation libre, le connecteur génératif doit être activé.'};
+}
+
+
+(()=>{
+const E=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x},B=(label,fn)=>{const b=E('button',label,'c-btn');b.type='button';b.onclick=fn;return b},dateNow=()=>{const x=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return x.year+'-'+x.month+'-'+x.day},add=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+let snapshot=JSON.parse(JSON.stringify(hmBoot.state||{})),history=hmBoot.intelligence||{ok:false,rows:[],limit:120,totalRows:0,missing:0},revision=hmBoot.revision||0,thread=[],externalThread=[],busy=false,draft=null;let archive=[],archiveId=null,archiveRev=0,archiveSavedCount=0,dirty=false,memoryBusy=false,memoryLoaded=false,savedNotes=[],selectedNotes=new Set();
+const cfg=hmBoot.agent||{ready:false,owner:false,limit:5},launch=B('HUMBLE AI',()=>openAssistant(true));launch.id='hmAgentLaunch';launch.setAttribute('aria-label','Ouvrir HUMBLE AI');const dialog=E('dialog');dialog.id='hmAgentDialog';dialog.setAttribute('aria-labelledby','hmAgentTitle');const heading=E('h2','HUMBLE AI · Personal Agent');heading.id='hmAgentTitle';const head=E('div',undefined,'ha-head');head.append(heading,B('Fermer',()=>dialog.close()));let authorized=cfg.authorized===true,consentConfigured=cfg.consentConfigured===true||authorized;const mode=E('p',cfg.ready?'GPT-6 Luna · moteur principal':'Assistant local disponible');const shortcuts=E('div',undefined,'ha-shortcuts'),log=E('div',undefined,'ha-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');const form=E('form'),input=E('textarea');input.id='hmAgentQuestion';input.maxLength=3000;input.required=true;input.placeholder='Parle-moi de ce que tu veux accomplir…';input.setAttribute('aria-label','Question à HUMBLE AI');
+
+const nativeComposerSizing=typeof CSS!=='undefined'&&CSS.supports('field-sizing','content');
+function resizeComposer(){if(nativeComposerSizing||!input.isConnected||!input.getClientRects().length)return;input.style.height='auto';input.style.height=input.scrollHeight+'px';}
+function setComposerValue(value){input.value=value;resizeComposer();}
+if(!nativeComposerSizing){input.addEventListener('input',resizeComposer);input.addEventListener('focus',resizeComposer);window.addEventListener('resize',resizeComposer);if(typeof ResizeObserver!=='undefined'){let lastWidth=-1;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width!==lastWidth){lastWidth=width;resizeComposer();}}).observe(input);}}
+
+const config=E('div',undefined,'ha-config');config.hidden=true;
+const authorization=B('',async()=>{if(busy||memoryBusy)return;memoryBusy=true;try{await changeAuthorization(!authorized);}finally{memoryBusy=false;syncActionUi();}});
+const authorizationDetails=E('details');authorizationDetails.append(E('summary','Confidentialité et IA'),E('p','Autorisation générale : HUMBLE AI peut transmettre à OpenAI tes questions, des extraits de conversations, décisions, objectifs, calendrier, routines, bilans et données financières pertinentes. Révocable ici. Ne saisis pas de secrets.'),authorization);config.append(authorizationDetails);
+async function changeAuthorization(enabled){if(!cfg.ready)return false;if(enabled&&!confirm('Autoriser durablement HUMBLE AI à envoyer à OpenAI les données personnelles pertinentes de tous les domaines, les questions et extraits de mémoire ? Tu peux révoquer cette autorisation dans Réglages.')){consentConfigured=true;return false;}try{const r=await memoryCall('aiConsent',{enabled});if(!r?.ok||r.authorized!==enabled)throw Error();authorized=r.authorized;consentConfigured=true;syncMode();return authorized;}catch(_){if(!enabled){authorized=false;consentConfigured=true;}syncMode();status.textContent='Autorisation non confirmée. Réessaie dans les réglages.';return false;}}
+const status=E('p',undefined,'ha-status');status.id='hmAgentStatus';status.setAttribute('role','status');
+
+const meetingSkill='meeting_intelligence_v1',organizationSkill='organization_master_v1';const defaultSkill=cfg.owner?organizationSkill:'';let activeSkill=defaultSkill,meetingHasSource=false;
+const skillSelect=E('select');skillSelect.id='hmSkillSelect';skillSelect.setAttribute('aria-label','Compétence HUMBLE AI');
+function skillRows(){return Array.isArray(state.skills)?state.skills:[];}
+function syncSkill(){const list=[{id:organizationSkill,name:'Organisation Master',active:true},{id:meetingSkill,name:'Meeting Intelligence',active:true},...skillRows().filter(x=>x.active&&x.id!==meetingSkill&&x.id!==organizationSkill)];input.maxLength=activeSkill===meetingSkill&&!meetingHasSource?150000:3000;input.placeholder=activeSkill===meetingSkill?(meetingHasSource?'Pose une question sur cette réunion.':'Colle la transcription (300 à 150 000 caractères).'):activeSkill===organizationSkill?'Interroge tes missions, finances, objectifs, routines et archives.':'Parle-moi de ce que tu veux accomplir.';skillSelect.replaceChildren(new Option('Général',''));for(const s of list)skillSelect.add(new Option(s.name,s.id));if(activeSkill&&!list.some(s=>s.id===activeSkill))skillSelect.add(new Option('Skill indisponible',activeSkill));skillSelect.value=activeSkill;skillSelect.disabled=busy||memoryBusy||!!draft||archive.length>0;skillSelect.hidden=!cfg.owner;}
+skillSelect.onchange=()=>{activeSkill=skillSelect.value;syncSkill();};
+function initSkillLibrary(){
+ if(!cfg.owner)return;
+ const root=document.getElementById('settingsPage');if(!root)return;
+ const section=E('section',undefined,'panel hm-skill-library');section.id='hmSkillLibrary';
+ const title=E('h2','Skills HUMBLE AI'),pick=E('select'),editor=E('form'),status=E('p',undefined,'note'),name=E('input'),desc=E('textarea'),instructions=E('textarea'),enabled=E('input'),sources=E('div'),docName=E('input'),docText=E('textarea'),file=E('input'),add=E('button','Ajouter la source','c-btn'),save=E('button','Enregistrer le Skill','c-btn c-primary'),remove=B('Supprimer',()=>deleteSkill());
+ let editingId='',docs=[],saving=false;
+ const field=(label,node)=>{const l=E('label',label);l.append(node);return l;};
+ const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+ name.maxLength=80;name.required=true;desc.maxLength=300;desc.rows=2;instructions.maxLength=2200;instructions.rows=7;instructions.required=true;enabled.type='checkbox';enabled.checked=true;
+ docName.maxLength=180;docText.maxLength=60000;docText.rows=5;file.type='file';file.accept='.txt,.md,.csv,text/plain,text/markdown,text/csv';add.type='button';save.type='submit';status.setAttribute('role','status');pick.setAttribute('aria-label','Skill à modifier');
+ const note=E('small','Sources texte (.txt, .md, .csv) ou extraits copiés. Les passages pertinents sont transmis au moteur OpenAI lorsque le Skill est utilisé. N’ajoute pas de secrets.');
+ function paintDocs(){sources.replaceChildren();for(const x of docs){const row=E('div',undefined,'hm-skill-doc');row.append(E('span',x.name+' · '+x.text.length.toLocaleString('fr-FR')+' caractères'),B('Retirer',()=>{docs=docs.filter(y=>y.id!==x.id);paintDocs();}));sources.append(row);}}
+ function refreshPick(){pick.replaceChildren(new Option('+ Nouveau Skill',''));for(const s of skillRows())pick.add(new Option(s.name+(s.active?'':' (inactif)'),s.id));pick.value=editingId;}
+ function load(id){const s=skillRows().find(x=>x.id===id);editingId=s?.id||'';name.value=s?.name||'';desc.value=s?.description||'';instructions.value=s?.instructions||'';enabled.checked=s?.active??true;docs=JSON.parse(JSON.stringify(s?.sources||[]));docName.value=docText.value=file.value='';remove.hidden=!s;paintDocs();refreshPick();}
+ pick.onchange=()=>{const id=pick.value;if(!confirm('Changer de Skill ? Les modifications non enregistrées seront abandonnées.')){pick.value=editingId;return;}load(id);};
+ add.onclick=()=>{if(!docName.value.trim()||!docText.value.trim()||docs.length>=20){status.textContent='Nom et contenu requis, 20 sources maximum.';return;}docs.push({id:uid(),name:docName.value.trim(),text:docText.value});docName.value=docText.value='';paintDocs();status.textContent='Source ajoutée au brouillon.';};
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;try{if(!/\.(txt|md|csv)$/i.test(f.name)||f.size>240000)throw Error('Choisis un fichier texte de 60 000 caractères maximum.');const t=await f.text();if(!t.trim()||t.length>60000||t.includes('\0'))throw Error('Fichier texte invalide ou trop volumineux.');docName.value=f.name.slice(0,180);docText.value=t;status.textContent='Fichier chargé. Clique sur Ajouter la source.';}catch(e){status.textContent=e.message;}finally{file.value='';}};
+ async function commit(next,id){if(saving)return;try{hmValidateSkills_({skills:next});}catch(e){status.textContent=e.message;return;}saving=true;section.inert=true;state.skills=next;try{await hmRemote.commit(state);editingId=id;load(id);syncSkill();status.textContent='Enregistré.';}catch(e){status.textContent='Sauvegarde non confirmée. Réessaie la synchronisation avant de quitter.';}finally{saving=false;section.inert=false;}}
+ editor.onsubmit=e=>{e.preventDefault();if(!name.value.trim()||!instructions.value.trim()||(!editingId&&skillRows().length>=30))return;if(docName.value.trim()||docText.value.trim()){status.textContent='Ajoute la source en cours avant d’enregistrer.';return;}const id=editingId||uid(),s={id,name:name.value.trim(),description:desc.value.trim(),instructions:instructions.value.trim(),active:enabled.checked,sources:docs};commit([...skillRows().filter(x=>x.id!==id),s],id);};
+ async function deleteSkill(){if(!editingId||!confirm('Supprimer ce Skill et ses sources ? Les conversations existantes sont conservées.'))return;await commit(skillRows().filter(x=>x.id!==editingId),'');}
+ const sourceFold=E('details');sourceFold.append(E('summary','Documents de référence'),sources,note,field('Importer un fichier texte',file),field('Nom de la source',docName),field('Texte / extrait',docText),add);
+ const buttons=E('div',undefined,'c-flex');buttons.append(save,remove);editor.append(field('Nom',name),field('Description',desc),field('Instructions',instructions),field('Actif',enabled),sourceFold,buttons);
+ section.append(title,pick,editor,status);root.prepend(section);load('');
+ window.hmSkillEditorCanChange=()=>{const s=skillRows().find(x=>x.id===editingId);return !saving&&!docName.value.trim()&&!docText.value.trim()&&name.value===(s?.name||'')&&desc.value===(s?.description||'')&&instructions.value===(s?.instructions||'')&&enabled.checked===(s?.active??true)&&JSON.stringify(docs)===JSON.stringify(s?.sources||[]);};
+ window.hmRefreshSkillLibrary=()=>{load(skillRows().some(x=>x.id===editingId)?editingId:'');syncSkill();};
+}
+
+const usageLine=E('p',undefined,'ha-status');function paintUsage(u){if(!u){usageLine.textContent='Budget : suivi serveur disponible après le premier appel.';return;}usageLine.textContent='Mois UTC '+u.month+' · '+u.estimatedUSD.toFixed(4)+' $ estimés / '+u.budgetUSD.toFixed(2)+' $ · '+u.today+' requête(s) aujourd’hui · '+u.inputTokens+' tokens entrants / '+u.outputTokens+' sortants.'+(u.pending||u.unsettled?' Réserves incluses pour '+(u.pending+u.unsettled)+' appel(s) non réconcilié(s).':'')+(u.accountingPending?' Actualise pour vérifier le suivi.':'');}paintUsage(cfg.usage);const test=B('Tester OpenAI (sans données personnelles)',async()=>{if(busy||draft||!cfg.ready)return;busy=true;send.disabled=true;test.disabled=true;status.textContent='Test technique fictif en cours…';try{const r=await new Promise((resolve,reject)=>hmSecureRun().withSuccessHandler(resolve).withFailureHandler(reject).hmAgentSmoke(hmBoot.account.email));if(r?.usage)paintUsage(r.usage);status.textContent=r?.ok?'OpenAI connecté : test génératif réussi.':'Test non confirmé : '+(r?.code||'ERREUR');}catch(_){status.textContent='Connexion non confirmée. Vérifie la configuration.';}finally{busy=false;send.disabled=false;test.disabled=false;}});const diagnostics=E('details');diagnostics.append(E('summary','Consommation et diagnostic'),mode,usageLine,test);config.append(diagnostics);const send=E('button','Envoyer ↑','ha-send');send.type='submit';const controls=E('div',undefined,'ha-actions');const modeButton=B('HUMBLE AI',()=>toggleConfig(config.hidden));modeButton.className='ha-mode-btn';modeButton.setAttribute('aria-expanded','false');modeButton.setAttribute('aria-controls','hmAgentConfig');controls.append(E('span'),send);form.className='ha-composer';form.append(input,controls);
+
+// V38: native browser speech; only text enters the existing authenticated agent RPC.
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const speech=window.speechSynthesis,canSpeak=!!speech&&typeof window.SpeechSynthesisUtterance==='function';
+let voiceEnabled=false,voiceRetry=0,voiceResumeTimer=null,voiceNoticeAccepted=false,voiceReadNotice=false,voiceLang='fr-FR',voiceSession=null,voiceUtterance=null,voiceEpoch=0;
+const voiceBar=E('div',undefined,'ha-voice-controls'),voiceStatus=E('span',undefined,'ha-voice-status');
+voiceStatus.setAttribute('role','status');voiceStatus.setAttribute('aria-live','polite');
+function voiceIcon(button,kind,label){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','19');svg.setAttribute('height','19');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');for(const d of kind==='mic'?['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z','M19 10v2a7 7 0 0 1-14 0v-2','M12 19v3','M9 22h6']:kind==='stop'?['M6 6h12v12H6z']:kind==='voice'?['M3 10v4','M7 6v12','M12 3v18','M17 7v10','M21 10v4']:['M11 5 6 9H3v6h3l5 4z','M15 9a4 4 0 0 1 0 6','M18 5a9 9 0 0 1 0 14']){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);}button.replaceChildren(svg);button.setAttribute('aria-label',label);button.title=label;}
+const mic=B('',()=>{if(draft){voiceStatus.textContent='Valide ou annule la proposition avant de parler.';return;}if(voiceEnabled){pauseVoice();if(input.value.trim()){input.focus();return;}}if(voiceSession){finishDictation(true);return;}startDictation(false);});mic.id='hmVoiceMic';mic.className='ha-voice-button';
+const voiceToggle=B('',()=>{if(voiceEnabled){pauseVoice();return;}if(busy||memoryBusy||voiceSession||input.value.trim()||dirty||draft){voiceStatus.textContent='Termine ou enregistre le message ou la proposition en cours avant le Live.';return;}if(!Recognition||!canSpeak){voiceStatus.textContent='Live indisponible sur ce navigateur.';return;}if(!allowVoiceRead())return;voiceEnabled=true;voiceRetry=0;paintVoice();startDictation(true);});voiceToggle.id='hmVoiceToggle';voiceToggle.className='ha-voice-button';
+const stopPlayback=B('',()=>{if(voiceEnabled)pauseVoice();else stopVoicePlayback();});stopPlayback.id='hmVoiceStop';stopPlayback.className='ha-voice-button';voiceIcon(stopPlayback,'stop','Arrêter la lecture et le Live');stopPlayback.hidden=true;
+voiceBar.append(mic,voiceToggle,stopPlayback,voiceStatus);controls.replaceChild(voiceBar,controls.firstChild);controls.insertBefore(skillSelect,send);
+const voiceSettings=E('details');voiceSettings.append(E('summary','Voix'));
+const voicePrefKey='hmg.voice.preference.v1';
+let voicePrefs={};try{const saved=JSON.parse(localStorage.getItem(voicePrefKey)||'{}');if(saved&&typeof saved==='object')for(const k of ['fr-FR','it-IT','en-US'])if(typeof saved[k]==='string')voicePrefs[k]=saved[k];}catch(_){}
+const vLanguage=E('select');for(const [v,t] of [['fr-FR','Français'],['it-IT','Italiano'],['en-US','English']])vLanguage.append(new Option(t,v));vLanguage.value=voiceLang;vLanguage.onchange=()=>{pauseVoice();voiceLang=vLanguage.value;refreshVoiceChoices();};const vLabel=E('label','Langue de dictée et de lecture');vLabel.append(vLanguage);
+const vChoice=E('select');vChoice.id='hmVoiceChoice';const vChoiceLabel=E('label','Voix de HUMBLE AI');vChoiceLabel.append(vChoice);
+const vHint=E('small');vHint.id='hmVoiceChoiceHint';vHint.setAttribute('role','status');
+const preview=B('Écouter un aperçu',()=>{if(busy||memoryBusy){vHint.textContent='Attends la fin de la réponse.';return;}if(!canSpeak||!allowVoiceRead())return;pauseVoice();speakText(({ 'fr-FR':'Bonjour, je suis HUMBLE AI. Comment puis-je t’aider aujourd’hui ?', 'it-IT':'Ciao, sono HUMBLE AI. Come posso aiutarti oggi?', 'en-US':'Hello, I am HUMBLE AI. How can I help you today?'})[voiceLang],true);});preview.id='hmVoicePreview';
+function voiceId(v){return String(v.voiceURI||v.name+'|'+v.lang);}
+function availableVoices(){if(!canSpeak)return [];try{return Array.from(speech.getVoices?.()||[]).filter(v=>String(v.lang).toLowerCase().split('-')[0]===voiceLang.toLowerCase().split('-')[0]);}catch(_){return [];}}
+function refreshVoiceChoices(){const voices=availableVoices(),preferred=voicePrefs[voiceLang]||'';vChoice.replaceChildren(new Option('Automatique (par défaut)',''));const seen=new Set();for(const v of voices){const id=voiceId(v);if(!id||seen.has(id))continue;seen.add(id);vChoice.append(new Option(v.name+' · '+v.lang+(v.localService?' · locale':''),id));}vChoice.value=seen.has(preferred)?preferred:'';vChoice.disabled=!voices.length;preview.disabled=!canSpeak;vHint.textContent=!canSpeak?'Synthèse vocale indisponible.':!voices.length?'Aucune voix de cette langue listée pour le moment. Le navigateur peut encore charger ses voix.':preferred&&!seen.has(preferred)?'Voix préférée indisponible sur cet appareil : sélection automatique.':'Choisis une voix par son nom et écoute-la. Le navigateur ne fournit pas toujours son genre.';}
+vChoice.onchange=()=>{pauseVoice();if(vChoice.value)voicePrefs[voiceLang]=vChoice.value;else delete voicePrefs[voiceLang];try{localStorage.setItem(voicePrefKey,JSON.stringify(voicePrefs));refreshVoiceChoices();}catch(_){refreshVoiceChoices();vHint.textContent='Choix actif pour cette session ; stockage local indisponible.';}};
+voiceSettings.addEventListener('toggle',()=>{if(voiceSettings.open)refreshVoiceChoices();});if(canSpeak&&speech.addEventListener)speech.addEventListener('voiceschanged',refreshVoiceChoices);refreshVoiceChoices();
+voiceSettings.append(vLabel,vChoiceLabel,preview,vHint,E('small','Micro : dictée avec envoi manuel. Live : écoute, envoi et réponse vocale automatiques. Les services vocaux du navigateur peuvent traiter audio et texte en ligne ; aucun fichier audio n’est stocké par HUMBLE MG. Les actions sensibles restent soumises à confirmation. Le Live s’arrête à la fermeture ou lorsque la page est masquée.'),E('small','Si le micro est bloqué, utilise la dictée du clavier.'));config.append(voiceSettings);
+function paintVoice(){voiceIcon(mic,voiceSession?'stop':'mic',voiceSession?'Terminer la dictée':'Dicter un message');mic.setAttribute('aria-pressed',String(!!voiceSession));mic.classList.toggle('ha-voice-active',!!voiceSession);voiceIcon(voiceToggle,'voice',voiceEnabled?'Arrêter le Live':'Démarrer le Live');voiceToggle.classList.toggle('ha-voice-active',voiceEnabled);voiceToggle.setAttribute('aria-pressed',String(voiceEnabled));stopPlayback.hidden=!voiceUtterance;}
+function stopVoicePlayback(){voiceEpoch++;voiceUtterance=null;try{speech?.cancel();}catch(_){}paintVoice();if(!voiceSession)voiceStatus.textContent='';}
+function voiceText(text){return String(text||'').replace(/https?:\/\/\S+/gi,'lien affiché dans le chat').replace(/[\x60*_#~]+/g,'').replace(/[\u{1F300}-\u{1FAFF}\uFE0F]/gu,'').replace(/\s+/g,' ').trim().slice(0,4400);}
+function allowVoiceRead(){if(!canSpeak)return true;if(voiceReadNotice)return true;if(!confirm('Activer la lecture des réponses ? La synthèse vocale de ton navigateur ou de ton appareil peut traiter le texte en ligne.'))return false;voiceReadNotice=true;return true;}
+function speakText(text,manual=false){
+ if(!manual&&!voiceEnabled)return;if(manual&&!allowVoiceRead())return;if(!canSpeak){if(manual||voiceEnabled)voiceStatus.textContent='Lecture vocale indisponible sur ce navigateur.';return;}
+ if(!dialog.open||document.hidden||voiceSession)return;
+ if(manual&&voiceUtterance){stopVoicePlayback();return;}stopVoicePlayback();
+ const cleaned=voiceText(text);if(!cleaned){resumeLive();return;}const epoch=++voiceEpoch,u=new window.SpeechSynthesisUtterance(cleaned);u.lang=voiceLang;u.rate=1;u.pitch=1;
+ const matching=availableVoices();
+ const v=matching.find(v=>voiceId(v)===voicePrefs[voiceLang])||matching.find(v=>v.localService&&v.lang===voiceLang)||matching.find(v=>v.localService)||matching.find(v=>v.lang===voiceLang)||matching[0];if(v)u.voice=v;
+ voiceUtterance=u;paintVoice();voiceStatus.textContent='Lecture de la réponse…';
+ const end=err=>{if(epoch!==voiceEpoch)return;voiceUtterance=null;paintVoice();voiceStatus.textContent=err?'Lecture impossible. Le texte reste disponible.':'';if(err&&voiceEnabled)stopLiveWith('Lecture impossible. Live arrêté.');else resumeLive();};
+ u.onend=()=>end(false);u.onerror=e=>end(true);try{speech.speak(u);}catch(_){end(true);}
+}
+function finishDictation(keep){const x=voiceSession;if(!x)return;if(keep){try{clearTimeout(x.timer);x.rec.stop();if(voiceSession===x)x.timer=setTimeout(()=>{if(voiceSession===x){cancelDictation();if(x.live)stopLiveWith('Live arrêté : vérifie le texte reconnu.');else voiceStatus.textContent='Dictée terminée. Vérifie le texte reconnu.';}},3000);}catch(_){cancelDictation();if(x.live)stopLiveWith('Live arrêté : vérifie le texte reconnu.');}}else cancelDictation();}
+function cancelDictation(){const x=voiceSession;if(!x)return;voiceSession=null;clearTimeout(x.timer);input.readOnly=false;setComposerValue([x.base,x.final].filter(Boolean).join(' ').slice(0,input.maxLength));try{x.rec.abort();}catch(_){}paintVoice();voiceStatus.textContent='';}
+function startDictation(live=false){
+ if(busy||memoryBusy||!dialog.open||document.hidden||voiceSession||voiceUtterance||draft)return;
+ if(live&&(!voiceEnabled||dirty||input.value.trim())){stopLiveWith('Live arrêté : vérifie le message ou la sauvegarde.');return;}
+ stopVoicePlayback();
+ if(!Recognition||window.isSecureContext===false){stopLiveWith('Micro indisponible ici. Utilise la dictée de ton clavier.');input.focus();return;}
+ try{const policy=document.permissionsPolicy||document.featurePolicy;if(policy?.allowsFeature&&policy.features?.().includes('microphone')&&!policy.allowsFeature('microphone')){stopLiveWith('Micro bloqué dans cette page. Ouvre le portail HUMBLE MG ou utilise la dictée du clavier.');input.focus();return;}}catch(_){}
+ if(!voiceNoticeAccepted){if(!confirm('Autoriser la dictée vocale ? Le navigateur ou l’appareil peut transmettre ton audio à son service de reconnaissance. Seul le texte envoyé sera enregistré dans HUMBLE MG.')){stopLiveWith('Micro non autorisé.');return;}voiceNoticeAccepted=true;}
+ let rec;try{rec=new Recognition();rec.lang=voiceLang;rec.continuous=!live;rec.interimResults=true;rec.maxAlternatives=1;}catch(_){stopLiveWith('Dictée indisponible. Utilise la dictée de ton clavier.');return;}
+ const x={rec,live,base:input.value.trim(),final:'',failed:false,timer:null};voiceSession=x;input.readOnly=true;paintVoice();voiceStatus.textContent='Écoute… parle maintenant.';
+ const combined=t=>[x.base,t.trim()].filter(Boolean).join(' ').slice(0,input.maxLength);
+ rec.onresult=e=>{if(voiceSession!==x)return;let final='',interim='';for(let i=0;i<e.results.length;i++){const r=e.results[i],t=r[0]?.transcript||'';if(r.isFinal)final+=' '+t;else interim+=' '+t;}x.final=final.trim();setComposerValue(combined(final+' '+interim));if(input.value.length>=input.maxLength)finishDictation(true);};
+ rec.onerror=e=>{if(voiceSession!==x)return;x.failed=true;x.errorCode=e.error;setComposerValue(combined(x.final));const hints={'not-allowed':'Accès micro refusé. Vérifie les autorisations du navigateur.','service-not-allowed':'Service de dictée bloqué. Utilise la dictée du clavier.','audio-capture':'Aucun microphone accessible.','no-speech':'Aucune parole détectée.','network':'Service vocal indisponible. Réessaie ou utilise le clavier.','aborted':'Dictée interrompue.'};x.error=hints[e.error]||'Dictée indisponible. Le texte reconnu reste dans le champ.';voiceStatus.textContent=x.error;clearTimeout(x.timer);x.timer=setTimeout(()=>{if(voiceSession===x){cancelDictation();if(x.live)stopLiveWith(x.error);else voiceStatus.textContent=x.error;}},3000);};
+ rec.onend=()=>{if(voiceSession!==x)return;voiceSession=null;clearTimeout(x.timer);input.readOnly=false;setComposerValue(combined(x.final));paintVoice();voiceStatus.textContent=x.failed?x.error:x.final?'Dictée terminée. Vérifie le texte puis envoie.':'Aucune parole reconnue.';if(!dialog.open||document.hidden)return;if(!x.live||!voiceEnabled){input.focus();return;}if(x.failed&&x.errorCode!=='no-speech'){stopLiveWith(x.error);return;}if(!x.failed&&x.final&&!busy&&!memoryBusy&&!dirty&&input.value.trim()&&input.value.length<input.maxLength){voiceRetry=0;voiceStatus.textContent='Analyse…';form.requestSubmit();return;}if(input.value.trim()||dirty||busy||memoryBusy){stopLiveWith('Live arrêté : vérifie le texte ou la sauvegarde.');return;}if(++voiceRetry>2){stopLiveWith('Aucune parole détectée. Live arrêté.');return;}resumeLive();};
+ try{rec.start();x.timer=setTimeout(()=>{if(voiceSession===x)finishDictation(true);},90000);}catch(_){cancelDictation();stopLiveWith('Impossible de démarrer le micro. Utilise la dictée du clavier.');}
+}
+function pauseVoice(){voiceEnabled=false;clearTimeout(voiceResumeTimer);voiceResumeTimer=null;finishDictation(false);stopVoicePlayback();paintVoice();}
+function stopLiveWith(t){pauseVoice();voiceStatus.textContent=t;}
+function resumeLive(){if(!voiceEnabled||busy||memoryBusy||voiceSession||voiceUtterance||!dialog.open||document.hidden)return;if(draft){voiceStatus.textContent='Live en pause · confirme ou annule la proposition.';return;}if(dirty||input.value.trim()){stopLiveWith('Live arrêté : vérifie le texte ou la sauvegarde.');return;}clearTimeout(voiceResumeTimer);voiceResumeTimer=setTimeout(()=>{voiceResumeTimer=null;if(voiceEnabled&&!busy&&!memoryBusy&&!voiceSession&&!voiceUtterance&&dialog.open&&!document.hidden&&!draft)startDictation(true);},350);}
+dialog.addEventListener('close',pauseVoice);
+dialog.addEventListener('cancel',pauseVoice);
+new MutationObserver(()=>{if(!dialog.open)pauseVoice();}).observe(dialog,{attributes:true,attributeFilter:['open']});
+window.addEventListener('pagehide',pauseVoice);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseVoice();});
+paintVoice();
+
+const draftHost=E('div',undefined,'ha-draft');draftHost.id='hmAgentDraft';draftHost.hidden=true;draftHost.setAttribute('role','region');draftHost.setAttribute('aria-label','Proposition à confirmer');let actionConfirm=null,actionCancel=null,actionFeedback=null;
+function syncActionUi(){syncSkill();send.disabled=busy||!!draft;if(actionConfirm){actionConfirm.disabled=busy||memoryBusy||dirty;actionCancel.disabled=busy;actionFeedback.textContent=busy?'Enregistrement ou analyse en cours…':dirty?'Sauvegarde de la conversation non confirmée. Utilise Réessayer.':memoryBusy?'Synchronisation en cours…':'Aucune modification enregistrée. Confirme pour appliquer.';}}
+const manual=E('details');manual.append(E('summary','Nouveau brouillon de mission'));const mf=E('form'),fields={};function field(key,label,type){const x=E('input');x.type=type;x.required=true;if(type==='text')x.maxLength=key==='name'?180:500;const l=E('label',label);l.append(x);fields[key]=x;return l;}const mg=E('div',undefined,'ha-grid');mg.append(field('date','Date','date'),field('time','Début','time'),field('end','Fin','time'));fields.date.min=dateNow();fields.date.value=add(dateNow(),1);mf.append(field('name','Intitulé','text'),mg,field('item','Livrable attendu','text'));const prepare=E('button','Préparer le brouillon','c-btn');prepare.type='submit';mf.append(prepare);manual.append(mf);mf.onsubmit=e=>{e.preventDefault();if(busy||memoryBusy||draft){status.textContent='Termine la proposition ou la sauvegarde en cours.';return;}const x=hmAgentDraft_({kind:'create_mission',...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),type:'Mission',domain:'other',priority:'normal'});if(!x){status.textContent='Brouillon invalide.';return;}const result=setDraft(x);status.textContent=result.ready?'Brouillon prêt, aucune donnée enregistrée.':result.error||'Proposition non disponible.';};
+function setDraft(x){
+ draft=hmAgentDraft_(x);draftHost.replaceChildren();actionConfirm=actionCancel=actionFeedback=null;draftHost.hidden=!draft;syncActionUi();if(!draft)return {ready:false,error:x?'Proposition invalide.':null};const current=draft;
+ let proposal;try{proposal=hmUniversalActionPreview_(current);}catch(e){proposal={ok:false,error:'Le calendrier ne peut pas vérifier cette proposition.'};}
+ if(!proposal?.ok){const error=proposal?.error||'Calendrier indisponible.';draft=null;draftHost.append(E('strong','Action non préparée'),E('p',error),B('Fermer',()=>setDraft(null)));syncActionUi();return {ready:false,error};}clearTimeout(voiceResumeTimer);voiceResumeTimer=null;finishDictation(false);closeHistory();if(!config.hidden)toggleConfig(false);const detail=E('div',undefined,'ha-draft-summary');draftHost.append(detail);
+ const describe=e=>{const a=E('div',undefined,'ha-action-version');a.append(E('small',e.heading),E('strong',e.name));for(const line of e.lines||[])a.append(E(line.small?'small':'p',line.text));return a;};
+ detail.append(E('strong',proposal.title));if(proposal.before)detail.append(describe(proposal.before));detail.append(describe(proposal.after));
+ if(proposal.dates?.length>1){detail.append(E('p',proposal.dates.length+' occurrences · jusqu’au '+proposal.dates[proposal.dates.length-1]));const details=E('details');details.append(E('summary','Toutes les dates'),E('p',proposal.dates.join(' · ')));detail.append(details);}
+ if(proposal.warning)detail.append(E('p',proposal.warning));
+ const yes=B('Confirmer et enregistrer',async()=>{if(busy||memoryBusy||dirty||draft!==current){syncActionUi();return;}finishDictation(false);stopVoicePlayback();busy=true;send.disabled=true;yes.disabled=no.disabled=true;syncActionUi();status.textContent='Enregistrement : '+proposal.moduleLabel+'.';try{const r=await hmUniversalActionApply_(current,proposal.signature);if(r?.ok){setDraft(null);const receipt='✓ '+r.message;message('assistant',receipt,'Assistant local · action confirmée');speakText(receipt);status.textContent='';await persistMemory();}else if(r?.stale){setDraft(current);status.textContent=r.error||'Le calendrier a changé. Vérifie la nouvelle proposition.';}else{setDraft(null);if(voiceEnabled)stopLiveWith('Live arrêté : enregistrement non confirmé.');status.textContent=r?.error||'Enregistrement non confirmé. Vérifie le calendrier avant de recommencer.';}}catch(_){setDraft(null);if(voiceEnabled)stopLiveWith('Live arrêté : enregistrement non confirmé.');status.textContent='Enregistrement non confirmé. Vérifie le calendrier avant de recommencer.';}finally{busy=false;syncActionUi();scroll.scrollTop=scroll.scrollHeight;resumeLive();}});
+ yes.className='ha-send';yes.id='hmActionConfirm';const no=B('Annuler',()=>{if(!busy){setDraft(null);status.textContent='Proposition annulée. Aucune modification enregistrée.';resumeLive();}});no.id='hmActionCancel';actionConfirm=yes;actionCancel=no;actionFeedback=E('small',undefined,'ha-draft-feedback');actionFeedback.setAttribute('role','status');const buttons=E('div',undefined,'ha-draft-actions');buttons.append(yes,no);draftHost.append(actionFeedback,buttons);syncActionUi();return {ready:true,summary:proposal.summary};
+}
+function message(role,text,source,record=true){const x=E('div',undefined,'ha-msg '+(role==='user'?'ha-user':'ha-assistant'));x.append(E('small',role==='user'?'Toi':'HUMBLE AI'));const lines=text.split('\n'),m=role==='assistant'&&source.startsWith('Assistant local')&&lines[0].match(/^(\d{4}-\d{2}-\d{2}) : (\d+) mission\(s\) enregistrée\(s\)\.$/);if(m){const rows=lines.slice(1).filter(t=>/^(?:\d{2}:\d{2}|Sans heure) — /.test(t));x.append(E('div','Tu as '+m[2]+' mission(s) enregistrée(s) pour cette journée.'));if(rows.length){const a=E('section',undefined,'ha-agenda');const date=new Date(m[1]+'T12:00:00Z');a.append(E('h4',new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(date)));for(const t of rows){const at=t.indexOf(' — '),row=E('div',undefined,'ha-agenda-row');row.append(E('span',t.slice(0,at),'ha-agenda-time'),E('span',t.slice(at+3)));a.append(row);}x.append(a);}if(Number(m[2])>rows.length)x.append(E('p','Seules les '+rows.length+' premières missions sont affichées.','ha-agenda-note'));const note=lines.slice(1).filter(t=>!/^(?:\d{2}:\d{2}|Sans heure) — /.test(t));if(note.length)x.append(E('p',note.join(' '),'ha-agenda-note'));}else x.append(E('div',text));if(role==='assistant'&&canSpeak){const readButton=B('',()=>speakText(text,true));readButton.className='ha-read-aloud';voiceIcon(readButton,'speaker','Écouter cette réponse');x.append(readButton);}log.append(x);welcome.hidden=true;scroll.classList.remove('ha-empty');if(role==='user'&&thread.length===0)current.textContent=text.slice(0,55);thread.push({role,content:text.slice(0,1600)});if(thread.length>12)thread=thread.slice(-12);if(record){if(!archiveId)archiveId=memoryUuid();archive.push({role,content:text,origin:role==='user'?'user':source.startsWith('IA générative')?'external':'local',scope:role==='assistant'&&source.startsWith('IA générative')?activeExternalScope:null});dirty=true;paintMemoryState('Enregistrement en attente…');}scroll.scrollTop=scroll.scrollHeight;}
+
+function meetingTaskPicker(tasks){
+ const available=tasks.map((t,i)=>({...t,id:'M'+(i+1)})).filter(t=>t.status!=='completed'&&typeof t.task==='string');
+ if(!available.length)return;
+ const panel=E('details',undefined,'ha-msg ha-assistant');panel.append(E('summary','Planifier une obligation'));
+ const f=E('form'),pick=E('select');pick.required=true;pick.setAttribute('aria-label','Obligation à planifier');pick.add(new Option('Choisir une obligation',''));
+ for(const t of available)pick.add(new Option(t.id+' — '+t.task+' ('+(t.owner||'responsable inconnu')+' / '+({confirmed:'confirmée',proposed:'proposée',uncertain:'à clarifier'}[t.status]||'à clarifier')+')',t.id));
+ const detail=E('p');detail.style.whiteSpace='pre-wrap';pick.onchange=()=>{const t=available.find(x=>x.id===pick.value);detail.textContent=t?(t.task+'\nLivrable : '+(t.deliverable||t.task)+(t.deadline?'\nÉchéance : '+t.deadline:'')+(t.task.length>180||(t.deliverable||t.task).length>500?'\nLe calendrier utilisera un intitulé ou livrable raccourci.':'')):'';};const grid=E('div',undefined,'ha-grid'),fields={};for(const [k,label,type] of [['date','Date','date'],['time','Début','time'],['end','Fin','time']]){const x=E('input');x.type=type;x.required=true;if(type==='date'){x.min=dateNow();}fields[k]=x;const l=E('label',label);l.append(x);grid.append(l);}
+ const domain=E('select');for(const [v,label] of [['other','Autre'],['work','Travail'],['family','Famille'],['finance','Finances'],['admin','Administratif'],['study','Études'],['health','Santé'],['spirit','Spiritualité'],['calm','Calme']])domain.add(new Option(label,v));domain.setAttribute('aria-label','Domaine de vie');
+ const prepare=E('button','Préparer la mission','c-btn');prepare.type='submit';f.append(pick,detail,grid,domain,prepare);panel.append(f);
+ f.onsubmit=e=>{e.preventDefault();if(busy||memoryBusy||dirty||draft){status.textContent='Termine la proposition ou la sauvegarde en cours.';return;}const t=available.find(x=>x.id===pick.value);if(!t)return;const action=hmAgentDraft_({kind:'create_mission',name:t.task.slice(0,180),item:(t.deliverable||t.task).slice(0,500),date:fields.date.value,time:fields.time.value,end:fields.end.value,type:'Mission',domain:domain.value,priority:'normal'});if(!action){status.textContent='Vérifie les horaires et les informations de la mission.';return;}const p=setDraft(action);if(p.ready){panel.open=false;status.textContent='';}else status.textContent=p.error||'Proposition indisponible.';};
+ log.append(panel);
+}
+
+function savedAuditPageRequest(q){
+ if(activeSkill!==meetingSkill||!meetingHasSource||!archiveId)return 0;
+ const n=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\u2019']/g,' ').replace(/\s+/g,' ').trim();
+ const m=n.match(/^(?:affiche\s+)?page\s+(\d{1,2})\s+(?:de\s+l\s+audit|audit)[.!? ]*$/);
+ if(m)return Number(m[1]);
+ if(/^(?:suite de l audit|suite de audit|suite|continue l audit|page suivante)[.!? ]*$/.test(n)){
+  const prev=[...thread].reverse().find(x=>x.role==='assistant'&&/^Audit V\d+ [—–-] page \d+\/\d+/.test(x.content));
+  if(prev)return Number(prev.content.match(/^Audit V\d+ [—–-] page (\d+)/)[1])+1;
+ }
+ return 0;
+}
+async function readSavedAuditPage(q,page){
+ busy=true;send.disabled=true;setComposerValue('');status.textContent='Lecture de l’audit enregistré.';
+ try{
+  const r=await memoryCall('meetingAuditPage',{id:archiveId,page});
+  if(!r?.ok){setComposerValue(q);status.textContent=r?.code==='PAGE_RANGE'?'Cet audit comporte '+r.total+' page(s).':r?.code==='NO_AUDIT'?'Aucun audit enregistré dans cette conversation.':'Page indisponible. Réessaie.';return;}
+  if(typeof r.answer!=='string'||!r.answer){setComposerValue(q);status.textContent='Page indisponible. Réessaie.';return;}
+  message('user',q,'',false);message('assistant',r.answer,'Audit enregistré',false);
+  if(!dirty)paintMemoryState('Audit conservé dans la mémoire de réunion.');
+  status.textContent='';speakText(r.answer);
+ }catch(_){setComposerValue(q);status.textContent='Lecture de la page indisponible. Réessaie.';}
+ finally{busy=false;syncActionUi();syncMode();scroll.scrollTop=scroll.scrollHeight;resumeLive();}
+}
+async function ask(q){if(draft){status.textContent='Confirme ou annule la proposition en attente avant de continuer.';return;}if(voiceSession){finishDictation(true);return;}stopVoicePlayback();q=q.trim();if(busy||memoryBusy||!q||q.length>input.maxLength)return;const savedPage=savedAuditPageRequest(q);if(savedPage)return readSavedAuditPage(q,savedPage);const meetingImport=activeSkill===meetingSkill&&!meetingHasSource,archivedQuestion=meetingImport?'[Transcription de réunion — '+q.length+' caractères ; source conservée séparément après confirmation du serveur.]':q;if(meetingImport&&q.length<300){status.textContent='Colle une transcription d’au moins 300 caractères.';return;}if(activeSkill&&activeSkill!==meetingSkill&&activeSkill!==organizationSkill&&!skillRows().some(s=>s.id===activeSkill&&s.active)){status.textContent='Skill indisponible. Ouvre une nouvelle conversation.';return;}if(dirty){paintMemoryState('Enregistre ou exporte les modifications avant de continuer.',true);return;}if(archive.length>=1998||new TextEncoder().encode(JSON.stringify(archive)).length+new TextEncoder().encode(JSON.stringify(archivedQuestion)).length+30000>4000000){if(voiceEnabled)stopLiveWith('Conversation longue : ouvre une nouvelle conversation.');paintMemoryState('Conversation longue : ouvre une nouvelle conversation pour continuer.');return;}busy=true;send.disabled=true;setComposerValue('');status.textContent='Analyse en cours…';setDraft(null);const previous=archive.slice(-12).map(({role,content})=>({role,content:content.slice(0,600)}));const oldThreadId=archiveId;message('user',archivedQuestion,'');try{if(meetingImport&&!await persistMemory()){setComposerValue(q);status.textContent='Conversation non enregistrée. Texte restauré.';return;}let r=null;if(cfg.ready&&(authorized||(!consentConfigured&&await changeAuthorization(true)))){const chosenScope='all';activeExternalScope=chosenScope;try{r=await new Promise((resolve,reject)=>hmSecureRun().withSuccessHandler(resolve).withFailureHandler(reject).hmAgentAsk(q,{unified:true,history:previous,threadId:activeSkill===meetingSkill?archiveId:oldThreadId,skillId:activeSkill},hmBoot.account.email))}catch(_){r={ok:false,code:'PROVIDER_UNAVAILABLE'}}if(r?.usage)paintUsage(r.usage);if(activeSkill===meetingSkill&&r?.sourceStored)meetingHasSource=true;if(r?.ok){archive[archive.length-1].scope=chosenScope;externalThread.push({scope:chosenScope,role:'user',content:archivedQuestion},{scope:chosenScope,role:'assistant',content:r.answer});externalThread=externalThread.slice(-12);const proposed=setDraft(r.action);const reply=proposed.ready?'Proposition : '+proposed.summary+'. Vérifie la carte ci-dessous, puis confirme ou annule.':proposed.error?'Je ne peux pas préparer cette action : '+proposed.error+' Aucune modification enregistrée.':r.answer;message('assistant',reply,'IA générative · OpenAI');if(activeSkill===meetingSkill&&Array.isArray(r.meetingTasks))meetingTaskPicker(r.meetingTasks);speakText(reply);status.textContent='';return;}if(r?.code==='CONSENT_REQUIRED'){authorized=false;consentConfigured=true;syncMode();}status.textContent=r?.code==='CONSENT_REQUIRED'?'Autorisation retirée ; réponse locale.':r?.code==='QUOTA'?'Budget mensuel atteint ; réponse locale.':r?.code==='API_ACCESS'?'Accès API refusé ; vérifie la clé et les permissions. Réponse locale.':r?.code==='API_LIMIT'?'Quota OpenAI ou crédit indisponible ; réponse locale.':'OpenAI indisponible ('+(r?.code||'ERREUR')+') ; réponse locale.';}else if(!status.textContent||status.textContent==='Analyse en cours…')status.textContent='';
+if(activeSkill===meetingSkill){status.textContent='';if(meetingImport&&!meetingHasSource)setComposerValue(q);const reply=meetingHasSource?'Source conservée. Analyse indisponible ('+(r?.code||'ERREUR')+'). Écris « relance l’analyse » pour réessayer sans renvoyer le texte.':'Analyse indisponible ('+(r?.code||'ERREUR')+'). La transcription reste dans la saisie pour réessayer.';message('assistant',reply,'Assistant local · règles et données confirmées');if(voiceEnabled)stopLiveWith(reply);return;}
+if(activeSkill){const reply='Le Skill sélectionné n’a pas pu être chargé ou le moteur IA est indisponible. Aucune analyse spécialisée ni action n’a été effectuée.';message('assistant',reply,'Assistant local · règles et données confirmées');if(voiceEnabled)stopLiveWith(reply);return;}
+const local=/^(?:mes décisions|mes souvenirs|mes mémos|rappelle-moi mes décisions)[.!? ]*$/i.test(q.trim())?{answer:!memoryLoaded?'Mémoire non chargée. Actualise l’historique.':savedNotes.length?'Décisions enregistrées (10 dernières) :\n'+savedNotes.slice(0,10).map((n,i)=>(i+1)+'. '+n.content.slice(0,400)).join('\n'):'Aucune décision enregistrée. Ouvre l’historique pour en ajouter.'}:hmAgentLocal_(q,snapshot,history,dateNow());const proposed=setDraft(local.action),reply=proposed.ready?'Proposition : '+proposed.summary+'. Vérifie la carte ci-dessous, puis confirme ou annule.':proposed.error?'Action non préparée : '+proposed.error:local.answer;message('assistant',reply,'Assistant local · règles et données confirmées');speakText(reply);
+}catch(_){if(voiceEnabled)stopLiveWith('Analyse indisponible. Live arrêté.');status.textContent='Analyse indisponible. Aucun changement effectué.';}finally{activeExternalScope=null;await persistMemory();busy=false;syncActionUi();syncMode();scroll.scrollTop=scroll.scrollHeight;resumeLive();}}
+form.onsubmit=e=>{e.preventDefault();if(voiceSession){finishDictation(true);return;}ask(input.value);};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy&&!voiceSession&&input.value.trim())form.requestSubmit();}});for(const [title,desc,q] of [['Clarifier mes priorités','Me concentrer sur l’essentiel','Mes priorités aujourd’hui'],['Préparer ma journée','Voir les missions de demain','Mes missions demain'],['Analyser ma progression','Comprendre mes habitudes','Mes habitudes'],['Faire le point sur ma vision','Retrouver mes objectifs','Mes objectifs']]){const b=B('',()=>ask(q));b.append(E('strong',title),E('small',desc));shortcuts.append(b);}
+const body=E('div',undefined,'ha-body'),rail=E('aside',undefined,'ha-rail'),main=E('section',undefined,'ha-main'),scroll=E('div',undefined,'ha-scroll ha-empty'),content=E('div',undefined,'ha-content'),welcome=E('section',undefined,'ha-welcome'),bottom=E('div',undefined,'ha-bottom'),bottomInner=E('div',undefined,'ha-bottom-inner');
+const current=E('div','Nouvelle conversation','ha-current'),brand=E('div',undefined,'ha-brand'),brandText=E('div'),headerActions=E('div',undefined,'ha-header-actions'),railFooter=E('div',undefined,'ha-rail-footer');
+heading.textContent='HUMBLE AI';brandText.append(heading,E('small','Personal Agent · HUMBLE MG 3.0'));brand.append(E('span','✦','ha-mark'),brandText);
+function newConversation(){if(busy||memoryBusy)return;if(draft&&!confirm('Annuler la proposition en attente et ouvrir une nouvelle conversation ?'))return;if(dirty&&!confirm('Des messages ne sont pas enregistrés. Abandonner uniquement ces modifications ?'))return;resetConversation();closeHistory();input.focus();}
+function syncMode(){authorization.textContent=authorized?'Révoquer l’autorisation OpenAI':'Autoriser HUMBLE AI';authorization.disabled=!cfg.ready;}
+function toggleConfig(open){config.hidden=!open;body.classList.toggle('ha-config-open',open);modeButton.setAttribute('aria-expanded',String(open));settings.setAttribute('aria-expanded',String(open));if(open)config.querySelector('button')?.focus();else input.focus();}
+const settings=B('Réglages',()=>toggleConfig(config.hidden));settings.setAttribute('aria-controls','hmAgentConfig');settings.setAttribute('aria-expanded','false');const close=B('Modules',()=>dialog.close()),mobileNew=B('Nouveau',newConversation);mobileNew.className='ha-mobile-new';const mobileHistory=B('Historique',()=>{body.classList.toggle('ha-history-open');if(!rail.hidden&&!memoryLoaded)refreshMemory();});mobileHistory.className='ha-mobile-history';close.className='ha-modules';close.setAttribute('aria-label','Ouvrir les modules manuels');headerActions.append(mobileHistory,settings,close);head.replaceChildren(brand,headerActions);
+const settingsHead=E('div',undefined,'ha-config-head');settingsHead.append(E('h3','Contexte et réglages'),B('Fermer',()=>toggleConfig(false)));config.prepend(settingsHead);config.id='hmAgentConfig';config.setAttribute('aria-label','Contexte et réglages');if(!cfg.ready){authorization.disabled=true;test.disabled=true;}
+dialog.addEventListener('close',()=>{closeHistory();syncMode();config.hidden=true;body.classList.remove('ha-config-open');modeButton.setAttribute('aria-expanded','false');settings.setAttribute('aria-expanded','false');});syncMode();
+let activeExternalScope=null;const memoryUuid=()=>{if(typeof crypto.randomUUID==='function')return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);};
+const memoryCall=(op,p={})=>new Promise((yes,no)=>hmSecureRun().withSuccessHandler(yes).withFailureHandler(no).hmMemory(op,p,hmBoot.account.email));
+
+let agentMemoryCache={loaded:false,full:false,threads:[],notes:[]};
+window.hmMemorySkillCurrent=()=>({skillId:activeSkill,id:archiveId});
+window.hmMemorySkillCache=()=>({...agentMemoryCache,currentId:archiveId,threads:agentMemoryCache.threads.map(x=>({...x})),notes:agentMemoryCache.notes.map(x=>({...x}))});
+window.hmMemorySkillCall=async(op,p)=>{
+ if(op==='agentAddNote'){const r=await memoryCall('agentAddNote',{id:memoryUuid(),content:p.content});await listMemory();return r;}
+ if(op==='agentDelete'){if(p.kind==='thread'&&p.id===archiveId)return {ok:false};const r=await memoryCall('agentDelete',p);if(r?.ok&&p.kind==='note')selectedNotes.delete(p.id);await listMemory();return r;}
+ if(op==='agentExport'){if(p.id===archiveId)return {ok:false};const r=await memoryCall('get',{id:p.id});if(!r?.ok||r.record?.rev!==p.rev||r.record.skillId===meetingSkill||!Array.isArray(r.record.messages))return {ok:false};const data=r.record.messages.map(x=>(x.role==='user'?'Moi':'HUMBLE AI')+' : '+x.content).join('\n\n'),url=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'})),a=E('a');a.href=url;a.download='humble-ai-archive.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return {ok:true};}
+ return {ok:false};
+};
+
+const memoryState=E('div',undefined,'ha-memory-state'),memoryLabel=E('span','Historique privé · enregistrement automatique'),retryMemory=B('Réessayer',async()=>{if(!busy&&!memoryBusy){memoryBusy=true;try{if(dirty)await persistMemory();else await listMemory();}finally{memoryBusy=false;syncActionUi();resumeLive();}}});retryMemory.hidden=true;memoryState.append(memoryLabel,retryMemory);memoryState.hidden=true;
+const historyList=E('div',undefined,'ha-history-list'),searchForm=E('form',undefined,'ha-search-form'),search=E('input'),searchSubmit=E('button','OK');search.type='search';search.placeholder='Rechercher…';search.setAttribute('aria-label','Rechercher dans les conversations');search.maxLength=200;searchSubmit.type='submit';searchForm.append(search,searchSubmit);searchForm.onsubmit=e=>{e.preventDefault();refreshMemory();};
+const notesDetails=E('details'),notesList=E('div'),noteForm=E('form',undefined,'ha-note-form'),noteInput=E('textarea'),noteSave=E('button','Mémoriser');noteInput.placeholder='Une décision ou un fait important…';noteInput.setAttribute('aria-label','Décision à mémoriser');noteInput.maxLength=1000;noteInput.required=true;noteSave.type='submit';noteForm.append(noteInput,noteSave);notesDetails.append(E('summary','Décisions mémorisées'),E('small','Notes que tu confirmes toi-même.'),noteForm,notesList);
+function paintMemoryState(t,error=false){memoryLabel.textContent=t;memoryLabel.classList.toggle('ha-memory-error',error);retryMemory.hidden=!error;syncActionUi();memoryState.hidden=!error&&['Conversation enregistrée · base privée','Historique privé · enregistrement automatique','Conversation restaurée · base privée'].includes(t);}
+function closeHistory(){body.classList.remove('ha-history-open');}
+function paintNotes(){notesList.replaceChildren();for(const n of savedNotes){const d=E('div',undefined,'ha-memory-note');d.append(E('div',n.content),E('small',new Date(n.updated).toLocaleDateString('fr-FR')),B('Supprimer',()=>deleteMemory(n,'note')));notesList.append(d);}if(!savedNotes.length)notesList.append(E('small','Aucune décision enregistrée.'));}
+function paintHistory(list){historyList.replaceChildren();for(const t of list){const b=B('',()=>openMemory(t.id));b.append(E('span',t.title),E('small',new Date(t.updated).toLocaleDateString('fr-FR')+' · '+t.count+' messages'));if(t.id===archiveId)b.setAttribute('aria-current','true');historyList.append(b);}if(!list.length)historyList.append(E('small','Aucune conversation trouvée.'));}
+async function listMemory(){try{const r=await memoryCall('list',{query:search.value});if(!r?.ok)throw Error();memoryLoaded=true;savedNotes=r.notes||[];agentMemoryCache={loaded:true,full:!search.value.trim(),threads:(r.threads||[]).map(t=>({...t})),notes:savedNotes.map(n=>({...n}))};paintNotes();paintHistory(r.threads||[]);if(!dirty)paintMemoryState(archiveId?'Conversation enregistrée · base privée':'Historique privé · enregistrement automatique');}catch(_){agentMemoryCache.loaded=false;paintMemoryState('Historique indisponible. Réessaie.',true);}}
+async function refreshMemory(){if(busy||memoryBusy)return;memoryBusy=true;try{await listMemory();}finally{memoryBusy=false;syncActionUi();}}
+async function persistMemory(){if(!dirty||!archiveId)return true;try{const r=await memoryCall('save',{id:archiveId,rev:archiveRev,title:(archive.find(x=>x.role==='user')?.content||'Conversation').slice(0,100),messages:archive.slice(archiveSavedCount),appendFrom:archiveSavedCount,skillId:activeSkill});if(!r?.ok){paintMemoryState(r?.code==='CONFLICT'?'Conflit de révision : aucun écrasement. Exporte tes messages.':r?.code==='LIMIT'?'Archive pleine : supprime une ancienne conversation.':r?.code==='THREAD_LIMIT'?'Conversation pleine : exporte puis ouvre une nouvelle conversation.':'Enregistrement non confirmé.',true);return false;}archiveRev=r.record.rev;archiveSavedCount=archive.length;dirty=false;paintMemoryState('Conversation enregistrée · base privée');await listMemory();return true;}catch(_){paintMemoryState('Enregistrement non confirmé. Réessaie ou exporte.',true);return false;}}
+function resetConversation(){pauseVoice();activeSkill=defaultSkill;meetingHasSource=false;archive=[];archiveId=null;archiveRev=0;archiveSavedCount=0;dirty=false;thread=[];externalThread=[];log.replaceChildren();setDraft(null);setComposerValue('');syncMode();welcome.hidden=false;scroll.classList.add('ha-empty');current.textContent='Nouvelle conversation';status.textContent='';paintMemoryState('Historique privé · enregistrement automatique');}
+async function openMemory(id){if(busy||memoryBusy)return;if(draft&&!confirm('Annuler la proposition en attente et changer de conversation ?'))return;if(dirty&&!confirm('Abandonner les modifications non enregistrées ?'))return;memoryBusy=true;try{const r=await memoryCall('get',{id});if(!r?.ok)throw Error();resetConversation();const a=r.record;archiveId=a.id;archiveRev=a.rev;archive=a.messages;archiveSavedCount=archive.length;activeSkill=a.skillId||'';meetingHasSource=r.meetingAvailable===true;syncSkill();for(const m of archive){const source=m.origin==='external'?'IA générative · OpenAI':'Assistant local · règles et données confirmées';message(m.role,m.content,source,false);if(m.scope&&(m.origin==='external'||m.origin==='user'))externalThread.push({scope:m.scope,role:m.role,content:m.content});}externalThread=externalThread.slice(-12);if(activeSkill===meetingSkill&&Array.isArray(r.meetingTasks))meetingTaskPicker(r.meetingTasks);current.textContent=a.title;paintMemoryState('Conversation restaurée · base privée');closeHistory();input.focus();await listMemory();}catch(_){paintMemoryState('Impossible de reprendre cette conversation.',true);}finally{memoryBusy=false;syncActionUi();}}
+async function deleteMemory(a,kind){if(busy||memoryBusy)return;if(!confirm(kind==='note'?'Supprimer cette décision de la mémoire ?':'Supprimer cette conversation enregistrée ?'))return;memoryBusy=true;try{const r=await memoryCall('delete',{id:a.id,rev:a.rev});if(!r?.ok)throw Error();if(kind==='thread'&&archiveId===a.id)resetConversation();await listMemory();}catch(_){paintMemoryState('Suppression non confirmée. Actualise l’historique.',true);}finally{memoryBusy=false;syncActionUi();}}
+let notePending=null;noteForm.onsubmit=async e=>{e.preventDefault();if(busy||memoryBusy||!noteInput.value.trim())return;memoryBusy=true;noteSave.disabled=true;const value=noteInput.value.trim();if(!notePending||notePending.content!==value)notePending={id:memoryUuid(),content:value};try{const r=await memoryCall('addNote',notePending);if(!r?.ok)throw Error();notePending=null;noteInput.value='';await listMemory();}catch(_){paintMemoryState('Décision non enregistrée. Réessaie avec le même texte.',true);}finally{memoryBusy=false;noteSave.disabled=false;syncActionUi();}};
+async function exportMemory(){if(!archive.length)return;let original='';if(activeSkill===meetingSkill&&meetingHasSource){try{const r=await memoryCall('meetingSource',{id:archiveId});if(!r?.ok)throw Error();original='\n\n--- TRANSCRIPTION ORIGINALE ---\n'+r.source;}catch(_){paintMemoryState('Source non exportée : réessaie.',true);return;}}const data=archive.map(x=>(x.role==='user'?'Moi':'HUMBLE AI')+' : '+x.content).join('\\n\\n');const blob=new Blob([data,original],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=E('a');a.href=url;a.download='humble-ai-conversation.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+const actions=E('div',undefined,'ha-memory-actions');actions.append(B('Exporter',exportMemory),B('Supprimer',()=>{if(archiveId&&archiveRev>0&&!dirty)deleteMemory({id:archiveId,rev:archiveRev},'thread');else paintMemoryState('Aucune conversation enregistrée à supprimer, ou modifications en attente.');}),B('Actualiser',refreshMemory));
+rail.append(B('＋ Nouvelle conversation',newConversation),E('span','CONVERSATION ACTUELLE','ha-rail-title'),current,actions,E('span','HISTORIQUE PRIVÉ','ha-rail-title'),searchForm,historyList,notesDetails);
+const catalog=E('details');catalog.className='ha-local-catalog';catalog.append(E('summary','Actions disponibles'));
+const catalogBody=E('div',undefined,'ha-catalog-body');
+const grouped=new Map();
+for(const spec of hmUniversalSpecs_.values()){if(!grouped.has(spec.moduleLabel))grouped.set(spec.moduleLabel,[]);grouped.get(spec.moduleLabel).push(spec.title);}
+catalogBody.append(E('small',hmUniversalSpecs_.size+' types d’actions intégrés. Les protections et confirmations restent applicables.'));
+for(const [name,items] of grouped){const group=E('details'),list=E('ul');group.append(E('summary',name+' ('+items.length+')'));for(const item of items)list.append(E('li',item));group.append(list);catalogBody.append(group);}
+catalog.append(catalogBody);if(cfg.owner)rail.append(catalog);
+
+railFooter.append(B('Modules manuels',()=>dialog.close()));rail.append(railFooter);
+window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue='';}});
+
+const tools=E('details');tools.append(E('summary','Outils de planification'),manual);config.append(tools);
+const hours=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'}).format(new Date()));welcome.append(E('div','✦','ha-welcome-mark'),E('h3',hours>=18||hours<5?'Bonsoir.':'Bonjour.'),E('p','Qu’est-ce qu’on fait avancer ensemble ?'),shortcuts);content.append(welcome,log);scroll.append(content);
+bottomInner.append(memoryState,status,draftHost,form);bottom.append(bottomInner);main.append(scroll,bottom);body.append(rail,main,config);dialog.append(head,body);document.body.append(launch,dialog);initSkillLibrary();syncSkill();
+
+function openAssistant(focusComposer=false){
+ if(!dialog.open){dialog.showModal();if(!focusComposer){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+ if(focusComposer)input.focus();
+ if(!memoryLoaded)refreshMemory();
+}
+
+window.hmOpenAssistant=openAssistant;
+window.hmStartAssistant=()=>openAssistant(false);window.addEventListener('hmIntelligenceSaved',syncSkill);
+
+window.hmPreparePerformanceQuestion=q=>{if(typeof q!=='string'||!q.trim()||q.length>3000)return {ok:false,error:'Question invalide.'};if(busy||memoryBusy||draft||voiceSession||dirty||input.value.trim())return {ok:false,error:'Termine la conversation, la saisie ou la proposition en cours avant de préparer le bilan.'};if(!dialog.open)dialog.showModal();setComposerValue(q);input.focus();return {ok:true};};
+window.addEventListener('hmIntelligenceSaved',ev=>{const x=ev.detail;if(!x||!Number.isSafeInteger(x.revision)||x.revision<=revision)return;revision=x.revision;snapshot=x.state||{};const b=x.brain;if(b?.ok&&b.entry){const e=b.entry,moves=(e.changes||[]).filter(c=>c.kind==='mission'&&c.action==='RESCHEDULED'&&c.before?.date&&c.after?.date&&c.id).map(c=>({id:c.id,label:c.label,before:{date:c.before.date,time:c.before.time},after:{date:c.after.date,time:c.after.time}}));history={...history,totalRows:b.records,missing:b.missing,rows:[...(history.rows||[]).filter(r=>r.revision!==e.revision),{revision:e.revision,at:e.at,omitted:e.omitted||0,moves}].slice(-120)};}else history={...history,partial:true,missing:(history.missing||0)+1};});
+})();
+
+</script>

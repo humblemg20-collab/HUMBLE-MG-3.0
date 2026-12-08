@@ -1,0 +1,21 @@
+<script>
+(()=>{const mq=matchMedia('(max-width:680px)'),openState=new Map(),managed=new Set();
+function fold(node,title,key,initial=false,kind='hm-mobile-fold'){
+ if(!node||node.parentElement?.classList.contains(kind))return node?.parentElement;
+ const d=document.createElement('details');d.className=kind+' hm-disclosure';d.dataset.mobileKey=key;d.dataset.mobileDefault=String(initial);const s=document.createElement('summary');s.textContent=title;d.append(s);node.before(d);d.append(node);d.open=!mq.matches||(openState.has(key)?openState.get(key):initial);managed.add(d);d.addEventListener('toggle',()=>{if(mq.matches&&d.isConnected)openState.set(key,d.open);});return d;
+}
+function applyMode(){for(const d of managed){if(!d.isConnected){managed.delete(d);continue;}d.open=!mq.matches||(openState.has(d.dataset.mobileKey)?openState.get(d.dataset.mobileKey):d.dataset.mobileDefault==='true');}}
+function staticPanels(){
+ for(const [id,prefix] of [['missionsPage','m'],['deliverablesPage','l']]){const root=document.getElementById(id),search=root.querySelector('input[type=search]'),filters=root.querySelector('.m-filters'),dates=document.getElementById(prefix+'Dates');if(filters&&search){const body=document.createElement('div');body.className='hm-mobile-inner';const parent=filters.parentElement;filters.before(body);body.append(filters,dates);const d=fold(body,'Filtres',prefix+'-filters');if(d)d.classList.add('hm-filter-fold');}}
+ for(const id of ['drUntimed','drConflicts']){const el=document.getElementById(id),panel=el?.closest('.panel');if(panel)fold(panel,panel.querySelector('h2')?.textContent||'D\u00e9tails',id);}
+ const goals=document.getElementById('cWeekGoals');if(goals)fold(goals,'Objectifs de la semaine','calendar-goals');
+ const settings=document.getElementById('settingsPage');for(const [i,p] of [...settings.querySelectorAll(':scope > section.panel,:scope > .st-grid > .st-card')].entries()){fold(p,p.querySelector('h2')?.textContent||'Param\u00e8tres','settings-'+i);}
+}
+function finance(){const body=document.getElementById('fBody');if(!body)return;
+ for(const panel of [...body.querySelectorAll(':scope > .fin-panel')]){const title=panel.querySelector('h2')?.textContent||'D\u00e9tails',editing=title.startsWith('Modifier');const form=!!panel.querySelector('form');fold(panel,title,'fin-'+title,editing||(!form&&!/^(?:\u00c9ch\u00e9ances ouvertes|Derni\u00e8res op\u00e9rations)/.test(title)));}
+ for(const row of [...body.querySelectorAll('.fin-row')]){if(row.parentElement?.classList.contains('hm-mobile-fin-row'))continue;const name=row.querySelector(':scope > div > strong'),value=row.querySelector(':scope > b');if(!name||!value)continue;const d=fold(row,'','fin-row-'+name.textContent+'-'+(row.querySelector('small')?.textContent||'')+'-'+value.textContent,false,'hm-mobile-fin-row');const summary=d.querySelector('summary'),n=document.createElement('span'),v=document.createElement('span');n.className='hm-row-name';v.className='hm-row-amount '+value.className;n.textContent=name.textContent;v.textContent=value.textContent;summary.replaceChildren(n,v);}
+ for(const d of managed)if(!d.isConnected)managed.delete(d);
+}
+staticPanels();finance();const fb=document.getElementById('fBody');if(fb)new MutationObserver(finance).observe(fb,{childList:true,subtree:true});mq.addEventListener('change',applyMode);
+})();
+</script>

@@ -1,0 +1,522 @@
+
+<style>
+#calendarPage{--cs-mission:#79b7ff;--cs-routine:#6ad7b1;--cs-rdv:#c5a5ff;--cs-deep:#f2c979;--cs-fin:#f7aa7c;--cs-ok:#54cfa0}
+#calendarPage .c-layout>div{min-width:0}#calendarPage .c-toolbar{gap:10px}#calendarPage .c-layout{align-items:start;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+#cSmartFilters{display:grid;grid-template-columns:minmax(170px,1.6fr) repeat(3,minmax(115px,1fr)) auto;gap:8px;align-items:end;margin:0 0 14px;padding:12px}
+#cSmartFilters label{display:grid;gap:4px;font-size:12px;color:#b9c9e8;min-width:0}#cSmartFilters input,#cSmartFilters select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #35435f;border-radius:8px;padding:8px;background:#0e172c;color:#f0f3ff;font:inherit;min-height:38px}#cSmartFilters button{min-height:38px}
+#cSmartLegend{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:11px;color:#b9c9e8;margin:13px 0 5px}#cSmartLegend span{display:inline-flex;align-items:center;gap:5px}.cs-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cs-color,#a8b8d5);flex:none}.cs-mission{--cs-color:var(--cs-mission)}.cs-routine{--cs-color:var(--cs-routine)}.cs-rdv{--cs-color:var(--cs-rdv)}.cs-deep{--cs-color:var(--cs-deep)}.cs-fin{--cs-color:var(--cs-fin)}.cs-ok{--cs-color:var(--cs-ok)}
+#cGrid{gap:5px}#cGrid .cs-day{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-height:105px;padding:8px;overflow:hidden;position:relative;text-align:left}#cGrid .cs-day.out{opacity:.7}#cGrid .cs-day.cs-today{box-shadow:inset 0 0 0 1px #6d93e7}#cGrid .cs-day.selected{border-color:#a1b5ff;background:#1a2543}#cGrid .cs-day.cs-today .cs-daynum{color:#d7e5ff}#cGrid .cs-day:hover{border-color:#7284bf}#cGrid .cs-daytop{display:flex;justify-content:space-between;align-items:center;gap:3px;min-width:0}#cGrid .cs-daynum{font-weight:750;font-size:15px;line-height:1.2}#cGrid .cs-today-mark{color:#afc7ff;font-size:9px;white-space:nowrap}#cGrid .cs-count{font-size:10px;color:#c0cce2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}#cGrid .cs-dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:7px}#cGrid .cs-progress{height:4px;border-radius:3px;background:#27334e;overflow:hidden;display:block;margin:0}#cGrid .cs-progress i{height:100%;display:block;background:var(--cs-ok);border-radius:3px}#cGrid .cs-preview{display:block;color:#d9e3fa;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;border-left:2px solid var(--cs-color);padding-left:4px;min-width:0}#cGrid .cs-more{font-size:10px;color:#b3c2df}#cGrid .c-daywide{min-height:94px}#cGrid .c-year .cs-day{min-height:72px}
+#cSmartDayMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}#cSmartDayMetrics>div{border:1px solid #2e3b58;background:#121d33;border-radius:9px;padding:8px;min-width:0}#cSmartDayMetrics strong{display:block;font-size:17px;font-weight:700;line-height:1.3}#cSmartDayMetrics small{display:block;font-size:10px;color:#b6c5e0;overflow-wrap:anywhere}
+#cEvents{display:grid;gap:8px}#cEvents .cs-section-label{font-size:11px;color:#acbad6;margin:6px 0 0;text-transform:uppercase;letter-spacing:.07em;font-weight:650}#cEvents .cs-card{border:1px solid #303d5c;border-left:3px solid var(--cs-color,#6d91df);border-radius:10px;background:#131d33;min-width:0}#cEvents .cs-card.cs-complete{border-color:#37594d;border-left-color:#58d4a3}#cEvents .cs-card.cs-complete .cs-name{color:#b4d7cc}#cEvents .cs-card summary{display:flex;align-items:flex-start;gap:9px;cursor:pointer;padding:11px;list-style:none}#cEvents .cs-card summary::-webkit-details-marker{display:none}#cEvents .cs-card summary::after{content:'›';font-size:20px;line-height:1.2;color:#b5c5e8;flex:none;margin-left:auto}#cEvents .cs-card[open] summary::after{transform:rotate(90deg)}#cEvents .cs-card summary:focus-visible,#calendarPage .c-btn:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}#cEvents .cs-main{flex:1;min-width:0}#cEvents .cs-name{display:block;color:#f2f5ff;font-size:14px;line-height:1.35;overflow-wrap:anywhere}#cEvents .cs-meta{display:block;font-size:11px;line-height:1.4;color:#bac7df;margin-top:3px;overflow-wrap:anywhere}#cEvents .cs-time{font-size:11px;font-weight:650;color:var(--cs-color);flex:none;min-width:41px}#cEvents .cs-time small{display:block;color:#aab8d5;font-size:10px;margin-top:3px}#cEvents .cs-status{font-size:10px;color:#b7c8e5;display:inline-flex;align-items:center;gap:4px;margin-top:5px}#cEvents .cs-status.done{color:#79e0b7}#cEvents .cs-status.late{color:#ffb1b1}#cEvents .cs-body{padding:0 11px 11px;border-top:1px solid #2a3651}#cEvents .cs-body .check{margin:8px 0}#cEvents .cs-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#cEvents .cs-buttons .c-btn{min-height:34px}#cEvents .cs-fin-card{padding:10px 11px}#cEvents .cs-fin-card .c-btn{margin-top:7px}
+#cSmartSearchResults{margin-top:12px;border:1px solid #35435f;border-radius:9px;padding:9px;min-width:0}#cSmartSearchResults h3{margin:0 0 7px;font-size:13px}#cSmartSearchResults .cs-result{width:100%;display:flex;align-items:start;gap:8px;text-align:left;margin-top:5px;min-width:0}#cSmartSearchResults .cs-result span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}#cSmartSearchResults .cs-result-date{white-space:nowrap;color:#b3c6f4;font-size:11px}#cSmartOpenDaily{min-height:34px}#cWeekGoals .c-objective{margin-top:8px}
+@media(max-width:1120px){#calendarPage .c-layout{grid-template-columns:1fr}#cSmartFilters{grid-template-columns:repeat(2,minmax(0,1fr))}#cSmartFilters label:first-child{grid-column:1/-1}#cSmartFilters button{width:100%}}
+@media(max-width:650px){#cGrid{gap:3px}#cGrid .cs-day{min-height:66px;padding:4px 3px;gap:4px}#cGrid .cs-daynum{font-size:12px}#cGrid .cs-count{font-size:9px}#cGrid .cs-today-mark{display:none}#cGrid .cs-preview,#cGrid .cs-more{display:none}#cGrid .cs-dots{gap:3px}#cGrid .cs-dots .cs-dot{width:5px;height:5px}#cSmartFilters{padding:10px;gap:7px}#cSmartDayMetrics>div{padding:7px}#calendarPage .c-layout>.panel{padding:12px}#cGrid.c-year .cs-day{min-height:62px}#cGrid .c-daywide .cs-preview{display:block}#cSmartOpenDaily{font-size:11px}}
+</style>
+
+<style>
+#cGrid.cf-week{display:block;min-width:0}#calendarPage.cf-week-mode .c-layout{grid-template-columns:1fr}#calendarPage.cf-week-mode .c-layout>.panel{min-width:0}#cfWeekScroll{overflow:auto;max-height:620px;border:1px solid #35435f;border-radius:10px;overscroll-behavior:contain;position:relative;scrollbar-color:#586b95 #111b30}
+.cf-board{min-width:920px;display:grid;grid-template-columns:55px repeat(7,minmax(0,1fr));position:relative;background:#0e172c}.cf-head{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;justify-content:center;min-height:64px;background:#1a2643;border:0;border-right:1px solid #35435f;border-bottom:1px solid #35435f;padding:6px;color:#e4edff;cursor:pointer;text-align:center;font:inherit;gap:3px}.cf-head small{font-size:10px;color:#bccbe8}.cf-head.selected{background:#324679}.cf-head.today{box-shadow:inset 0 -3px #8ba9ff}.cf-corner{position:sticky;top:0;left:0;z-index:7;background:#1a2643;border-bottom:1px solid #35435f;display:grid;place-items:center;color:#b5c5e0;font-size:10px}.cf-hours{position:sticky;left:0;z-index:4;background:#121e35;color:#aabbd9;border-right:1px solid #35435f;height:1152px;box-sizing:border-box}.cf-hour{height:48px;box-sizing:border-box;border-top:1px solid #2a3956;padding:3px 4px;font-size:10px;text-align:right}.cf-col{position:relative;height:1152px;border-right:1px solid #30405d;min-width:0}.cf-slot{display:block;width:100%;height:24px;box-sizing:border-box;padding:0;border:0;border-top:1px solid #26354e;background:#101b30;cursor:crosshair;color:transparent;outline-offset:-2px}.cf-slot:nth-child(odd){border-top-color:#3c4b65}.cf-slot:hover,.cf-slot:focus-visible{background:#233b65;color:#f2f5ff;outline:1px solid #91b1ff}.cf-slot.cf-past{background:#141c2b;cursor:default}.cf-slot.cf-busy{background:repeating-linear-gradient(135deg,#182339,#182339 4px,#202d44 4px,#202d44 8px);cursor:not-allowed}.cf-slot.cf-drop{background:#355f58;outline:2px solid #6be1bd}.cf-event{position:absolute;z-index:2;display:flex;flex-direction:column;gap:2px;padding:3px 5px;text-align:left;overflow:hidden;border:1px solid var(--cs-color,#8aa8e8);border-left:3px solid var(--cs-color,#8aa8e8);border-radius:5px;background:#223451;color:#fff;cursor:pointer;box-sizing:border-box;min-width:0;font:inherit}.cf-event strong{font-size:11px;line-height:1.15;overflow-wrap:anywhere;overflow:hidden}.cf-event small{font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d4e0fa}.cf-event.cf-done{background:#244438;border-color:#6ad7b1}.cf-event.cs-rdv{background:#3a2a57}.cf-event.cs-routine{background:#203c3d}.cf-event.cs-deep{background:#453b27}.cf-event.cf-estimated{border-style:dashed}.cf-event:focus-visible,.cf-head:focus-visible{outline:2px solid #a9bcff;outline-offset:-2px}.cf-event[draggable=true]{cursor:grab}.cf-now{position:absolute;left:0;right:0;height:2px;background:#fca5a5;z-index:3;pointer-events:none}.cf-week-note{font-size:11px;color:#b6c5e0;margin:8px 0}.cf-week-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.cf-week-tools .c-btn{min-height:34px}.cf-week-tools .note{flex:1;min-width:140px}.cf-week-tools button{flex:none}
+#cfMoveDialog{color:#f3f6ff;background:#111b30;border:1px solid #415473;border-radius:12px;width:min(460px,92vw);padding:17px;box-sizing:border-box}#cfMoveDialog::backdrop{background:#0009}#cfMoveDialog h2{margin:0 0 8px;overflow-wrap:anywhere}#cfMoveDialog p{overflow-wrap:anywhere}#cfMoveDialog label{display:grid;gap:5px;margin:9px 0;color:#c6d4ef;font-size:12px}#cfMoveDialog input{padding:9px;background:#0c162a;color:#fff;border:1px solid #415473;border-radius:8px;color-scheme:dark;font:inherit}#cfMoveDialog .cf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#cfMoveDialog .cf-actions button{min-height:38px}.cf-weekdays{border:1px solid #35435f;border-radius:8px;padding:8px;margin:8px 0}.cf-weekdays legend{font-size:12px;color:#bfcce5}.cf-weekdays .cf-days{display:flex;gap:5px;flex-wrap:wrap}.cf-weekdays label{display:flex;align-items:center;gap:5px;padding:6px 7px;border:1px solid #3b4b6a;border-radius:7px;margin:0;font-size:12px}.cf-weekdays input{width:16px;height:16px;accent-color:#779aff}
+@media(max-width:650px){#cfWeekScroll{max-height:550px}.cf-board{min-width:880px}.cf-week-tools{align-items:flex-start}}
+</style>
+
+<style>
+#cIntelligence{margin:0 0 14px;padding:13px;min-width:0}#cIntelligence>summary{cursor:pointer;font-weight:700;color:#e0e9ff;line-height:1.5;overflow-wrap:anywhere}#cIntelligence>summary::marker{color:#a9bcff}
+.ci-inner{display:grid;gap:12px;margin-top:12px;min-width:0}.ci-top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}.ci-top h2{margin:0;font-size:16px}.ci-top label{display:grid;gap:4px;color:#c6d4ed;font-size:12px}.ci-top select{background:#0e172c;color:#f0f3ff;border:1px solid #415473;border-radius:8px;padding:8px;font:inherit;min-height:36px}
+.ci-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.ci-kpi{padding:10px;border:1px solid #34435e;border-radius:9px;background:#121d33;min-width:0}.ci-kpi strong{display:block;font-size:clamp(15px,2vw,21px);line-height:1.3;overflow-wrap:anywhere}.ci-kpi small{display:block;color:#b9c9e8;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.ci-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ci-section{min-width:0;border:1px solid #34435e;border-radius:10px;padding:12px;background:#101b30}.ci-section h3{margin:0 0 9px;font-size:15px;overflow-wrap:anywhere}.ci-note{font-size:11px;line-height:1.5;color:#bac9e5;margin:6px 0;overflow-wrap:anywhere}
+.ci-load-row{display:grid;grid-template-columns:68px minmax(0,1fr) minmax(78px,auto);align-items:center;gap:8px;margin:6px 0}.ci-day-button{font-size:11px;padding:6px 4px;white-space:nowrap;min-height:32px}.ci-bar{height:9px;border-radius:5px;background:#293650;overflow:hidden}.ci-bar i{display:block;height:100%;border-radius:5px;background:#69c8af}.ci-bar i.ci-near{background:#f0c46b}.ci-bar i.ci-over{background:#f28b91}.ci-value{text-align:right;font-size:11px;color:#e3eaff;white-space:nowrap}.ci-value small{display:block;color:#b7c8e5;font-size:10px}.ci-value.ci-over{color:#ffb1b1}.ci-value.ci-near{color:#ffe0a2}.ci-domain{margin:9px 0}.ci-domain-head{display:flex;justify-content:space-between;gap:8px;align-items:start;font-size:12px;margin-bottom:4px}.ci-domain-head strong{overflow-wrap:anywhere}.ci-domain-head span{white-space:nowrap;color:#c8d6ed}.ci-domain .ci-bar i{background:#83a8f4}.ci-suggestion{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #33415a}.ci-suggestion:last-child{border-bottom:0}.ci-suggestion>div{flex:1;min-width:0}.ci-suggestion strong{display:block;overflow-wrap:anywhere;font-size:13px}.ci-suggestion small{display:block;color:#b9c9e8;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.ci-suggestion .c-btn{flex:none;min-height:34px}.ci-actions{display:flex;gap:8px;flex-wrap:wrap}.ci-actions .c-btn{min-height:34px}.ci-warning{color:#ffc4b9}
+@media(max-width:850px){.ci-panels{grid-template-columns:1fr}.ci-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#cIntelligence{padding:10px}.ci-section{padding:9px}.ci-load-row{grid-template-columns:61px minmax(0,1fr) minmax(73px,auto);gap:5px}.ci-suggestion{flex-wrap:wrap}.ci-suggestion .c-btn{margin-left:auto}}
+</style>
+<script>
+(()=>{const $=id=>document.getElementById(id), today=hmToday, iso=d=>d.toISOString().slice(0,10), dt=s=>new Date(s+'T12:00:00Z'), add=(s,n)=>{let d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}, monday=s=>add(s,-((dt(s).getUTCDay()+6)%7)), monthStart=s=>s.slice(0,7)+'-01', format=(s,opts)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...opts}).format(dt(s));let day=today,mode='month',editing=null;const base=tasks.map(([name,time,items],i)=>({id:'base'+i,name,date:'2026-12-01',time:/^\d+ h$/.test(time)?time.split(' ')[0].padStart(2,'0')+':00':'',type:/^\d+ h$/.test(time)?'Rendez-vous':'Mission',items,base:true}));const extra=hmBoot.legacy?.extra||[];state.calendarEvents=Array.isArray(state.calendarEvents)?state.calendarEvents:[];state.calendarLinks=state.calendarLinks||{};state.deletedMissionIds=state.deletedMissionIds||[];state.missionDomains=state.missionDomains||{};const baseDomains=["admin","work","work","work","work","work","finance","work","work","work"];window.hmDomainOf=e=>state.missionDomains[e.id]||e.domain||vData().objectives.find(o=>o.id===(e.base?state.calendarLinks[e.id]:e.goal))?.domain||(extra.some(x=>x.id===e.id)?"admin":e.type==="Routine"?"work":e.base?baseDomains[Number(e.id.slice(4))]||"other":"other");const domainSel=$("cDomain");vDomains.forEach(([k,n])=>domainSel.append(new Option(n,k)));domainSel.append(new Option("Autre / non classé","other"));const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};function btn(txt,fn){const b=el('button','c-btn',txt);b.type='button';b.onclick=fn;return b}function events(d){const overridden=new Set(state.calendarEvents.map(e=>e.id));let a=[...base,...extra].filter(x=>x.date===d&&!overridden.has(x.id)).concat(state.calendarEvents.filter(x=>x.date===d));if(d>'2026-12-01')routine.forEach(([id,name])=>{const cfg=(state.routineRules?.[id]||[]).filter(x=>x.from<=d).sort((a,b)=>b.from.localeCompare(a.from))[0];const rid='routine-'+d+'-'+id;if(cfg&&!cfg.enabled&&!state.checks[d+'-'+id]&&!state.deliveryProofs?.[d+'-'+id])return;if(!overridden.has(rid))a.push({id:rid,name,date:d,time:cfg?.time||'',end:cfg?.end||'',type:'Routine',items:[[d+'-'+id,name+' effectuée']],base:true})});a.push(...hmPilotEvents(state,d));return a.filter(x=>x.pilot||!state.deletedMissionIds.includes(x.id)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}window.hmCalendarEventsForDate=events;function complete(e){return e.items.length&&e.items.every(([id])=>state.checks[id])}function goals(d){if(!d)return [];return vData().objectives.filter(x=>x.period==='W:'+monday(d))}function goalName(e){let id=e.base?state.calendarLinks[e.id]:e.goal;return vData().objectives.find(x=>x.id===id)?.name||''}function setDay(d){day=d;render()}
+// Smart View: presentation-only filters and compact calendar cards.
+const csTypeClass=t=>t==='Rendez-vous'?'cs-rdv':t==='Routine'?'cs-routine':t==='Deep Work'?'cs-deep':t==='finance'?'cs-fin':'cs-mission';
+const csDomainNames=new Map([...vDomains,['other','Autre / non classé']]);
+const csFilter=el('section','panel');csFilter.id='cSmartFilters';csFilter.setAttribute('aria-label','Filtres du calendrier');
+function csField(label,input){const l=el('label','',label);l.append(input);csFilter.append(l);return input}
+function csSelect(label,opts){const n=el('select');for(const [v,t] of opts)n.append(new Option(t,v));return csField(label,n)}
+const csSearch=el('input');csSearch.type='search';csSearch.placeholder='Mission, rendez-vous, livrable…';csSearch.maxLength=180;csField('Recherche dans la période',csSearch);
+const csDomain=csSelect('Domaine',[['all','Tous les domaines'],...csDomainNames]);
+const csType=csSelect('Type',[['all','Tous les types'],...Array.from($('cType').options).map(o=>[o.value,o.text]),['finance','Échéances financières']]);
+const csStatus=csSelect('Statut',[['all','Tous les statuts'],['pending','Non validées'],['done','Validées']]);
+const csReset=btn('Réinitialiser',()=>{csSearch.value='';csDomain.value=csType.value=csStatus.value='all';render()});csFilter.append(csReset);
+$('calendarPage').insertBefore(csFilter,$('calendarPage').querySelector('.c-layout'));
+const csLegend=el('div');csLegend.id='cSmartLegend';for(const [c,t] of [['cs-mission','Mission'],['cs-rdv','Rendez-vous'],['cs-routine','Routine'],['cs-deep','Deep Work'],['cs-fin','Échéance'],['cs-ok','Progression']]){const n=el('span');n.append(el('i','cs-dot '+c),el('span','',t));csLegend.append(n)}$('cGrid').after(csLegend);
+const csResults=el('section');csResults.id='cSmartSearchResults';csResults.hidden=true;csLegend.after(csResults);
+const csMetrics=el('div');csMetrics.id='cSmartDayMetrics';$('cStats').after(csMetrics);
+const csDaily=btn('Ouvrir Daily Routine',()=>{const d=day;routeButtons[7].click();window.hmDailyAfterSave?.(d)});csDaily.id='cSmartOpenDaily';$('cDayNew').setAttribute('aria-label','Ajouter une mission ce jour');$('cDayNew').before(csDaily);
+const csNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
+const csClockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function csNow(){const a=Object.fromEntries(csClockFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return {day:a.year+'-'+a.month+'-'+a.day,time:a.hour+':'+a.minute}}
+function csMatch(text){const q=csNorm(csSearch.value);return !q||csNorm(text).includes(q)}
+function csFiltered(e){return (csDomain.value==='all'||window.hmDomainOf(e)===csDomain.value)&&(csType.value==='all'||e.type===csType.value)&&(csStatus.value==='all'||(csStatus.value==='done')===!!complete(e))&&csMatch([e.name,e.type,csDomainNames.get(window.hmDomainOf(e)),...e.items.map(x=>x[1])].join(' '))}
+function csFinance(d){return (window.hmFinancialDue?.(d)||[]).filter(f=>(csDomain.value==='all'||csDomain.value==='finance')&&(csType.value==='all'||csType.value==='finance')&&csStatus.value!=='done'&&csMatch(f.label+' échéance financière '+(f.type==='receivable'?'à recevoir':'à payer')))}
+function csData(d){const all=events(d),a=all.filter(csFiltered);return {a,all,finance:csFinance(d),done:a.filter(complete).length}}
+function csCounts(a,finance){return [a.filter(e=>e.type==='Mission'||!['Rendez-vous','Routine','Deep Work'].includes(e.type)).length,a.filter(e=>e.type==='Rendez-vous').length,a.filter(e=>e.type==='Routine').length,a.filter(e=>e.type==='Deep Work').length,finance.length]}
+function csGauge(done,total){const n=el('span','cs-progress');n.setAttribute('role','progressbar');n.setAttribute('aria-label','Activités validées');n.setAttribute('aria-valuemin','0');n.setAttribute('aria-valuemax',String(total||1));n.setAttribute('aria-valuenow',String(done));const i=el('i');i.style.width=(total?100*done/total:0)+'%';n.append(i);return n}
+function csState(e,n){if(complete(e))return ['Validée','done'];if(e.date<n.day||e.date===n.day&&e.time&&(e.end||e.time)<n.time)return ['En retard','late'];return ['À faire','']}
+function csOpenEvent(id){const card=Array.from($('cEvents').querySelectorAll('[data-csid]')).find(x=>x.dataset.csid===id);if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'nearest'});card.querySelector('summary')?.focus({preventScroll:true})}}
+function csDayCell(d,data,n){const {a,finance,done}=data,classes=['cs-mission','cs-rdv','cs-routine','cs-deep','cs-fin'],names=['missions','rendez-vous','routines','deep work','échéances financières'],counts=csCounts(a,finance);
+ const b=el('button','c-day cs-day'+(d===day?' selected':'')+(d===n.day?' cs-today':'')+(mode==='month'&&d.slice(0,7)!==day.slice(0,7)?' out':'')+(mode==='day'?' c-daywide':''));b.type='button';b.dataset.csdate=d;
+ b.setAttribute('aria-label',format(d,{dateStyle:'full'})+' : '+a.length+' activités, '+done+' validées, '+counts.map((v,i)=>v+' '+names[i]).join(', '));b.setAttribute('aria-pressed',String(d===day));if(d===n.day)b.setAttribute('aria-current','date');
+ const top=el('div','cs-daytop');top.append(el('span','cs-daynum',mode==='day'?format(d,{weekday:'long',day:'numeric'}):String(dt(d).getUTCDate())));if(d===n.day)top.append(el('span','cs-today-mark','Auj.'));b.append(top);
+ const total=a.length+finance.length;if(total){const dots=el('div','cs-dots');counts.forEach((v,i)=>{if(v){const dot=el('span','cs-dot '+classes[i]);dot.title=v+' '+names[i];dots.append(dot)}});b.append(dots,el('span','cs-count',a.length?done+'/'+a.length+' validées'+(finance.length?' · '+finance.length+' éché.':'' ):finance.length+' échéance(s)'));if(a.length)b.append(csGauge(done,a.length));
+ const previews=[...a.filter(e=>e.type==='Rendez-vous'),...a.filter(e=>e.type!=='Rendez-vous'&&e.type!=='Routine'),...finance.map(f=>({name:f.label,type:'finance',time:''})),...a.filter(e=>e.type==='Routine')],cap=mode==='day'?20:2;previews.slice(0,cap).forEach(e=>{const x=el('span','cs-preview '+csTypeClass(e.type),(e.time?e.time+' · ':'')+e.name);x.title=(e.time?e.time+' · ':'')+e.name;b.append(x)});if(previews.length>cap)b.append(el('span','cs-more','+'+(previews.length-cap)+' autres'));
+ }else b.append(el('span','cs-count','Aucune activité'));
+ b.onclick=()=>setDay(d);return b
+}
+
+// Calendar Flex. All changes go through the existing editors and shared event store.
+const CF_STEP=30,CF_ESTIMATE=30;
+const cfMinute=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'')?Number(t.slice(0,2))*60+Number(t.slice(3)):null;
+const cfTime=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const cfProtected=e=>e.items.some(([id])=>state.checks[id]||state.deliveryProofs?.[id]);
+const cfCanDate=e=>!e.pilot&&!e.base&&!/^(base\d+|routine-)/.test(e.id)&&!extra.some(x=>x.id===e.id)&&!e.projectId&&!e.dailyGoal&&!e.goal&&!state.calendarLinks?.[e.id]&&!cfProtected(e);
+const cfCanMove=e=>!cfProtected(e)&&(e.date>=csNow().day||cfCanDate(e))&&(!e.pilot||!!hmPilotRows(state,e.date).find(r=>r.key===e.id)?.action.source);
+function cfInterval(e){const a=cfMinute(e.time),b=cfMinute(e.end);return a===null?null:{a,b:b!==null&&b>a?b:Math.min(1440,a+CF_ESTIMATE),estimated:b===null||b<=a}}
+function cfConflict(d,t,end,exclude){const a=cfMinute(t),b=cfMinute(end);if(a===null)return null;const finish=b!==null&&b>a?b:Math.min(1440,a+CF_ESTIMATE);return events(d).find(e=>{if(e.id===exclude)return false;const i=cfInterval(e);return i&&i.a<finish&&a<i.b})||null}
+function cfValidTarget(d,t,end){const n=csNow(),a=cfMinute(t),b=cfMinute(end);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2020-01-01'&&d<='2100-12-31'&&d>=n.day&&a!==null&&(!end||b!==null&&b>a)&&(d!==n.day||t>=n.time)}
+function cfCheck(e,d,t,end){const actual=e&&events(e.date).find(x=>x.id===e.id);if(e&&(!actual||!cfCanMove(actual)||d!==actual.date&&!cfCanDate(actual)))return 'Cette activité est protégée ou a changé. Actualise le planning.';if(!cfValidTarget(d,t,end))return 'Choisis une date et un horaire futurs valides.';const clash=cfConflict(d,t,end,e?.id);return clash?'Créneau occupé : '+clash.name+'. Choisis un autre horaire.':''}
+window.hmCalendarFlexCheck=cfCheck;
+let cfContext=null,cfDrag=null,cfWeekPos=null,cfLastWeek='';
+const cfDialog=el('dialog');cfDialog.id='cfMoveDialog';cfDialog.setAttribute('aria-labelledby','cfMoveTitle');const cfForm=el('form'),cfTitle=el('h2','','Déplacer une activité');cfTitle.id='cfMoveTitle';const cfName=el('p'),cfMsg=el('p','c-meta');cfMsg.setAttribute('role','alert');const cfDate=el('input');cfDate.type='date';cfDate.required=true;const cfStart=el('input');cfStart.type='time';cfStart.required=true;const cfEnd=el('input');cfEnd.type='time';function cfLabel(t,n){const l=el('label','',t);l.append(n);return l}const cfButtons=el('div','cf-actions'),cfNext=el('button','c-btn c-primary','Vérifier et confirmer');cfNext.type='submit';cfButtons.append(btn('Annuler',()=>cfDialog.close()),cfNext);cfForm.append(cfTitle,cfName,cfLabel('Date',cfDate),cfLabel('Début',cfStart),cfLabel('Fin (facultative)',cfEnd),cfMsg,cfButtons);cfDialog.append(cfForm);document.body.append(cfDialog);
+let cfMoving=null,cfDuration=null;
+function cfMove(e,targetDate=null,targetTime=null){if(!cfCanMove(e))return;if(targetDate&&targetDate!==e.date&&!cfCanDate(e)){alert('Cette occurrence doit conserver sa date pour protéger les objectifs et l’historique.');return}const n=csNow();cfMoving=e;cfDuration=e.time&&e.end&&e.end>e.time?cfMinute(e.end)-cfMinute(e.time):null;cfDate.min=n.day;cfDate.max='2100-12-31';cfDate.disabled=!cfCanDate(e);cfDate.value=cfDate.disabled?e.date:targetDate||(e.date>=n.day?e.date:n.day);cfStart.value=targetTime||e.time||'08:00';const a=cfMinute(cfStart.value);cfEnd.value=cfDuration!==null&&a+cfDuration<1440?cfTime(a+cfDuration):e.end&&!targetTime?e.end:'';cfName.textContent=e.name+' · '+(cfCanDate(e)?'Une seule occurrence sera déplacée.':'Date conservée pour protéger l’objectif ou l’historique.');cfMsg.textContent=cfDuration!==null&&!cfEnd.value?'La durée dépasserait minuit. Choisis une heure antérieure.':cfCheck(e,cfDate.value,cfStart.value,cfEnd.value);cfDialog.showModal()}
+cfStart.onchange=()=>{const a=cfMinute(cfStart.value);if(cfDuration!==null&&a!==null){if(a+cfDuration>=1440){cfEnd.value='';cfMsg.textContent='La durée dépasserait minuit. Choisis une heure antérieure.';return}cfEnd.value=cfTime(a+cfDuration)}cfMsg.textContent=cfCheck(cfMoving,cfDate.value,cfStart.value,cfEnd.value)};cfDate.onchange=cfEnd.onchange=()=>{cfMsg.textContent=cfCheck(cfMoving,cfDate.value,cfStart.value,cfEnd.value)};
+cfForm.onsubmit=ev=>{ev.preventDefault();const e=cfMoving,d=cfDate.value,t=cfStart.value,end=cfEnd.value;if(cfDuration!==null&&!end){cfMsg.textContent='Indique une heure de fin valide pour conserver une durée explicite.';return}const msg=cfCheck(e,d,t,end);if(msg){cfMsg.textContent=msg;return}cfDialog.close();open(e,{date:d,time:t,end,calendarFlex:true})};
+function cfCreate(d,t){const end=cfTime(Math.min(1439,cfMinute(t)+CF_STEP)),msg=cfCheck(null,d,t,end);if(msg){alert(msg);return}setDay(d);open();cfContext={kind:'create'};$('cTime').value=t;$('cEnd').value=end;$('cName').focus()}
+// V86: open a checked creation form from a free daily interval, without saving yet.
+window.hmOpenFreeSlotMission=function(d,t,end){
+ const msg=cfCheck(null,d,t,end);if(msg)return msg;
+ setDay(d);open();cfContext={kind:'create'};$('cTime').value=t;$('cEnd').value=end;$('cName').focus();return '';
+};
+window.hmAgentPrepareMission=function(draft){const x=hmAgentDraft_(draft);if(!x)return "Proposition incomplète ou invalide.";const msg=cfCheck(null,x.date,x.time,x.end);if(msg)return msg;setDay(x.date);open();cfContext={kind:"create"};$( "cName").value=x.name;$("cTime").value=x.time;$("cEnd").value=x.end;$("cType").value=x.type;$("cDomain").value=x.domain;$("cDomain").dispatchEvent(new Event("change",{bubbles:true}));$("cPriority").value=x.priority;$("cItems").value=x.item;$("cName").focus();return "";};
+
+// V37: side-effect-free preview; same calendar state, overlap checks and persistence queue.
+let actionSaving=false;
+
+function cfAgentFreeAction(a){
+ const n=csNow(),start=cfMinute(a.windowStart),end=cfMinute(a.windowEnd),duration=a.durationMinutes;
+ if(a.date<n.day)throw Error('Choisis une date future.');
+ let cursor=Math.max(start,a.date===n.day?cfMinute(n.time):0);
+ const busy=events(a.date).map(cfInterval).filter(Boolean).sort((x,y)=>x.a-y.a);
+ for(const x of busy){if(x.b<=cursor)continue;if(x.a>=end)break;if(cursor+duration<=Math.min(x.a,end))break;cursor=Math.max(cursor,x.b);}
+ if(cursor+duration>end||cursor+duration>=1440)throw Error('Aucun créneau libre de '+duration+' min dans cette plage.');
+ const time=cfTime(cursor),finish=cfTime(cursor+duration),error=cfCheck(null,a.date,time,finish);if(error)throw Error(error);
+ return {kind:'create_mission',name:a.name,item:a.item,date:a.date,time,end:finish,type:a.type,domain:a.domain,priority:a.priority};
+}
+
+function agentActionPlan(raw){
+ const requested=hmAgentDraft_(raw),exact=requested?.kind==='create_exact_series';let a=requested;if(requested?.kind==='schedule_free_mission')a=hmCalendarAgentDraft_(cfAgentFreeAction(requested));if(exact)a=hmCalendarAgentDraft_({kind:'create_mission',name:requested.name,item:requested.item,date:requested.dates[0],time:requested.time,end:requested.end,type:requested.type,domain:requested.domain,priority:requested.priority});if(!a)throw Error('Proposition incomplète ou invalide.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée. Recharge ou répare la sauvegarde avant de modifier le calendrier.');
+ const create=a.kind==='create_mission'||a.kind==='create_recurring_mission',recurring=a.kind==='create_recurring_mission',norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase(),n=csNow();
+ const existing=state.calendarEvents.filter(e=>!state.deletedMissionIds.includes(e.id));
+ let old=null;
+ if(!create){
+  const found=existing.filter(e=>norm(e.name)===norm(a.targetName)&&(!a.targetDate||e.date===a.targetDate));
+  if(found.length!==1)throw Error(found.length?'Plusieurs missions portent ce nom. Précise la date exacte.':'Mission introuvable. Précise son intitulé exact et sa date. Les routines générées ne sont pas modifiables depuis ce chat.');
+  old=found[0];if(old.base||old.pilot||/^(base\d+|routine-)/.test(old.id)||extra.some(e=>e.id===old.id)||cfProtected(old))throw Error('Cette mission est protégée ou générée. Modifie-la dans son module d’origine.');
+  if(old.date&&old.date<n.day)throw Error('Les missions passées ne sont pas modifiées par HUMBLE AI.');
+ }
+ const entry=create?{name:a.name,date:a.date,time:a.time,end:a.end,type:a.type,domain:a.domain,priority:a.priority,goal:a.goalId||'',projectId:'',dailyGoal:'',alertAt:'default',alertText:{},series:'',items:[]}:{...old};
+ if(create&&a.goalId){const g=goals(a.date).find(x=>x.id===a.goalId);if(!g||g.domain!==a.domain||a.date>g.due)throw Error('Objectif hebdomadaire incompatible avec la date ou le domaine de la mission.');}
+ if(!create){
+  if(a.domain)entry.domain=a.domain;
+  for(const k of ['name','date','time','end','type','priority'])if(a[k])entry[k]=a[k];
+  if(a.time&&!a.end&&old.time&&old.end&&old.end>old.time){const duration=cfMinute(old.end)-cfMinute(old.time),finish=cfMinute(a.time)+duration;if(finish>=1440)throw Error('La durée dépasserait minuit. Choisis un autre horaire.');entry.end=cfTime(finish);}
+  if(a.time&&!a.end&&(!old.time||!old.end||old.end<=old.time))throw Error('La durée de cette mission est inconnue. Indique l’heure de fin.');
+  if(entry.date!==old.date&&!cfCanDate(old))throw Error('Cette mission est liée à un objectif ou à un projet. Sa date doit rester inchangée.');
+  if(a.domain&&a.domain!==window.hmDomainOf(old)&&(old.goal||old.projectId||old.dailyGoal||state.calendarLinks?.[old.id]))throw Error('Le domaine de cette mission est lié à un objectif ou à un projet.');
+  if(a.item&&old.items.length!==1)throw Error('Cette mission comporte plusieurs livrables. Modifie-les dans le calendrier pour éviter une suppression involontaire.');
+ }
+ const scheduleChanged=create||entry.date!==old.date||entry.time!==old.time||entry.end!==old.end;
+ if(scheduleChanged){if(!entry.time||!entry.end||!entry.date)throw Error('Précise la date, le début et la fin.');const msg=cfCheck(old,entry.date,entry.time,entry.end);if(msg)throw Error(msg);}
+ if(entry.end&&(!entry.time||entry.end<=entry.time))throw Error('Les horaires ne sont pas cohérents.');
+ const dates=[entry.date];if(exact){for(const d of requested.dates.slice(1)){const msg=cfCheck(null,d,entry.time,entry.end);if(msg)throw Error(d+' : '+msg+' La série entière est bloquée.');dates.push(d);}}else if(recurring){const selected=new Set(a.weekdays);for(let d=add(entry.date,1);d<=a.until;d=add(d,1)){if(!cfMatches(a.repeat,d,entry.date,selected))continue;const msg=cfCheck(null,d,entry.time,entry.end);if(msg)throw Error(d+' : '+msg+' La série entière est bloquée.');dates.push(d);}}
+ const labels=create?[a.item]:a.item?[a.item]:old.items.map(x=>x[1]);
+ const present=(e,ls)=>({name:e.name,date:e.date,time:e.time||'',end:e.end||'',type:e.type,domain:e.domain||window.hmDomainOf(e),priority:e.priority||'normal',labels:ls,goalName:vData().objectives.find(x=>x.id===e.goal)?.name||''});
+ const before=old?present({...old,domain:window.hmDomainOf(old)},old.items.map(x=>x[1])):null,after=present(old?{...entry,domain:a.domain||window.hmDomainOf(old)}:entry,labels);
+ if(before&&JSON.stringify(before)===JSON.stringify(after))throw Error('Aucun changement à enregistrer.');
+ const warning=old?.series?'Une seule occurrence sera modifiée ; les autres restent inchangées.':requested.kind==='schedule_free_mission'?'Premier créneau compatible dans la plage demandée ; les tâches sans horaire ne bloquent pas de créneau.':(recurring||exact)?'La série est enregistrée en une seule opération.':null;
+ const signature=JSON.stringify([hmRemote.revision,old,entry,before,after,labels,dates,warning]);
+ return {a:exact?{...a,kind:'create_recurring_mission'}:a,old,entry,labels,dates,before,after,warning,signature};
+}
+window.hmAgentPreviewAction=raw=>{try{if(cfExtraMutationKinds.has(raw?.kind)){const p=cfAgentMutationPlan(raw);return {ok:true,signature:p.signature,view:p.view};}const {before,after,dates,warning,signature}=agentActionPlan(raw);return {ok:true,before,after,dates,warning,signature};}catch(e){return {ok:false,error:e.message||'Proposition non valide.'};}};
+window.hmAgentApplyAction=async(raw,signature)=>{
+ if(cfExtraMutationKinds.has(raw?.kind))return cfAgentMutationApply(raw,signature);
+ if(actionSaving)return {ok:false,error:'Une sauvegarde est déjà en cours.'};
+ let plan;try{plan=agentActionPlan(raw);}catch(e){return {ok:false,stale:true,error:e.message||'Calendrier modifié.'};}
+ if(plan.signature!==signature)return {ok:false,stale:true,error:'Le calendrier a changé. Vérifie la proposition actualisée avant de confirmer.'};
+ actionSaving=true;
+ try{
+  const {a,old,entry,dates,labels}=plan,uuid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+  let rows;
+  if(old){const items=a.item?[[old.items[0][0],labels[0]]]:old.items.map(x=>[...x]);rows=[{...entry,items}];}
+  else{const id='cal-'+uuid(),series=a.kind==='create_recurring_mission'?id:'';rows=dates.map((date,i)=>{const rid=i?id+'-'+date:id;return {...entry,id:rid,date,series,items:labels.map((l,j)=>[rid+'-'+j,l])};});}
+  const ids=new Set(state.calendarEvents.map(e=>e.id));if(!old&&rows.some(r=>ids.has(r.id)))throw Error('Identifiant déjà utilisé.');
+  state.calendarEvents=state.calendarEvents.filter(e=>!old||e.id!==old.id).concat(rows);if(old&&a.domain&&state.missionDomains)delete state.missionDomains[old.id];
+  await hmRemote.commit(state);
+  // A rendering issue must never turn a confirmed write into an unconfirmed write.
+  try{sync();render();if(window.hmDailyAfterSave)window.hmDailyAfterSave(rows[0].date||today);if(window.hmRenderMissions)window.hmRenderMissions();}catch(_){}
+  const verb=old?(a.kind==='move_mission'?'déplacée':'modifiée'):'programmée',message=rows.length>1?rows.length+' occurrences enregistrées : '+entry.name+' · du '+dates[0]+' au '+dates[dates.length-1]+' · '+entry.time+'–'+entry.end:entry.name+' : mission '+verb+(entry.date?' le '+entry.date:'')+(entry.time?' à '+entry.time+(entry.end?'–'+entry.end:''):'')+'.';
+  return {ok:true,message};
+ }catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation du calendrier avant de recommencer. Ne relance pas cette action tant que son état est incertain.'};}
+ finally{actionSaving=false;}
+};
+function cfLanes(es){const rows=es.map(e=>({e,...cfInterval(e)})).filter(x=>x.a!==undefined).sort((a,b)=>a.a-b.a||b.b-a.b);let group=[],maxEnd=-1;function flush(){if(!group.length)return;const ends=[];for(const x of group){let lane=ends.findIndex(t=>t<=x.a);if(lane<0)lane=ends.length;ends[lane]=x.b;x.lane=lane}for(const x of group)x.lanes=ends.length;group=[];maxEnd=-1}for(const x of rows){if(group.length&&x.a>=maxEnd)flush();group.push(x);maxEnd=Math.max(maxEnd,x.b)}flush();return rows}
+function cfWeek(g,days,get,n){const wrap=el('div'),tools=el('div','cf-week-tools'),hint=el('span','note','Clique un créneau pour créer une mission. Clique une activité pour ouvrir sa fiche.');const morning=btn('06:00',()=>{scroll.scrollTop=6*48}),nowBtn=btn('Maintenant',()=>{scroll.scrollTop=Math.max(0,cfMinute(n.time)*.8-100);const idx=days.indexOf(n.day);if(idx>=0)scroll.scrollLeft=Math.max(0,55+idx*(board.offsetWidth-55)/7-55)});tools.append(hint,morning,nowBtn);wrap.append(tools);const scroll=el('div');scroll.id='cfWeekScroll';scroll.setAttribute('aria-label','Planning horaire hebdomadaire, défilement vertical et horizontal');scroll.tabIndex=0;const board=el('div','cf-board');board.append(el('div','cf-corner','Rome'));for(const d of days){const data=get(d),h=btn('',()=>setDay(d));h.className='cf-head'+(d===day?' selected':'')+(d===n.day?' today':'');h.dataset.csdate=d;h.setAttribute('aria-pressed',String(d===day));if(d===n.day)h.setAttribute('aria-current','date');h.append(el('strong','',format(d,{weekday:'short',day:'numeric'})),el('small','',data.a.filter(e=>!e.time).length+' sans heure · '+data.finance.length+' éch.'));board.append(h)}const hours=el('div','cf-hours');for(let h=0;h<24;h++)hours.append(el('div','cf-hour',cfTime(h*60)));board.append(hours);
+ for(const d of days){const col=el('div','cf-col'),busy=events(d).map(cfInterval).filter(Boolean);col.dataset.cfdate=d;for(let m=0;m<1440;m+=CF_STEP){const t=cfTime(m),slot=el('button','cf-slot'+(d<n.day||d===n.day&&t<n.time?' cf-past':''),'＋');slot.type='button';slot.dataset.cfslot=t;slot.dataset.cfdate=d;const occupied=busy.some(x=>m<x.b&&x.a<m+CF_STEP);slot.setAttribute('aria-label',(occupied?'Créneau occupé le ':'Programmer le ')+d+' à '+t);if(occupied){slot.classList.add('cf-busy');slot.title='Créneau occupé, même si une activité est masquée'}if(d<n.day||d===n.day&&t<n.time){slot.disabled=true;slot.title='Créneau passé'}else{slot.onclick=()=>cfCreate(d,t);slot.ondragover=ev=>{if(cfDrag){ev.preventDefault();slot.classList.add('cf-drop')}};slot.ondragleave=()=>slot.classList.remove('cf-drop');slot.ondrop=ev=>{ev.preventDefault();slot.classList.remove('cf-drop');const x=cfDrag;cfDrag=null;if(x)cfMove(x,d,t)}}col.append(slot)}
+ for(const x of cfLanes(get(d).a.filter(e=>e.time))){const e=x.e,b=el('button','cf-event '+csTypeClass(e.type)+(complete(e)?' cf-done':'')+(x.estimated?' cf-estimated':''));b.type='button';b.dataset.cfevent=e.id;b.style.top=(x.a*.8)+'px';b.style.height=Math.max(2,(x.b-x.a)*.8)+'px';b.style.left=(x.lane*100/x.lanes)+'%';b.style.width='calc('+100/x.lanes+'% - 2px)';const desc=(e.time||'')+(e.end?' – '+e.end:' · durée estimée');b.title=desc+' · '+e.name;b.setAttribute('aria-label',desc+' · '+e.name);b.append(el('small','',desc),el('strong','',e.name));b.onclick=()=>{setDay(d);csOpenEvent(e.id)};if(cfCanMove(e)){b.draggable=true;b.ondragstart=ev=>{cfDrag=e;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',e.id)};b.ondragend=()=>{cfDrag=null;g.querySelectorAll('.cf-drop').forEach(x=>x.classList.remove('cf-drop'))}}col.append(b)}
+ if(d===n.day){const line=el('div','cf-now');line.style.top=(cfMinute(n.time)*.8)+'px';col.append(line)}board.append(col)}
+ scroll.append(board);wrap.append(scroll,el('p','cf-week-note','Durées sans fin : 30 min estimées (bordure pointillée). Les filtres masquent certaines activités mais ne libèrent pas leurs créneaux. Sur mobile, fais défiler le planning et utilise « Déplacer » dans la fiche.'));g.append(wrap);const key=days[0];if(cfWeekPos&&cfLastWeek===key){scroll.scrollTop=cfWeekPos.top;scroll.scrollLeft=cfWeekPos.left}else scroll.scrollTop=6*48;cfLastWeek=key;scroll.onscroll=()=>{cfWeekPos={top:scroll.scrollTop,left:scroll.scrollLeft}}}
+const cfRepeat=$('cRepeat');cfRepeat.append(new Option('Jours de la semaine','custom'),new Option('Dates personnalisées — calendrier','dates'));const cfDays=el('fieldset','cf-weekdays');cfDays.hidden=true;cfDays.append(el('legend','','Jours de répétition'));const cfDayList=el('div','cf-days'),cfDayInputs=[];for(const [v,t] of [[1,'Lun'],[2,'Mar'],[3,'Mer'],[4,'Jeu'],[5,'Ven'],[6,'Sam'],[0,'Dim']]){const l=el('label'),c=el('input');c.type='checkbox';c.value=String(v);l.append(c,el('span','',t));cfDayInputs.push(c);cfDayList.append(l)}cfDays.append(cfDayList,el('p','note','La date de départ doit correspondre à un jour sélectionné.'));$('cUntilLabel').before(cfDays);
+// V84: choose exact dates, independently of weekday recurrence.
+const cfDatePanel=el('fieldset','cf-exact-dates');cfDatePanel.hidden=true;
+const cfDateLegend=el('legend','','Dates personnalisées'),cfDateNav=el('div','cf-date-nav'),cfDateMonthLabel=el('strong'),cfDateGrid=el('div','cf-date-grid'),cfDateSummary=el('p','note'),cfDateList=el('p','note');
+const cfDatePrev=btn('‹',()=>cfDateMove(-1)),cfDateNext=btn('›',()=>cfDateMove(1));cfDatePrev.setAttribute('aria-label','Mois précédent');cfDateNext.setAttribute('aria-label','Mois suivant');
+cfDateNav.append(cfDatePrev,cfDateMonthLabel,cfDateNext);cfDatePanel.append(cfDateLegend,cfDateNav,cfDateGrid,cfDateSummary,cfDateList);
+$('cUntilLabel').before(cfDatePanel);
+const cfDateStyle=el('style');cfDateStyle.textContent='.cf-exact-dates{min-width:0;margin:8px 0;padding:10px;border:1px solid #414d70;border-radius:10px}.cf-exact-dates[hidden]{display:none!important}.cf-date-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cf-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cf-date-grid button{min-width:0;padding:7px 0;min-height:34px;width:100%;margin:0}.cf-date-grid button[aria-pressed=true]{background:#3659d8;color:#fff;border-color:#7892ff;font-weight:700}.cf-date-grid button:disabled{opacity:.35}.cf-date-grid .cf-date-heading{font-size:11px;opacity:.8;padding:3px 0}.cf-exact-dates p{overflow-wrap:anywhere;margin:8px 0 0}';document.head.append(cfDateStyle);
+let cfExact=new Set(),cfDateMonth='',cfExactReady=false;
+function cfDateBounds(){
+ const n=csNow().day,anchor=$('cEventDate').value,all=editing&&cfSeriesKey(editing)&&$('hmSeriesScope').value==='all';
+ const first=all?cfSeriesActive(editing).find(x=>x.date>=n)?.date:anchor;
+ const min=first&&first>=n?first:n;
+ return {min,max:add(min,366)};
+}
+function cfDateMove(step){const d=dt(cfDateMonth+'-01'),m=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+step,1,12))).slice(0,7);cfDateMonth=m;cfDatePaint();}
+function cfDateSeed(){
+ const {min,max}=cfDateBounds(),series=editing&&cfSeriesKey(editing)?cfSeriesActive(editing):[];
+ const initial=series.length?series.map(x=>x.date):[$('cEventDate').value||min];
+ cfExact=new Set(initial.filter(d=>d>=min&&d<=max));
+ cfDateMonth=(cfExact.size?[...cfExact].sort()[0]:min).slice(0,7);cfExactReady=true;cfDatePaint();
+}
+function cfDatePaint(){
+ if(!cfExactReady)return;
+ const {min,max}=cfDateBounds();if(cfDateMonth<min.slice(0,7))cfDateMonth=min.slice(0,7);if(cfDateMonth>max.slice(0,7))cfDateMonth=max.slice(0,7);
+ const start=cfDateMonth+'-01',d=dt(start),offset=(d.getUTCDay()+6)%7,days=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+ cfDateMonthLabel.textContent=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'}).format(d);
+ cfDatePrev.disabled=cfDateMonth<=min.slice(0,7);cfDateNext.disabled=cfDateMonth>=max.slice(0,7);
+ cfDateGrid.replaceChildren();for(const t of ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'])cfDateGrid.append(el('span','cf-date-heading',t));
+ for(let i=0;i<offset;i++)cfDateGrid.append(el('span'));
+ for(let i=1;i<=days;i++){const value=cfDateMonth+'-'+String(i).padStart(2,'0'),b=btn(String(i),()=>{if(cfExact.has(value))cfExact.delete(value);else cfExact.add(value);cfDatePaint();cfDateGrid.querySelector('[data-date="'+value+'"]')?.focus();});b.dataset.date=value;b.setAttribute('aria-label',value);b.setAttribute('aria-pressed',String(cfExact.has(value)));b.disabled=value<min||value>max;cfDateGrid.append(b);}
+ const selected=[...cfExact].sort();cfDateSummary.textContent=selected.length+' date(s) sélectionnée(s) — enregistre la mission pour valider.';
+ cfDateList.textContent=selected.length?selected.map(x=>x.split('-').reverse().join('/')).join(' · '):'Coche les dates souhaitées.';
+}
+function cfSelectedDates(){
+ const {min,max}=cfDateBounds(),dates=[...cfExact].sort();
+ if(!dates.length)throw Error('Sélectionne au moins une date sur le calendrier.');
+ if(dates.some(d=>d<min||d>max))throw Error('Certaines dates sont hors de la période autorisée. Vérifie la sélection.');
+ return dates;
+}
+// V81: plan recurrence edits without mutating state; retain IDs for matching dates.
+let recurrenceLocked=false;
+const cfKeepRepeat=new Option('Conserver la récurrence actuelle','keep');
+cfRepeat.prepend(cfKeepRepeat);
+const cfRepeatNote=el('p','c-meta');cfRepeat.parentElement.after(cfRepeatNote);
+function cfSeriesActive(e){return cfSeriesKey(e)?cfLiveSeries(e).sort((a,b)=>a.date.localeCompare(b.date)):[];}
+// V82: exact series identity only. Never group independent tasks by name.
+function cfSeriesKey(e){
+ if(!e)return '';
+ if(e.series)return e.series;
+ // V81 could detach the original series anchor. Its original ID is still the series ID.
+ if(state.calendarEvents.some(x=>x.series===e.id&&x.id!==e.id&&!state.deletedMissionIds.includes(x.id)))return e.id;
+ // Legacy generated occurrences have an exact root-ID/date suffix.
+ const m=/^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(e.id);
+ if(m&&state.calendarEvents.some(x=>x.series===m[1]&&!state.deletedMissionIds.includes(x.id)))return m[1];
+ return '';
+}
+function cfLiveSeries(e){
+ const key=cfSeriesKey(e);
+ return key?state.calendarEvents.filter(x=>!state.deletedMissionIds.includes(x.id)&&(x.id===e.id||x.series===key)): [e];
+}
+function cfStopRepeatPlan(old,entry){
+ const current=state.calendarEvents.find(x=>x.id===old.id&&!state.deletedMissionIds.includes(x.id));
+ if(!current||old.base||old.pilot)throw Error('Cette mission ne peut pas être modifiée ici.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée. Recharge avant de modifier la récurrence.');
+ const n=csNow();
+ if(!entry.date||entry.date!==current.date)throw Error('Conserve la date sélectionnée pour arrêter la récurrence.');
+ const related=cfLiveSeries(current).filter(x=>x.id!==current.id);
+ // Past dates and validated work remain as history; explicitly cancelled future dates are removed.
+ const removed=related.filter(x=>x.date>=n.day&&!cfProtected(x)),kept=related.filter(x=>!removed.includes(x));
+ if(cfProtected(current)&&(entry.time!==current.time||entry.end!==current.end||entry.name!==current.name||entry.type!==current.type||entry.domain!==window.hmDomainOf(current)||entry.projectId!==(current.projectId||'')||entry.dailyGoal!==(current.dailyGoal||'')||entry.goal!==(current.goal||'')||JSON.stringify(entry.items)!==JSON.stringify(current.items)))throw Error('Les informations d’une occurrence validée doivent rester inchangées.');
+ if((entry.time!==current.time||entry.end!==current.end)&&entry.time){
+  if(!cfValidTarget(entry.date,entry.time,entry.end))throw Error('Horaire passé ou invalide.');
+  const removedIds=new Set([current.id,...removed.map(x=>x.id)]),i=cfInterval(entry);
+  const conflict=events(entry.date).find(x=>{const j=cfInterval(x);return !removedIds.has(x.id)&&j&&i&&j.a<i.b&&i.a<j.b;});
+  if(conflict)throw Error('Créneau occupé : '+conflict.name+'.');
+ }
+ return {updates:[{...entry,series:''}],created:[],removed,kept,first:entry.date,last:entry.date};
+}
+function cfDeleteCurrent(e){
+ if(!e?.id||state.deletedMissionIds.includes(e.id)||e.pilot)return null;
+ return e.date?events(e.date).find(x=>x.id===e.id)||null:state.calendarEvents.find(x=>x.id===e.id)||null;
+}
+function cfDeletePlan(e,scope){
+ const current=cfDeleteCurrent(e);
+ if(!current)throw Error('Cette mission n’est plus disponible.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée. Recharge avant de supprimer.');
+ const group=scope==='all'?cfLiveSeries(current):[current];
+ // Whole-series deletion is explicit: even overdue unfinished occurrences may be deleted.
+ const removed=group.filter(x=>!cfProtected(x)),kept=group.filter(cfProtected);
+ if(!removed.length)throw Error('Suppression refusée : les livrables validés ou avec preuve sont protégés.');
+ return {removed,kept};
+}
+function cfCommitDelete(e,scope,refresh=true){
+ const plan=cfDeletePlan(e,scope),ids=new Set(plan.removed.map(x=>x.id));
+ // Keep series tombstones, so extending a series cannot silently recreate a manually deleted date.
+ const key=cfSeriesKey(e);state.calendarEvents=state.calendarEvents.flatMap(x=>!ids.has(x.id)?[x]:x.series||key?[{...x,series:x.series||key,seriesRemoved:false}]:[]);
+ for(const id of ids){
+  if(!state.deletedMissionIds.includes(id))state.deletedMissionIds.push(id);
+  if(state.notifications?.at)delete state.notifications.at[id];
+  if(state.notifications?.texts)delete state.notifications.texts[id];
+ }
+ if(refresh){window.hmSyncMissions();window.hmRenderMissions?.();}
+ return plan;
+}
+window.hmRequestMissionDelete=function(e,after){
+ const current=cfDeleteCurrent(e);
+ if(!current){alert('Cette mission n’est plus disponible.');return;}
+ const group=cfLiveSeries(current),run=scope=>{
+  try{
+   const plan=cfDeletePlan(current,scope);
+   const msg=scope==='all'?'Supprimer '+plan.removed.length+' occurrence(s) non validée(s) de la série « '+current.name+' » ?'+(plan.kept.length?'\n'+plan.kept.length+' occurrence(s) validée(s) ou avec preuve seront conservée(s).':''):'Supprimer uniquement « '+current.name+' »'+(current.date?' du '+current.date:'')+' ?';
+   if(!confirm(msg))return false;
+   cfCommitDelete(current,scope);after?.();return true;
+  }catch(err){alert(err.message);return false;}
+ };
+ if(group.length<=1){run('one');return;}
+ const d=el('dialog','editor c-form');d.id='hmDeleteSeriesDialog';
+ const heading=el('h2','','Supprimer une mission récurrente');
+ const desc=el('p','c-meta',current.name+' — '+group.length+' occurrence(s). Les livrables validés et leurs preuves restent protégés.');
+ const close=()=>{d.close();d.remove();}; const one=btn('Uniquement cette occurrence',()=>{if(run('one'))close();});
+ const all=btn('Toute la série',()=>{if(run('all'))close();});
+ const cancel=btn('Annuler',close);
+ one.disabled=cfProtected(current);all.disabled=group.every(cfProtected);
+ const actions=el('div','actions');actions.append(cancel,one,all);
+ d.append(heading,desc,actions);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+};
+function cfRecurrencePlan(old,entry,repeat,until,days,scope,exactDates=[],headless=false){
+ const key=cfSeriesKey(old);if(key&&!old.series)old={...old,series:key};
+ const n=csNow(),live=state.calendarEvents.filter(x=>!state.deletedMissionIds.includes(x.id)),original=live.find(x=>x.id===old.id);
+ if(!original||old.base||old.pilot)throw Error('Modifie cette routine dans son module d’origine.');
+ if(!hmRemote.healthy())throw Error('Synchronisation non confirmée. Recharge avant de modifier la récurrence.');
+ if(!['none','daily','weekly','monthly','custom','dates'].includes(repeat))throw Error('Récurrence invalide.');
+ if(!entry.date||entry.date<n.day)throw Error('Choisis une date de départ à partir d’aujourd’hui.');
+ const series=cfSeriesActive(old);
+ if(old.series&&scope!=='one'&&entry.date!==old.date)throw Error('Pour modifier les jours de la série, utilise les jours personnalisés. Déplace une seule occurrence séparément.');
+ if(old.series&&scope==='one'&&repeat!=='none')throw Error('Choisis « Cette occurrence et les suivantes » pour modifier une récurrence existante.');
+ if(old.date&&old.date<n.day&&(!old.series||scope==='one'))throw Error('Choisis une occurrence future pour modifier la récurrence.');
+ const affected=old.series&&scope!=='one'?series.filter(x=>x.date>=n.day&&(scope==='all'||x.date>=old.date)):[original];
+ if(!affected.length)throw Error('Aucune occurrence future à modifier.');
+ if(repeat==='dates'&&affected.some(x=>x.date>(headless?add(old.series&&scope==='all'?affected[0].date:entry.date,366):cfDateBounds().max)))throw Error('Cette série dépasse la période de sélection de 366 jours. Modifie-la à partir d’une occurrence plus récente.');
+ const start=old.series&&scope==='all'?affected[0].date:entry.date;
+ if(repeat!=='none'&&repeat!=='dates'&&(!until||until<start||until>add(start,366)))throw Error('Choisis une date de fin dans les 366 jours du départ.');
+ if(repeat==='custom'&&!days.size)throw Error('Sélectionne au moins un jour de répétition.');
+ const dates=[];
+ if(repeat==='none')dates.push(start);
+ else if(repeat==='dates'){if(!exactDates.length||exactDates.some(d=>d<start||d>add(start,366)))throw Error('Dates personnalisées hors période.');dates.push(...exactDates);}
+ else for(let d=start;d<=until;d=add(d,1))if(cfMatches(repeat,d,start,days))dates.push(d);
+ if(!dates.length)throw Error('Aucune occurrence ne correspond aux jours sélectionnés.');
+ const affectedIds=new Set(affected.map(x=>x.id)),byDate=new Map();
+ for(const x of affected){if(byDate.has(x.date)&&x.date)throw Error('Deux occurrences de cette série partagent la même date. Corrige-les séparément.');byDate.set(x.date,x);}
+ // Do not re-create dates the user explicitly removed from this series.
+ const deletedDates=new Set(old.series?state.calendarEvents.filter(x=>x.series===old.series&&state.deletedMissionIds.includes(x.id)&&!x.seriesRemoved).map(x=>x.date):[]);
+ const kept=[],removed=[],created=[],updates=[],targetDates=dates.filter(d=>repeat==='dates'||!deletedDates.has(d)||byDate.has(d));
+ if(!targetDates.length)throw Error('Toutes les dates sélectionnées ont déjà été supprimées.');
+ const newSeries=repeat==='none'?'':old.series||entry.id;
+ const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+ const labels=entry.items.map(x=>x[1]);
+ for(const x of affected){
+  // A standalone mission may move to the first selected date while retaining its ID.
+  if(!old.series&&x.id===old.id)continue;
+  if(!targetDates.includes(x.date)){
+   if(cfProtected(x)||x.goal||state.calendarLinks?.[x.id])throw Error('Occurrence protégée ou liée à un objectif le '+x.date+'. Modifie la série après cette date.');
+   removed.push(x);
+  }
+ }
+ for(const d of targetDates){
+  const x=old.series?byDate.get(d):(d===targetDates[0]?original:null);
+  const sameWeek=monday(d)===monday(entry.date);
+  const goal= x&&x.id!==old.id ? (vData().objectives.find(o=>o.id===x.goal)?.domain===entry.domain?x.goal||'':'') : sameWeek?entry.goal:'';
+  if(x&&cfProtected(x)){
+   if(d!==x.date||entry.name!==x.name||entry.time!==x.time||entry.end!==x.end||entry.type!==x.type||entry.domain!==window.hmDomainOf(x)||entry.projectId!==(x.projectId||'')||entry.dailyGoal!==(x.dailyGoal||'')||goal!==(x.goal||'')||JSON.stringify(labels)!==JSON.stringify(x.items.map(i=>i[1])))throw Error('Occurrence validée ou avec preuve le '+x.date+'. Choisis une portée qui la préserve.');
+   kept.push(x);continue;
+  }
+  if(x&&x.date!==d&&(x.goal||x.dailyGoal||state.calendarLinks?.[x.id]))throw Error('Une occurrence liée à un objectif ne peut pas changer de date.');
+  const id=x?.id||'cal-'+uid(),rem=[...(x?.items||[])];
+  const items=labels.map(l=>{const i=rem.findIndex(y=>y[1]===l);return i>=0?rem.splice(i,1)[0]:[id+'-'+uid(),l];});
+  const inherited=x||series.filter(z=>z.date<=d).at(-1)||series[0]||original;const out={...entry,id,date:d,series:newSeries,goal,items,alertAt:old.series?(inherited.alertAt||'default'):hmAlertChoice(state,original.id,original.alertAt),alertText:old.series?hmNoticeText(inherited.alertText):hmNoticeChoice(state,original.id,original.alertText)};
+  // Keep the existing daily objective for unchanged dates unless explicitly edited on anchor.
+  if(x&&x.id!==old.id)out.dailyGoal=x.dailyGoal||'';
+  if(!x&&d!==entry.date)out.dailyGoal='';
+  const interval=cfInterval(out);
+  if(interval&&(!x||x.date!==d||x.time!==out.time||x.end!==out.end)){
+   if(!cfValidTarget(d,out.time,out.end))throw Error('Horaire passé ou invalide le '+d+'.');
+   const conflict=events(d).find(e=>{if(affectedIds.has(e.id))return false;const i=cfInterval(e);return i&&i.a<interval.b&&interval.a<i.b;});
+   if(conflict)throw Error('Créneau occupé le '+d+' : '+conflict.name+'.');
+  }
+  if(x)updates.push(out);else created.push(out);
+ }
+ if(!old.series&&!updates.some(x=>x.id===old.id)&&!kept.some(x=>x.id===old.id))throw Error('La mission initiale ne peut pas être conservée.');
+ return {updates,created,removed,kept,start,first:targetDates[0],last:targetDates.at(-1)};
+}
+function cfApplyRecurrence(old,entry,repeat,until,days,scope,alertEdit,exactDates=[]){
+ const stop=repeat==='none'&&!!cfSeriesKey(old),plan=stop?cfStopRepeatPlan(old,entry):cfRecurrencePlan(old,entry,repeat,until,days,scope,exactDates);
+ const summary=stop?'Arrêter la récurrence et conserver uniquement la mission du '+plan.first+' pour la suite ?\n'+plan.removed.length+' autre(s) occurrence(s) non validée(s) seront retirée(s). '+plan.kept.length+' occurrence(s) passée(s) ou validée(s) seront conservée(s).':'Modifier la récurrence du '+plan.first+' au '+plan.last+' ?\n'+plan.created.length+' occurrence(s) ajoutée(s), '+plan.updates.length+' modifiée(s), '+plan.removed.length+' retirée(s), '+plan.kept.length+' protégée(s) conservée(s).\nLes occurrences passées restent inchangées.';
+ if(!confirm(summary))return false;
+ return cfCommitRecurrencePlan(old,entry,plan,stop,alertEdit);
+}
+function cfCommitRecurrencePlan(old,entry,plan,stop,alertEdit){
+ const changes=new Map(plan.updates.map(x=>[x.id,x]));if(stop)for(const x of plan.kept)changes.set(x.id,{...x,series:''});
+ const removedIds=new Set(plan.removed.map(x=>x.id)); state.calendarEvents=state.calendarEvents.map(x=>changes.get(x.id)||(removedIds.has(x.id)?{...x,seriesRemoved:true}:x)).concat(plan.created);
+ for(const x of plan.removed)if(!state.deletedMissionIds.includes(x.id))state.deletedMissionIds.push(x.id);
+ for(const x of [...plan.updates,...plan.removed]){
+  if(removedIds.has(x.id)&&state.notifications?.at)delete state.notifications.at[x.id];
+  if(removedIds.has(x.id)&&state.notifications?.texts)delete state.notifications.texts[x.id];
+  if(changes.has(x.id))delete state.missionDomains[x.id];
+ }
+ if(alertEdit?.changed){const selected=state.calendarEvents.find(x=>x.id===old.id&&!state.deletedMissionIds.includes(x.id));const anchor=selected||(alertEdit.scope==='future'?[...plan.updates,...plan.created].filter(x=>x.date>=entry.date).sort((a,b)=>a.date.localeCompare(b.date))[0]:null);if(anchor)hmAlertApply(anchor,alertEdit.at,alertEdit.text,alertEdit.scope);}
+ return true;
+}
+
+function cfAgentTarget(a){
+ const norm=s=>csNorm(s).replace(/\s+/g,' '),found=state.calendarEvents.filter(e=>!state.deletedMissionIds.includes(e.id)&&norm(e.name)===norm(a.targetName)&&(!a.targetDate||e.date===a.targetDate));
+ if(found.length!==1)throw Error(found.length?'Plusieurs missions portent ce nom. Précise la date exacte.':'Mission introuvable dans les missions enregistrées.');
+ const e=found[0];if(e.base||e.pilot||/^(base\d+|routine-)/.test(e.id)||extra.some(x=>x.id===e.id))throw Error('Cette routine ou mission est gérée dans son module d’origine.');
+ return e;
+}
+const cfExtraMutationKinds=new Set(['delete_mission','delete_mission_series','stop_mission_recurrence','change_mission_recurrence','set_mission_reminder','set_mission_goal']);
+function cfAgentMutationPlan(raw){
+ const a=hmCalendarExtraDraft_(raw);if(!a||!cfExtraMutationKinds.has(a.kind))throw Error('Proposition invalide.');if(!hmRemote.healthy())throw Error('Synchronisation non confirmée.');
+ const e=cfAgentTarget(a),series=cfSeriesKey(e),today=csNow().day,lines=[],dateText=x=>x.date||'Sans date',list=xs=>xs.map(dateText).sort(),make=(heading,items)=>({heading,name:e.name,lines:items.map(text=>({text}))});
+ let plan,scope='',before=make('Avant',[dateText(e),(e.time||'Sans horaire')+(e.end?' – '+e.end:''),series?'Mission récurrente':'Mission individuelle']),after,warning=null,signatureData=[];
+ if(a.kind==='delete_mission'||a.kind==='delete_mission_series'){
+  scope=a.kind==='delete_mission_series'?'all':'one';if(scope==='all'&&!series)throw Error('Cette mission ne fait pas partie d’une série.');plan=cfDeletePlan(e,scope);
+  lines.push(plan.removed.length+' occurrence(s) à supprimer : '+list(plan.removed).join(' · '));if(plan.kept.length)lines.push(plan.kept.length+' occurrence(s) protégée(s) conservée(s) : '+list(plan.kept).join(' · '));
+  warning='Suppression explicite. Les livrables validés et preuves sont protégés.';signatureData=[plan.removed,plan.kept];
+ }else if(a.kind==='stop_mission_recurrence'||a.kind==='change_mission_recurrence'){
+  if(e.date<today||!e.date)throw Error('Choisis une occurrence datée à partir d’aujourd’hui.');
+  const entry={...e,domain:window.hmDomainOf(e),projectId:e.projectId||'',dailyGoal:e.dailyGoal||'',goal:e.goal||'',items:e.items.map(x=>[...x])};
+  if(a.kind==='stop_mission_recurrence'){if(!series)throw Error('Cette mission n’est pas récurrente.');plan=cfStopRepeatPlan(e,entry);warning='La mission sélectionnée reste. Les autres occurrences futures non protégées seront retirées, même si elles précèdent cette occurrence. Les occurrences passées ou protégées restent.';}
+  else{
+   if(series&&a.scope==='one')throw Error('Pour une série, choisis les occurrences futures à partir de cette date ou toutes les occurrences futures.');
+   const affected=series?cfSeriesActive(e).filter(x=>x.date>=today&&(a.scope==='all'||x.date>=e.date)):[e];
+   const same=x=>JSON.stringify([x.name,x.time||'',x.end||'',x.type,window.hmDomainOf(x),x.priority||'normal',x.projectId||'',x.items.map(i=>i[1])]);
+   if(affected.some(x=>same(x)!==same(e)))throw Error('Les occurrences comportent des différences de contenu ou de créneau. Modifie cette série manuellement pour les préserver.');
+   plan=cfRecurrencePlan(e,entry,a.repeat,a.until,new Set(a.weekdays),a.scope,a.dates,true);warning='Les occurrences passées restent inchangées. Vérifie les dates retirées et ajoutées.';
+  }
+  lines.push('Conservées / modifiées : '+list([...plan.updates,...plan.kept]).join(' · '));if(plan.created.length)lines.push('Ajoutées : '+list(plan.created).join(' · '));if(plan.removed.length)lines.push('Retirées : '+list(plan.removed).join(' · '));
+  signatureData=[plan.updates,plan.kept,plan.removed,plan.created.map(({id,items,...v})=>({...v,items:items.map(i=>i[1])}))];
+ }else if(a.kind==='set_mission_reminder'){
+  if(!e.date||e.date<today)throw Error('Choisis une mission actuelle ou future.');
+  const targets=a.scope==='future'?hmAlertSeriesTargets(e):[e];if(!targets.length)throw Error('Cette mission ne possède pas de série future.');
+  const old=targets.map(x=>({id:x.id,date:x.date,at:hmAlertChoice(state,x.id,x.alertAt),text:hmNoticeChoice(state,x.id,x.alertText)}));
+  const text=a.messageMode==='keep'?old[0].text:hmNoticeText({title:a.alertTitle,body:a.alertBody});if(a.messageMode==='keep'&&old.some(x=>JSON.stringify(x.text)!==JSON.stringify(text)))throw Error('Les rappels de cette série ont des textes différents. Choisis une occurrence ou précise un nouveau texte commun.');
+  if(old.every(x=>x.at===a.alertAt&&JSON.stringify(x.text)===JSON.stringify(text)))throw Error('Ce rappel est déjà configuré.');
+  plan={text,targets};before=make('Avant',old.map(x=>x.date+' : '+x.at+(x.text.title?' · '+x.text.title:'')+(x.text.body?' · '+x.text.body:'')));lines.push('Rappel : '+(a.alertAt==='off'?'désactivé':a.alertAt==='default'?'par défaut':a.alertAt),'Portée : '+targets.length+' occurrence(s)',...list(targets));if(text.title||text.body)lines.push('Texte : '+[text.title,text.body].filter(Boolean).join(' · '));signatureData=[old,a.alertAt,text];
+ }else if(a.kind==='set_mission_goal'){
+  if(!e.date||e.date<today||cfProtected(e))throw Error('Mission passée, sans date ou protégée : association non modifiable.');
+  if(state.calendarLinks?.[e.id])throw Error('Cette association historique doit être modifiée dans son module d’origine.');
+  let g=null;if(a.goalMode==='link'){const found=goals(e.date).filter(x=>csNorm(x.name)===csNorm(a.goalName)&&x.domain===window.hmDomainOf(e)&&e.date<=x.due);if(found.length!==1)throw Error(found.length?'Plusieurs objectifs correspondent. Précise l’objectif.':'Objectif hebdomadaire compatible introuvable pour cette date et ce domaine.');g=found[0];}
+  const prior=vData().objectives.find(x=>x.id===e.goal);if((e.goal||'')===(g?.id||''))throw Error('Cette association est déjà en place.');
+  plan={goal:g?.id||''};before=make('Avant',[prior?.name||'Aucun objectif associé']);lines.push(g?'Objectif : '+g.name:'Aucun objectif associé');signatureData=[e.goal||'',g];
+ }
+ after=make('Après',lines);const signature=JSON.stringify([hmRemote.revision,a,e,signatureData]);return {a,e,scope,plan,signature,view:{title:hmActionSpec_(a.kind).title+' · '+e.name,before,after,dates:[],warning,summary:hmActionSpec_(a.kind).title+' · '+e.name+' · '+dateText(e)}};
+}
+async function cfAgentMutationApply(raw,signature){
+ if(actionSaving)return {ok:false,error:'Une sauvegarde est déjà en cours.'};let result;try{result=cfAgentMutationPlan(raw);}catch(e){return {ok:false,stale:true,error:e.message};}if(result.signature!==signature)return {ok:false,stale:true,error:'Les données ont changé. Vérifie la proposition.'};
+ actionSaving=true;try{const {a,e,scope,plan}=result;let message='';
+  if(a.kind==='delete_mission'||a.kind==='delete_mission_series'){cfCommitDelete(e,scope,false);message=plan.removed.length+' occurrence(s) supprimée(s), '+plan.kept.length+' protégée(s) conservée(s) : '+e.name+'.';}
+  else if(a.kind==='stop_mission_recurrence'||a.kind==='change_mission_recurrence'){cfCommitRecurrencePlan(e,e,plan,a.kind==='stop_mission_recurrence',null);message='Récurrence enregistrée : '+e.name+' ('+plan.created.length+' ajoutée(s), '+plan.removed.length+' retirée(s)).';}
+  else if(a.kind==='set_mission_reminder'){hmAlertApply(e,a.alertAt,plan.text,a.scope);message='Rappel enregistré : '+e.name+' · '+a.alertAt+'.';}
+  else if(a.kind==='set_mission_goal'){state.calendarEvents=state.calendarEvents.map(x=>x.id===e.id?{...x,goal:plan.goal}:x);message='Association à l’objectif enregistrée : '+e.name+'.';}
+  await hmRemote.commit(state);try{sync();render();window.hmDailyAfterSave?.(e.date||today);window.hmRenderMissions?.();}catch(_){}return {ok:true,message};
+ }catch(e){return {ok:false,error:'Sauvegarde non confirmée. Vérifie la synchronisation avant de recommencer.'};}finally{actionSaving=false;}
+}
+
+function cfRepeatDays(){return new Set(cfDayInputs.filter(x=>x.checked).map(x=>Number(x.value)))}
+function cfMatches(repeat,d,date,selected){return repeat==='daily'||repeat==='weekly'&&dt(d).getUTCDay()===dt(date).getUTCDay()||repeat==='monthly'&&d.slice(8)===date.slice(8)||repeat==='custom'&&selected.has(dt(d).getUTCDay())}
+
+
+// Calendar Intelligence: read-only planning analysis for the selected week.
+const CI_DEFAULT_CAPACITY=480,CI_NEAR=.8,CI_START=480,CI_END=1260;
+let ciCapacity=CI_DEFAULT_CAPACITY,ciLastMode='',ciPaintKey='';
+const ci=el('details','panel');ci.id='cIntelligence';const ciSummary=el('summary','','Intelligence du calendrier'),ciInner=el('div','ci-inner');ci.append(ciSummary,ciInner);csFilter.after(ci);
+const ciTop=el('div','ci-top'),ciHead=el('div'),ciHeading=el('h2','','Analyse de la semaine'),ciRange=el('p','ci-note');ciHead.append(ciHeading,ciRange);
+const ciCapLabel=el('label','','Capacité quotidienne cible'),ciCap=el('select');for(const h of [2,3,4,5,6,7,8,9,10,11,12,14,16])ciCap.append(new Option(h+' h',String(h*60)));ciCap.value=String(ciCapacity);ciCapLabel.append(ciCap);ciTop.append(ciHead,ciCapLabel);ciInner.append(ciTop);
+const ciContent=el('div','ci-inner');ciInner.append(ciContent);ciCap.onchange=()=>{ciCapacity=Number(ciCap.value);ciPaintKey='';render()};
+const ciDuration=m=>Math.floor(m/60)?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):(m||0)+' min';
+const ciShort=d=>format(d,{weekday:'short',day:'numeric',month:'short'});
+const ciUnique=es=>[...new Map(es.map(e=>[e.id,e])).values()];
+function ciUnion(intervals){const edges=new Map();for(const {a,b} of intervals){edges.set(a,(edges.get(a)||0)+1);edges.set(b,(edges.get(b)||0)-1)}let depth=0,prev=null,occupied=0,overlap=0;for(const [t,delta] of [...edges].sort((a,b)=>a[0]-b[0])){if(prev!==null&&depth>0)occupied+=t-prev;if(prev!==null&&depth>1)overlap+=t-prev;depth+=delta;prev=t}return {occupied,overlap}}
+function ciDay(d,all){const es=ciUnique(all),rows=es.map(e=>({e,i:cfInterval(e)})),timed=rows.filter(x=>x.i),unscheduled=rows.filter(x=>!x.i),explicit=timed.filter(x=>!x.i.estimated).reduce((a,x)=>a+x.i.b-x.i.a,0),estimated=timed.filter(x=>x.i.estimated).reduce((a,x)=>a+x.i.b-x.i.a,0),union=ciUnion(timed.map(x=>x.i));return {d,es,timed,unscheduled,explicit,estimated,load:explicit+estimated,...union,estimatedCount:timed.filter(x=>x.i.estimated).length}}
+function ciDomains(days){const map=new Map([...csDomainNames].map(([key,name])=>[key,{key,name,minutes:0,estimated:0,unscheduled:0,count:0}]));for(const row of days)for(const e of row.es){const key=window.hmDomainOf(e)||'other';if(!map.has(key))map.set(key,{key,name:csDomainNames.get(key)||'Autre / non classé',minutes:0,estimated:0,unscheduled:0,count:0});const x=map.get(key),i=cfInterval(e);x.count++;if(i){x.minutes+=i.b-i.a;if(i.estimated)x.estimated+=i.b-i.a}else x.unscheduled++}return [...map.values()].sort((a,b)=>b.minutes-a.minutes||b.count-a.count||a.name.localeCompare(b.name,'fr'))}
+function ciGap(row,length,n){if(row.d<n.day||length<=0||row.load+length>ciCapacity)return null;let cursor=Math.max(CI_START,row.d===n.day?Math.ceil(cfMinute(n.time)/30)*30:CI_START);const sorted=row.timed.map(x=>x.i).sort((a,b)=>a.a-b.a);for(const i of sorted){if(i.b<=cursor)continue;if(i.a>=CI_END)break;if(i.a-cursor>=length&&cursor+length<=CI_END)return cursor;cursor=Math.max(cursor,Math.ceil(i.b/30)*30);if(cursor+length>CI_END)return null}return cursor+length<=CI_END?cursor:null}
+function ciRecommendations(days,n){const suggestions=[],destinations=days.filter(r=>r.d>=n.day&&r.load<ciCapacity).sort((a,b)=>a.load-b.load||a.d.localeCompare(b.d));for(const source of days.filter(r=>r.d>=n.day&&r.load>ciCapacity).sort((a,b)=>b.load-a.load)){const candidates=source.timed.filter(({e,i})=>!i.estimated&&e.type!=='Rendez-vous'&&e.type!=='Routine'&&e.priority!=='high'&&cfCanMove(e)&&cfCanDate(e)).sort((a,b)=>(a.e.priority==='low'?0:1)-(b.e.priority==='low'?0:1)||(b.i.b-b.i.a)-(a.i.b-a.i.a));let found=false;for(const {e,i} of candidates){const length=i.b-i.a;for(const dest of destinations){if(dest.d===source.d)continue;const start=ciGap(dest,length,n);if(start===null)continue;const t=cfTime(start),end=cfTime(start+length);if(cfCheck(e,dest.d,t,end))continue;suggestions.push({e,source,dest,t,end,length});found=true;break}if(found)break}if(suggestions.length===3)break}return suggestions}
+function ciKpi(value,label){const x=el('div','ci-kpi');x.append(el('strong','',value),el('small','',label));return x}
+function ciSection(title){const x=el('section','ci-section');x.append(el('h3','',title));return x}
+function ciBar(value,max,cls=''){const b=el('div','ci-bar'),i=el('i',cls);i.style.width=(max?Math.min(100,100*value/max):0)+'%';b.append(i);return b}
+function ciGo(d){setDay(d);$('cDayTitle').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function ciShowEvent(e){csSearch.value='';csDomain.value=csType.value=csStatus.value='all';setDay(e.date);csOpenEvent(e.id)}
+function ciSuggestion(title,detail,action,fn){const x=el('div','ci-suggestion'),info=el('div');info.append(el('strong','',title),el('small','',detail));x.append(info);if(action)x.append(btn(action,fn));return x}
+function ciPaint(get,n){const start=monday(day),days=Array.from({length:7},(_,i)=>{const d=add(start,i);return ciDay(d,get(d).all)}),sum=k=>days.reduce((a,x)=>a+x[k],0),load=sum('load'),occupied=sum('occupied'),overlap=sum('overlap'),estimated=sum('estimated'),unknown=days.reduce((a,x)=>a+x.unscheduled.length,0),over=days.filter(x=>x.load>ciCapacity),near=days.filter(x=>x.load>=CI_NEAR*ciCapacity&&x.load<=ciCapacity),conflicts=days.filter(x=>x.overlap>0);
+ ciSummary.textContent='Intelligence · '+ciDuration(load)+' programmées · '+(over.length?over.length+' jour(s) surchargé(s)':'aucune surcharge horaire détectée');
+ ciRange.textContent=ciShort(start)+' – '+format(add(start,6),{day:'numeric',month:'short',year:'numeric'})+' · Tous les domaines, indépendamment des filtres.';
+ if(ciLastMode!==mode){if(mode==='week')ci.open=true;ciLastMode=mode}
+ const signature=JSON.stringify([start,n.day,n.time,ciCapacity,days.map(r=>r.es.map(e=>[e.id,e.name,e.time,e.end,e.type,e.priority,window.hmDomainOf(e),cfProtected(e),cfCanDate(e),cfCanMove(e)]))]);if(signature===ciPaintKey)return;ciPaintKey=signature;
+ ciContent.replaceChildren();const k=el('div','ci-kpis');k.append(ciKpi(ciDuration(load),'Durée cumulée · '+ciDuration(estimated)+' estimées'),ciKpi(ciDuration(occupied),'Temps occupé, hors doublons'),ciKpi(String(over.length),'Jours au-dessus de la capacité'),ciKpi(String(unknown),'Activités sans horaire'));ciContent.append(k);
+ const panels=el('div','ci-panels'),work=ciSection('Charge quotidienne'),domains=ciSection('Répartition par domaine de vie'),max=Math.max(ciCapacity,...days.map(r=>r.load));
+ for(const r of days){const x=el('div','ci-load-row'),b=btn(format(r.d,{weekday:'short',day:'numeric'}),()=>ciGo(r.d));b.classList.add('ci-day-button');b.dataset.cidate=r.d;const cls=r.load>ciCapacity?'ci-over':r.load>=CI_NEAR*ciCapacity?'ci-near':'',val=el('div','ci-value '+cls,ciDuration(r.load));val.append(el('small','',r.load>ciCapacity?'+'+ciDuration(r.load-ciCapacity)+' au-delà':r.load>=CI_NEAR*ciCapacity?'Charge élevée':Math.round(100*r.load/ciCapacity)+' %'));const bar=ciBar(r.load,max,cls);bar.setAttribute('role','img');bar.setAttribute('aria-label',ciDuration(r.load)+' sur '+ciDuration(ciCapacity)+' de capacité');x.append(b,bar,val);work.append(x)}
+ work.append(el('p','ci-note','Cible : '+ciDuration(ciCapacity)+'/jour. Charge élevée dès 80 %, surcharge au-delà de 100 %. Durée cumulée : les créneaux simultanés sont comptés chacun.'));
+ const distribution=ciDomains(days);for(const r of distribution){const x=el('div','ci-domain'),h=el('div','ci-domain-head');h.append(el('strong','',r.name),el('span','',ciDuration(r.minutes)+(load?' · '+Math.round(100*r.minutes/load)+' %':'')));x.append(h,ciBar(r.minutes,load),el('p','ci-note',r.count+' activité(s)'+(r.unscheduled?' · '+r.unscheduled+' sans horaire':'')+(r.estimated?' · '+ciDuration(r.estimated)+' estimées':'')));domains.append(x)}
+ domains.append(el('p','ci-note','Les pourcentages reflètent le temps planifié, pas le temps réellement effectué. Aucune répartition idéale n’est imposée.'));panels.append(work,domains);ciContent.append(panels);
+ const rec=ciSection('Recommandations de planification');
+ if(conflicts.length){rec.append(ciSuggestion('Chevauchements à vérifier',ciDuration(overlap)+' de créneaux simultanés sur '+conflicts.length+' jour(s). Le temps occupé ne les compte qu’une fois.','Voir le jour',()=>ciGo(conflicts[0].d)))}
+ if(over.length){const future=over.filter(r=>r.d>=n.day);rec.append(ciSuggestion('Journées surchargées',over.map(r=>ciShort(r.d)+' : +'+ciDuration(r.load-ciCapacity)).join(' · '),future.length?'Voir':'Consulter',()=>ciGo((future[0]||over[0]).d)))}
+ else if(near.length)rec.append(ciSuggestion('Charge élevée',near.map(r=>ciShort(r.d)).join(' · ')+'. Garde une marge pour les imprévus.','Voir',()=>ciGo(near[0].d)));
+ if(unknown){const pending=days.flatMap(r=>r.unscheduled.map(x=>x.e)).filter(e=>!complete(e)&&e.date>=n.day);rec.append(ciSuggestion('Durées manquantes : '+unknown+' sans horaire','Elles ne sont pas incluses dans la charge horaire. Planifie-les avant de conclure que la semaine est disponible.',pending.length?'Voir une action':null,()=>ciShowEvent(pending[0])))}
+ if(estimated)rec.append(ciSuggestion('Durées estimées',sum('estimatedCount')+' activité(s) sans fin renseignée : '+ciDuration(estimated)+' estimées, à préciser.'));
+ const suggestions=ciRecommendations(days,n);for(const x of suggestions){rec.append(ciSuggestion('Déplacer : '+x.e.name,ciShort(x.source.d)+' → '+ciShort(x.dest.d)+' · '+x.t+' – '+x.end+' · '+ciDuration(x.length)+' ; charge cible après déplacement : '+ciDuration(x.dest.load+x.length),'Examiner',()=>{const current=events(x.e.date).find(e=>e.id===x.e.id);if(!current||cfCheck(current,x.dest.d,x.t,x.end)){alert('Le planning a changé. Vérifie les nouvelles disponibilités.');ciPaintKey='';render();return}cfMove(current,x.dest.d,x.t)}))}
+ if(over.some(r=>r.d>=n.day)&&!suggestions.length)rec.append(el('p','ci-note','Aucun déplacement sûr trouvé dans cette semaine avec les contraintes actuelles. Vérifie les missions modifiables ou ajuste les durées. Les rendez-vous, routines, priorités hautes et actions protégées ne sont pas proposés.'));
+ if(!over.length&&!near.length&&!conflicts.length&&!unknown&&!estimated)rec.append(el('p','ci-note',load?'Aucune difficulté horaire détectée selon le planning renseigné.':'Aucune activité horaire enregistrée pour cette semaine.'));
+ rec.append(el('p','ci-note','Suggestions indépendantes, à confirmer une par une. Recherche de créneaux entre 08:00 et 21:00, sans déplacer automatiquement les activités. Capacité réglable pour cette session uniquement. Les échéances financières sans créneau ne sont pas comptées comme du temps.'));
+ ciContent.append(rec);
+}
+
+function csMissionCard(e,n,expanded){const c=el('details','cs-card '+csTypeClass(e.type)+(complete(e)?' cs-complete':''));c.dataset.csid=e.id;c.open=expanded;
+ const sum=el('summary'),time=el('span','cs-time',e.time||'—');if(e.end)time.append(el('small','',e.end));const main=el('div','cs-main');main.append(el('strong','cs-name',e.name),el('span','cs-meta',[e.type,csDomainNames.get(window.hmDomainOf(e))||'Autre',e.priority==='high'?'Priorité haute':''].filter(Boolean).join(' · ')));
+ const [label,cls]=csState(e,n),st=el('span','cs-status '+cls,label+' · '+e.items.filter(([id])=>state.checks[id]).length+'/'+e.items.length+' livrables');main.append(st);sum.append(time,main);c.append(sum);
+ const body=el('div','cs-body');const goal=goalName(e);if(goal)body.append(el('p','c-meta','Objectif : '+goal));e.items.forEach(([id,label])=>body.append(checkRow(id,label)));
+ const buttons=el('div','cs-buttons');if(!e.base&&!/^(base\d+|routine-)/.test(e.id)&&!extra.some(x=>x.id===e.id))buttons.append(btn('Modifier',()=>open(e)),btn('Supprimer',()=>window.hmRequestMissionDelete(e,render)));else buttons.append(btn('Modifier / planifier',()=>open(e)));
+ if(cfCanMove(e))buttons.append(btn('Déplacer',()=>cfMove(e)));buttons.append(hmAlertButton(e));body.append(buttons);c.append(body);return c
+}
+function csPeriodDates(){if(mode==='day')return [day];if(mode==='week'){const w=monday(day);return Array.from({length:7},(_,i)=>add(w,i))}const first=mode==='year'?day.slice(0,4)+'-01-01':monthStart(day),last=mode==='year'?day.slice(0,4)+'-12-31':iso(new Date(Date.UTC(dt(day).getUTCFullYear(),dt(day).getUTCMonth()+1,0,12))),dates=[];for(let d=first;d<=last;d=add(d,1))dates.push(d);return dates}
+function csRenderSearch(get){const q=csNorm(csSearch.value);csResults.hidden=!q;csResults.replaceChildren();if(!q)return;const found=[];for(const d of csPeriodDates()){const x=get(d);for(const e of x.a)found.push({date:d,e});for(const f of x.finance)found.push({date:d,f})}csResults.append(el('h3','',found.length+' résultat(s) dans la période'));if(!found.length){csResults.append(el('p','note','Aucun résultat avec ces filtres.'));return}for(const r of found.slice(0,40)){const b=btn('',()=>{if(mode==='year')mode='month';setDay(r.date);if(r.e)csOpenEvent(r.e.id);else $('cEvents').scrollIntoView({behavior:'smooth',block:'start'})});b.classList.add('cs-result');b.append(el('span','cs-result-date',format(r.date,{day:'2-digit',month:'2-digit'})+(r.e?.time?' '+r.e.time:'')),el('span','',r.e?.name||r.f.label));csResults.append(b)}if(found.length>40)csResults.append(el('p','note','40 premiers résultats. Affine ta recherche pour voir les autres.'))}
+function csMetric(value,label){const n=el('div');n.append(el('strong','',value),el('small','',label));return n}
+let csSearchTimer;csSearch.addEventListener('input',()=>{clearTimeout(csSearchTimer);csSearchTimer=setTimeout(render,180)});csSearch.addEventListener('change',()=>{clearTimeout(csSearchTimer);render()});for(const n of [csDomain,csType,csStatus])n.onchange=render;
+function render(){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+ const n=csNow(),cache=new Map(),get=d=>{if(!cache.has(d))cache.set(d,csData(d));return cache.get(d)},g=$('cGrid');$('cDate').value=day;
+ document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});
+ const activeGridDate=document.activeElement?.dataset?.csdate,previousScroll=$('cfWeekScroll');if(previousScroll)cfWeekPos={top:previousScroll.scrollTop,left:previousScroll.scrollLeft};g.replaceChildren();g.classList.toggle('c-year',mode==='year');g.classList.toggle('cf-week',mode==='week');$('calendarPage').classList.toggle('cf-week-mode',mode==='week');
+ if(mode==='year'){$('cPeriod').textContent=day.slice(0,4);for(let m=1;m<=12;m++){const d=day.slice(0,4)+'-'+String(m).padStart(2,'0')+'-01',b=el('button','c-day cs-day'+(d.slice(0,7)===day.slice(0,7)?' selected':''));b.type='button';b.append(el('span','cs-daynum',format(d,{month:'long'})));b.onclick=()=>{mode='month';setDay(d)};g.append(b)}}else{
+ let days=[];if(mode==='month'){const start=monthStart(day),end=iso(new Date(Date.UTC(dt(day).getUTCFullYear(),dt(day).getUTCMonth()+1,0,12)));for(let d=monday(start);d<=add(monday(end),6);d=add(d,1))days.push(d);$('cPeriod').textContent=format(day,{month:'long',year:'numeric'})}else if(mode==='week'){const w=monday(day);days=Array.from({length:7},(_,i)=>add(w,i));$('cPeriod').textContent=format(w,{day:'numeric',month:'short'})+' – '+format(add(w,6),{day:'numeric',month:'short',year:'numeric'})}else{days=[day];$('cPeriod').textContent=format(day,{day:'numeric',month:'long',year:'numeric'})}
+ if(mode==='week')cfWeek(g,days,get,n);else{if(mode!=='day')['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach(x=>g.append(el('div','c-weekday',x)));days.forEach(d=>g.append(csDayCell(d,get(d),n)))}
+ }
+ const data=get(day),a=data.a,finance=data.finance,done=data.done;const activeCheck=document.activeElement?.dataset?.check;const host=$('cEvents'),expanded=new Set(Array.from(host.querySelectorAll('details[open]')).map(x=>x.dataset.csid));
+ $('cDayTitle').textContent=format(day,{weekday:'long',day:'numeric',month:'long'});$('cStats').textContent=done+' / '+a.length+' activités validées'+(a.length!==data.all.length?' · Vue filtrée':'');
+ csMetrics.replaceChildren(csMetric(String(a.length),'Activités'),csMetric(String(a.filter(e=>e.type==='Rendez-vous').length),'Rendez-vous'),csMetric(String(a.filter(e=>!e.time).length),'Sans horaire'));
+ const w=$('cWeekGoals');w.replaceChildren();const gs=goals(day).filter(o=>csDomain.value==='all'||o.domain===csDomain.value);if(gs.length)w.append(el('div','c-objective','Objectifs de la semaine : '+gs.map(x=>x.name).join(' · ')));
+ host.replaceChildren();for(const [label,rows] of [['Programmées',a.filter(e=>e.time)],['Sans horaire',a.filter(e=>!e.time)]])if(rows.length){host.append(el('h3','cs-section-label',label));for(const e of rows)host.append(csMissionCard(e,n,expanded.has(e.id)))}
+ if(finance.length){host.append(el('h3','cs-section-label','Échéances financières'));for(const x of finance){const c=el('article','cs-card cs-fin cs-fin-card');c.append(el('strong','cs-name',x.label),el('span','cs-meta',(x.type==='receivable'?'À recevoir':'À payer')+' · '+Number(x.remaining).toFixed(2)+' € restant'),btn('Gérer le règlement',()=>routeButtons[11].click()));host.append(c)}}
+ if(!a.length&&!finance.length)host.append(el('p','note',data.all.length?'Aucune activité avec ces filtres.':'Aucune activité affichée ce jour.'));
+ csRenderSearch(get);ciPaint(get,n);
+ if(activeGridDate)Array.from(g.querySelectorAll('[data-csdate]')).find(x=>x.dataset.csdate===activeGridDate)?.focus({preventScroll:true});if(activeCheck)Array.from(host.querySelectorAll('[data-check]')).find(x=>x.dataset.check===activeCheck)?.focus({preventScroll:true});
+}
+function fillGoals(d,id){const sel=$('cGoal');sel.replaceChildren(new Option('Aucun objectif associé',''));goals(d).forEach(g=>sel.append(new Option(g.name,g.id)));sel.value=id||''}function fillDailyProjects(project,goal){const p=$('cProject'),g=$('cDailyGoal');p.replaceChildren(new Option('Aucun projet',''));for(const x of state.dailyPilot?.projects||[])if(x.domain===$('cDomain').value)p.append(new Option(x.name,x.id));p.value=project||'';g.replaceChildren(new Option('Automatique si un seul objectif du jour',''));const x=(state.dailyPilot?.projects||[]).find(q=>q.id===p.value);for(const q of state.traguardo||[])if(x?.paths?.includes(q.id))g.append(new Option(q.date+' — '+(q.answers[5]||q.title),q.id));g.value=goal||''}$('cProject').onchange=()=>fillDailyProjects($('cProject').value,'');$('cDomain').addEventListener('change',()=>fillDailyProjects($('cProject').value,$('cDailyGoal').value));const ca=hmAlertFields(),caScope=hmAlertScopeField(null);$('cForm').insertBefore(ca.host,$('cError'));$('cForm').insertBefore(caScope.host,$('cError'));let caInitial=null;function open(e=null,proposal=null){cfContext=proposal?.calendarFlex?{kind:'move',event:e}:null;for(const c of cfDayInputs)c.checked=false;cfExactReady=false;cfExact.clear();if(e?.pilot){hmEditPilotSlot(e,proposal);return}editing=e;recurrenceLocked=!!proposal||!!e?.base;ca.set(e?hmAlertChoice(state,e.id,e.alertAt):'default');ca.text.set(e?hmNoticeChoice(state,e.id,e.alertText):{});caInitial={at:ca.value(),text:ca.text.value()};caScope.host.hidden=!e||!hmAlertCanRepeat(e)||!!proposal;caScope.select.value=caScope.host.hidden?'one':'future';const es=$('hmSeriesScope');es.value='one';es.parentElement.hidden=!cfSeriesKey(e);$('cDialogTitle').textContent=e?'Modifier la mission':'Programmer une mission';$('cName').value=e?.name||'';$('cEventDate').value=e?e.date:day;$('cPlan').value=e?(e.date?'dated':'none'):'dated';$('cPriority').value=e?.priority||'normal';cfKeepRepeat.hidden=!cfSeriesKey(e);cfKeepRepeat.disabled=!cfSeriesKey(e);$('cRepeat').value=cfSeriesKey(e)?'keep':'none';$('cUntil').value=cfSeriesActive(e).at(-1)?.date||'';$('cUntilLabel').hidden=true;setPlan();$('cPlan').disabled=!!proposal;$('cEventDate').disabled=!!proposal||$('cPlan').value!=='dated';$('cTime').value=e?.time||'';$('cEnd').value=e?.end||'';$('cType').value=e?.type||'Mission';$('cDomain').value=e?window.hmDomainOf(e):'other';fillDailyProjects(e?.projectId,e?.dailyGoal);$('cItems').value=e?.items?.map(x=>x[1]).join('\n')||'';fillGoals(e?e.date:day,e?.base?state.calendarLinks[e.id]:e?.goal);$('cError').textContent='';if(proposal){$('hmSeriesScope').value='one';$('hmSeriesScope').parentElement.hidden=true;if(proposal.date!==$('cEventDate').value){$('cEventDate').value=proposal.date;fillGoals(proposal.date,$('cGoal').value)}$('cTime').value=proposal.time;$('cEnd').value=proposal.end;$('cDialogTitle').textContent='Confirmer le nouveau créneau';const at=ca.value();$('cError').textContent=at!=='off'&&at!=='default'?'Rappel personnalisé conservé à '+at+'. Vérifie son heure avant de confirmer.':''}$('cDialog').showModal()}function setPlan(){const planned=$('cPlan').value==='dated';for(const id of ['cEventDate','cTime','cEnd','cGoal'])$(id).disabled=!planned;$('cEventDate').required=planned;if(!planned){$('cEventDate').value='';$('cTime').value='';$('cEnd').value='';$('cGoal').value='';$('cRepeat').value=cfSeriesKey(editing)?'keep':'none';}$('cRepeat').disabled=!planned||recurrenceLocked;cfDays.hidden=!planned||recurrenceLocked||$('cRepeat').value!=='custom';if(!cfDays.hidden&&!cfDayInputs.some(c=>c.checked)&&$('cEventDate').value){const start=dt($('cEventDate').value).getUTCDay();cfDayInputs.find(c=>Number(c.value)===start).checked=true}cfDatePanel.hidden=!planned||recurrenceLocked||$('cRepeat').value!=='dates';$('hmSeriesScope').querySelector('[value="all"]').textContent=$('cRepeat').value==='dates'?'Toute la série (occurrences futures)':'Toute la série (dates inchangées)';if(!cfDatePanel.hidden){if(!cfExactReady)cfDateSeed();else cfDatePaint();}$('cUntilLabel').hidden=['none','keep','dates'].includes($('cRepeat').value)||recurrenceLocked;$('cUntil').required=!$('cUntilLabel').hidden;const series=cfSeriesActive(editing);cfRepeatNote.textContent=recurrenceLocked?'La récurrence est modifiable depuis la fiche de la mission.':series.length?'Série actuelle : '+series.length+' occurrence(s), jusqu’au '+series.at(-1).date+'. Aucune = arrêter les répétitions et conserver la date sélectionnée. Les dates passées et les validations sont conservées.':editing?'Tu peux rendre cette mission récurrente.':' ';} $('cPlan').onchange=()=>{if($('cPlan').value==='dated'&&!$('cEventDate').value)$('cEventDate').value=day||today;setPlan();fillGoals($('cEventDate').value,$('cGoal').value)};$('cRepeat').onchange=()=>{if(cfSeriesKey(editing)&&$('cRepeat').value!=='keep'&&$('hmSeriesScope').value==='one')$('hmSeriesScope').value='future';cfExactReady=false;setPlan();};$('hmSeriesScope').addEventListener('change',()=>{if($('cRepeat').value==='dates'){if(cfSeriesKey(editing)&&$('hmSeriesScope').value==='one')$('hmSeriesScope').value='future';cfExactReady=false;setPlan();}});function linkBase(e){const gs=goals(e.date);if(!gs.length){alert('Créez d’abord un objectif hebdomadaire dans Vision et objectifs.');return}const d=el('dialog','editor c-form'),h=el('h2','','Objectif associé'),sel=el('select');sel.append(new Option('Aucun',''));gs.forEach(g=>sel.append(new Option(g.name,g.id)));sel.value=state.calendarLinks[e.id]||'';d.append(h,sel,btn('Enregistrer',()=>{state.calendarLinks[e.id]=sel.value;store();d.close();render()}),btn('Annuler',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}function sync(){// Shared event collection, including edits of original missions.
+ tasks.splice(0,tasks.length,...events(today).map(e=>[e.name,e.time||'',e.items]));update();store()}
+$('cForm').onsubmit=e=>{e.preventDefault();const name=$('cName').value.trim();let date=$('cEventDate').value;const time=$('cTime').value,end=$('cEnd').value,labels=$('cItems').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!name||($('cPlan').value==='dated'&&!date)||!labels.length||end&&(!time||end<=time)){$('cError').textContent='Renseignez un intitulé, un livrable et des horaires cohérents.';return}const id=editing?.id||('cal-'+(crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2)));const remaining=[...(editing?.items||[])];const items=labels.map((l,i)=>{const ix=remaining.findIndex(x=>x[1]===l);return ix>=0?remaining.splice(ix,1)[0]:[id+'-'+(crypto.randomUUID?.()||Date.now()+'-'+i),l]});if(remaining.some(([k])=>state.checks[k]||state.deliveryProofs?.[k])){$('cError').textContent='Un livrable validé ou avec preuve ne peut pas être retiré ou renommé. Conservez son intitulé pour préserver son historique.';return}if($('cGoal').value&&vData().objectives.find(x=>x.id===$('cGoal').value)?.domain!==$('cDomain').value){$('cError').textContent='La mission doit partager le domaine de son objectif.';return}if(editing&&editing.items.some(([k])=>state.checks[k]||state.deliveryProofs?.[k])&&(date!==editing.date||$('cDomain').value!==window.hmDomainOf(editing)||$('cGoal').value!==(editing.base?state.calendarLinks[editing.id]||'':editing.goal||''))){$('cError').textContent='Une mission avec un livrable validé ou une preuve ne peut pas changer de date, domaine ou objectif. Retirez d’abord les validations et preuves concernées.';return}const chosenRepeat=$('cRepeat').value,repeat=chosenRepeat==='keep'?'none':chosenRepeat,until=$('cUntil').value,selectedDays=cfRepeatDays(),editRepeat=!!editing&&!recurrenceLocked&&(cfSeriesKey(editing)?chosenRepeat!=='keep':repeat!=='none');let exactDates=[];if(repeat==='dates'){try{exactDates=cfSelectedDates();if(!editing){date=exactDates[0];$('cEventDate').value=date;fillGoals(date,$('cGoal').value);}}catch(err){$('cError').textContent=err.message;return;}}if(!editRepeat&&repeat==='custom'&&(!date||!selectedDays.size||!selectedDays.has(dt(date).getUTCDay()))){$('cError').textContent='Sélectionne les jours de répétition, dont le jour de départ.';return}if(cfContext?.kind==='move'){const msg=cfCheck(cfContext.event,date,time,end);if(msg){$('cError').textContent=msg;return}if($('hmSeriesScope').value!=='one'){$('cError').textContent='Le déplacement concerne une seule occurrence.';return}}if(cfContext?.kind==='create'){const msg=cfCheck(null,date,time,end);if(msg){$('cError').textContent=msg;return}}if(!editRepeat&&repeat!=='none'&&repeat!=='dates'&&(!until||until<date||until>add(date,366))){$('cError').textContent='Choisissez une fin de récurrence dans les 366 jours suivant le départ.';return}if(!editing&&repeat==='dates'&&time){const conflicts=exactDates.filter(d=>!cfValidTarget(d,time,end)||cfConflict(d,time,end,null));if(conflicts.length){$('cError').textContent='Horaire invalide ou créneau occupé le '+conflicts[0]+'. Modifie les dates ou les horaires.';return;}}if(cfContext?.kind==='create'&&repeat!=='none'&&repeat!=='dates'){const conflicts=[];for(let d=add(date,1);d<=until;d=add(d,1)){if(cfMatches(repeat,d,date,selectedDays)&&cfConflict(d,time,end,null))conflicts.push(d)}if(conflicts.length){$('cError').textContent='La série chevauche '+conflicts.length+' autre(s) créneau(x), notamment le '+conflicts[0]+'. Modifie la période ou les horaires.';return}}const entry={id,name,date,time,end,alertAt:ca.value(),alertText:ca.text.value(),type:$('cType').value,domain:$('cDomain').value,projectId:$('cProject').value,dailyGoal:$('cDailyGoal').value,goal:$('cGoal').value,priority:$('cPriority').value,series:editing?.series||(repeat!=='none'?id:''),items};if(!hmAlertTimeValid(entry.alertAt)){ $('cError').textContent='Heure de notification invalide.';return}const seriesScope=$('hmSeriesScope').value,alertChanged=!!editing&&(caInitial.at!==entry.alertAt||JSON.stringify(caInitial.text)!==JSON.stringify(entry.alertText)),alertValue=entry.alertAt,alertText=entry.alertText,alertScope=caScope.value();if(editing){entry.alertAt=editing.alertAt||'default';entry.alertText=hmNoticeText(editing.alertText);}if(editRepeat){try{if(!cfApplyRecurrence(editing,entry,repeat,until,selectedDays,seriesScope,{changed:alertChanged,at:alertValue,text:alertText,scope:alertScope},exactDates))return;}catch(err){$('cError').textContent=err.message;return;}sync();$('cDialog').close();cfContext=null;setDay(date);window.hmDailyAfterSave?.(date);window.hmRenderMissions?.();return;}if(editing?.series&&seriesScope!=='one'){if(date!==editing.date||!date){$('cError').textContent='Pour déplacer une date, modifiez une seule occurrence. Les séries conservent leurs dates.';return}const candidates=state.calendarEvents.filter(x=>x.series===editing.series&&x.id!==id&&(seriesScope==='all'||x.date>=editing.date)&&!state.deletedMissionIds.includes(x.id));for(const x of candidates){if(x.domain!==entry.domain&&x.items.some(([k])=>state.checks[k]||state.deliveryProofs?.[k])){$('cError').textContent='Une occurrence validée ou avec preuve ne peut pas changer de domaine.';return}if(x.items.some(([k,l],i)=>(state.checks[k]||state.deliveryProofs?.[k])&&x.items.slice(0,i+1).filter(y=>y[1]===l).length>labels.filter(y=>y===l).length)){$('cError').textContent='Une occurrence contient un livrable validé ou avec preuve. Modification de série refusée.';return}}for(const x of candidates){const rem=[...x.items];const next=labels.map(l=>{const j=rem.findIndex(y=>y[1]===l);return j>=0?rem.splice(j,1)[0]:[x.id+'-'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2)),l]});Object.assign(x,{name,time,end,type:entry.type,domain:entry.domain,projectId:entry.projectId,dailyGoal:entry.dailyGoal,priority:entry.priority,items:next,goal:vData().objectives.find(o=>o.id===x.goal)?.domain===entry.domain?x.goal:''})}}delete state.missionDomains[id];state.calendarEvents=state.calendarEvents.filter(x=>x.id!==id);state.calendarEvents.push(entry);if(repeat!=='none'){const dates=repeat==='dates'?exactDates.filter(d=>d!==date):[];if(repeat!=='dates')for(let d=add(date,1);d<=until;d=add(d,1))if(cfMatches(repeat,d,date,selectedDays))dates.push(d);for(const d of dates){{const rid=id+'-'+d;state.calendarEvents.push({...entry,id:rid,date:d,goal:monday(d)===monday(date)?entry.goal:'',items:labels.map((l,i)=>[rid+'-'+i,l])})}}}if(alertChanged)hmAlertApply(entry,alertValue,alertText,alertScope);sync();$('cDialog').close();cfContext=null;if(date){setDay(date);if(window.hmDailyAfterSave)window.hmDailyAfterSave(date)}if(window.hmRenderMissions)window.hmRenderMissions()};$('cGoal').onchange=()=>{const o=vData().objectives.find(x=>x.id===$('cGoal').value);if(o){$('cDomain').value=o.domain;fillDailyProjects($('cProject').value,$('cDailyGoal').value)}};$('cEventDate').onchange=()=>{fillGoals($('cEventDate').value,$('cGoal').value);if($('cRepeat').value==='dates'){cfExactReady=false;setPlan();}};$('cCancel').onclick=()=>$('cDialog').close();$('cNew').onclick=$('cDayNew').onclick=()=>open();$('cDate').onchange=e=>{if(e.target.value)setDay(e.target.value)};$('cToday').onclick=()=>setDay(today);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});function move(n){if(mode==='day'||mode==='week'){setDay(add(day,n*(mode==='week'?7:1)));return}const d=dt(day);setDay(iso(new Date(Date.UTC(d.getUTCFullYear()+(mode==='year'?n:0),d.getUTCMonth()+(mode==='month'?n:0),1,12))))}$('cPrev').onclick=()=>move(-1);$('cNext').onclick=()=>move(1);document.addEventListener('change',e=>{if(e.target.matches('[data-check]')&&!$('calendarPage').hidden)render()});routeButtons[2].addEventListener('click',()=>{render()});window.hmOpenCalendarEvent=(date,event=null,proposal=null)=>{day=date||today;open(event,proposal)};window.hmSyncMissions=()=>{sync();render()};sync();render();})();
+</script>

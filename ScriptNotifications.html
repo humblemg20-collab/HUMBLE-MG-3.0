@@ -1,0 +1,95 @@
+
+<style>
+#hmNotifyOpen{margin-left:auto;margin-right:8px;white-space:nowrap}#hmNotifyDialog{width:min(560px,94vw);max-height:86vh;overflow:auto;background:#0b1025;color:#f8f9ff;border:1px solid #28304a;border-radius:16px;padding:22px}#hmNotifyDialog::backdrop{background:#0009}
+#hmNotifyDialog h2{margin:0}#hmNotifyDialog h3{margin:16px 0 8px}#hmNotifyDialog p{margin:8px 0;overflow-wrap:anywhere}#hmNotifyDialog button{margin:4px 4px 4px 0}#hmNotifyDialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}#hmNotifyDialog input[type=number]{background:#151d36;color:#fff;border:1px solid #414d70;border-radius:7px;padding:7px;max-width:100px}#hmNotifyDialog summary{cursor:pointer;color:#aab4d1;padding:12px 0}#hmNotifyDialog article{padding:10px 0;border-top:1px solid #28304a}#hmNotifyDialog small{color:#aab4d1}.hm-notify-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.hm-notify-status{padding:12px;border:1px solid #28304a;background:#151d36;border-radius:10px}.hm-notify-actions{display:flex;flex-wrap:wrap;gap:5px}@media(max-width:520px){#hmNotifyOpen span{display:none}#hmNotifyDialog{padding:14px}}
+</style>
+<script>
+(()=>{
+const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
+const button=(txt,fn,primary=false)=>{const b=el('button',txt);b.type='button';b.className='c-btn'+(primary?' c-primary':'');b.onclick=fn;return b};
+const rpc=(method,...args)=>new Promise((yes,no)=>hmSecureRun().withSuccessHandler(yes).withFailureHandler(no)[method](...args));
+const d=el('dialog');d.id='hmNotifyDialog';d.setAttribute('aria-labelledby','hmNotifyTitle');
+const heading=el('h2','Notifications');heading.id='hmNotifyTitle';const header=el('div');header.className='hm-notify-header';header.append(heading,button('Fermer',()=>d.close()));
+const status=el('p','Vérification de cet appareil…');status.className='hm-notify-status';status.setAttribute('role','status');
+const message=el('p');message.setAttribute('role','status');const actions=el('div');actions.className='hm-notify-actions';
+const activate=button('Activer sur cet appareil',()=>enable(),true),test=button('Envoyer un test',()=>sendTest(),true);test.hidden=true;actions.append(activate,test);
+const history=el('div'),historyTitle=el('h3','Notifications reçues'),readAll=button('Tout marquer comme lu',()=>inboxAction('readAll'));
+const details=el('details');details.append(el('summary','Paramètres et appareils'));
+const devList=el('div'),engine=el('p'),form=el('form'),fields={};
+const defaults={enabled:false,details:false,internal:true,mission:15,appointment:30,routine:5,finance:1440};
+const cfg=()=>({...defaults,...(state.notifications||{})});
+function field(label,key,type){const l=el('label',label),n=el('input');n.type=type;if(type==='number'){n.min='0';n.max='10080';n.step='1';n.required=true}fields[key]=n;l.append(n);form.append(l)}
+field('Rappels push','enabled','checkbox');field('Notifications internes','internal','checkbox');field('Afficher les textes sur écran verrouillé','details','checkbox');field('Mission (min avant)','mission','number');field('Rendez-vous (min avant)','appointment','number');field('Routine (min avant)','routine','number');field('Échéance financière (min avant 09 h)','finance','number');
+const save=el('button','Enregistrer');save.type='submit';save.className='c-btn';form.append(save);
+details.append(el('h3','Appareils associés'),devList,engine,el('h3','Réglages généraux'),form);
+const local=button('Vérifier l’affichage local',()=>localTest());details.append(local);
+d.append(header,status,actions,message,historyTitle,history,readAll,details);document.body.append(d);
+const bell=document.getElementById('hmNotifyOpen'),badge=el('b','');badge.style.cssText='margin-left:6px;color:#b9c9ff';bell.append(badge);
+let config=null,devices=[],current=null,busy=false,loaded=false,agentInbox={loaded:false,rows:[]};
+window.hmNoticeAgentInbox=()=>({loaded:agentInbox.loaded,rows:agentInbox.rows.map(r=>({...r}))});
+window.hmNoticeAgentRead=async(ids,all)=>{const r=await rpc('hmNotificationOverview','agentRead',{ids,all});if(Array.isArray(r?.inbox))paintInbox(r);return r;};
+window.hmRefreshNoticeFields=()=>{showFields();};
+const supported=()=>('Notification'in window)&&('serviceWorker'in navigator)&&('PushManager'in window);
+function showFields(){const x=cfg();for(const [k,n] of Object.entries(fields))if(n.type==='checkbox')n.checked=x[k];else n.value=x[k]}
+function bytes(key){return Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0))}
+async function endpointId(endpoint){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(endpoint));return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function registration(){
+ const worker='/sw.js?v=17',target=new URL(worker,location.origin).href;
+ const reg=await navigator.serviceWorker.register(worker,{scope:'/',updateViaCache:'none'});
+ // Wait for this exact worker, not a stale active registration.
+ for(let i=0;i<80;i++){if(reg.active?.scriptURL===target&&reg.active.state==='activated')return reg;await new Promise(r=>setTimeout(r,150))}
+ throw Error('Mise à jour des notifications non terminée. Ferme les autres fenêtres Digital puis réessaie.');
+}
+async function inspect(){
+ current=null;if(!supported())return;
+ const reg=await navigator.serviceWorker.getRegistration('/');
+ const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
+ const id=await endpointId(sub.endpoint);current=devices.find(x=>x.id===id)||null;
+}
+function paint(){
+ const permitted=supported()&&Notification.permission==='granted',ok=!!current&&permitted;
+ if(!supported())status.textContent='Ce navigateur ne prend pas en charge les notifications push.';
+ else if(!config?.relay)status.textContent='Service de notifications indisponible.';
+ else if(Notification.permission==='denied')status.textContent='Notifications bloquées par le navigateur.';
+ else if(ok)status.textContent='Activé sur cet appareil · '+current.label+(config?.settings?.enabled===false?' · Rappels suspendus':'');
+ else status.textContent='Notifications non activées sur cet appareil.';
+ activate.hidden=ok&&config?.settings?.enabled!==false&&config?.engine!==false;activate.textContent=ok?'Activer les rappels':'Activer sur cet appareil';
+ activate.disabled=busy||!loaded||!supported()||!config?.relay||Notification.permission==='denied';test.hidden=!ok;test.disabled=busy;
+ devList.replaceChildren();if(!devices.length)devList.append(el('p','Aucun appareil associé.'));
+ for(const x of devices){const a=el('article');a.append(el('strong',x.label+(current?.id===x.id?' · Cet appareil':'')),button('Retirer',()=>remove(x)));devList.append(a)}
+ engine.textContent=config?.engine===true?'Rappels automatiques actifs':config?.engine===false?'Rappels automatiques à activer':'Rappels automatiques gérés par le propriétaire';
+}
+function paintInbox(r){const rows=r.inbox||[];agentInbox={loaded:Array.isArray(r.inbox),rows:rows.map(x=>({...x}))};badge.textContent=r.unread?String(r.unread):'';bell.setAttribute('aria-label','Notifications'+(r.unread?' — '+r.unread+' non lues':''));historyTitle.textContent='Notifications reçues'+(r.unread?' · '+r.unread+' non lues':'');history.replaceChildren();readAll.hidden=!r.unread;if(!rows.length)history.append(el('p','Aucune notification reçue.'));for(const x of rows){const a=el('article');a.className='hm-inbox-entry'+(x.read?'':' unread');a.append(el('strong',x.title),el('p',x.body),el('small',new Date(x.at).toLocaleString('fr-FR',{timeZone:'Europe/Rome'})));if(!x.read)a.append(button('Marquer comme lu',()=>inboxAction('read',x.id)));history.append(a)}}
+async function inboxAction(action,payload){try{paintInbox(await rpc('hmNotificationOverview',action,payload??null))}catch{if(d.open)message.textContent='Historique temporairement indisponible.'}}
+async function load(){try{const [r,list]=await Promise.all([rpc('hmNotificationOverview'),rpc('hmPushListDevices')]);config=r;devices=list;loaded=true;paintInbox(r);try{await inspect()}catch{}paint()}catch{status.textContent='Impossible de vérifier les notifications.';activate.disabled=true}}
+function nameDevice(){const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);return mobile?'Mon téléphone':'Mon ordinateur'}
+async function enable(){if(busy)return;busy=true;paint();message.textContent='';
+ try{
+  if(!supported())throw Error('Navigateur incompatible.');
+  // Like Humble Client, request permission in the top-level click gesture.
+  const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+  if(permission!=='granted')throw Error('Autorisation de notification non accordée.');
+  const r=await rpc('hmNotificationOverview');if(!r.relay||!r.publicKey)throw Error('Service push non configuré.');
+  config=r;const reg=await registration(),key=bytes(r.publicKey);let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=new Uint8Array(sub.options.applicationServerKey||new ArrayBuffer(0));if(k.length!==key.length||k.some((x,i)=>x!==key[i]))throw Error('Abonnement avec une autre clé. Retire cet appareil dans les paramètres avant de le réactiver.')}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const id=await endpointId(sub.endpoint),existing=devices.find(x=>x.id===id);
+  const enrolled=await rpc('hmPushEnroll',JSON.stringify({version:1,publicKey:r.publicKey,subscription:sub.toJSON()}),existing?.label||nameDevice());if(!enrolled?.ok)throw Error(({limit:'Trois appareils déjà associés. Retire un ancien appareil dans Paramètres et appareils.',claimed:'Cet abonnement appartient à un autre compte. Utilise un profil de navigateur distinct.',provider:'Service push de ce navigateur non pris en charge.',key:'Clé de notification incompatible.',relay:'Relais indisponible.',invalid:'Abonnement invalide.'})[enrolled?.status]||'Association non confirmée.');
+  if(cfg().enabled!==true){state.notifications={...cfg(),enabled:true};await hmRemote.commit(state)}
+  if(hmBoot.account.isOwner&&r.engine===false)await rpc('hmInstallNotificationTrigger');
+  message.textContent='Appareil associé. Envoie un test pour confirmer la réception.';
+ }catch(e){message.textContent=e?.message||'Activation non confirmée.'}finally{busy=false;await load();showFields()}
+}
+async function sendTest(){if(busy||!current)return;busy=true;paint();message.textContent='Envoi du test…';try{
+ const expected=current.id,reg=await registration(),sub=await reg.pushManager.getSubscription();if(!sub||await endpointId(sub.endpoint)!==expected)throw Error('Abonnement modifié. Réactive cet appareil.');
+ const r=await rpc('hmPushTest',expected,{title:'HUMBLE MG 3.0',body:'Les notifications sont actives. Ceci est un message de test.'});const code=r?.code?' (HTTP '+r.code+')':'';
+ message.textContent=r?.ok?'Test accepté. Vérifie que le message s’affiche hors de cette fenêtre.':r?.status==='rate'?'Réessaie dans '+r.seconds+' s.':r?.status==='expired'?'Abonnement expiré'+code+'. Réactive cet appareil.':r?.status==='relay'?'Relais indisponible'+code+'.':r?.status==='retry'?'Envoi refusé temporairement'+code+'.':'Envoi non confirmé.';
+ }catch(e){message.textContent=e?.message||'Test non confirmé.'}finally{busy=false;await load()}}
+async function remove(x){if(busy||!confirm('Retirer '+x.label+' des notifications ?'))return;busy=true;paint();try{const mine=current?.id===x.id;await rpc('hmPushRemove',x.id);if(mine){const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}message.textContent='Appareil retiré.'}catch{message.textContent='Retrait non confirmé.'}finally{busy=false;await load()}}
+async function localTest(){try{if(!supported())throw Error('Navigateur incompatible.');if(Notification.permission!=='granted')throw Error('Autorise les notifications sur cet appareil.');const reg=await registration();await reg.showNotification('HUMBLE MG 3.0',{body:'Test d’affichage local',icon:'/icon-192.png',tag:'hmg-local-'+Date.now(),data:{url:location.origin+'/'}});message.textContent='Affichage demandé au navigateur. Si rien ne s’affiche, vérifie les réglages système.'}catch(e){message.textContent=e?.message||'Test local non confirmé.'}}
+form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{state.notifications={...cfg(),...Object.fromEntries(Object.entries(fields).map(([k,n])=>[k,n.type==='checkbox'?n.checked:Number(n.value)]))};await hmRemote.commit(state);message.textContent='Préférences enregistrées.';await load()}catch{message.textContent='Enregistrement non confirmé. Vérifie la synchronisation.'}finally{save.disabled=false}};
+bell.onclick=()=>{showFields();message.textContent='';d.showModal();load()};
+window.hmRefreshNoticeInbox=()=>inboxAction('inbox');
+setTimeout(()=>{if(!document.hidden)window.hmRefreshNoticeInbox()},5000);setInterval(()=>{if(!document.hidden)window.hmRefreshNoticeInbox()},60000);
+})();
+</script>

@@ -1,0 +1,218 @@
+
+<style>
+#drSmart{margin-bottom:16px;padding:18px;display:grid;gap:14px}
+#drSmart h2,#drSmart h3{margin:0;overflow-wrap:anywhere}
+.dr-smart-top,.dr-smart-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dr-smart-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dr-smart-metric{padding:10px;border:1px solid #29334e;border-radius:12px;min-width:0;background:#111b34}
+.dr-smart-metric strong{display:block;font-size:clamp(1rem,3vw,1.55rem);line-height:1.3}
+.dr-smart-metric small{display:block;font-size:12px;color:#aab8d5;overflow-wrap:anywhere}
+.dr-smart-progress{width:100%;height:8px;accent-color:#58d4a3}
+.dr-smart-focus{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#151e3b;border:1px solid #35456b;border-radius:12px;padding:14px}
+.dr-smart-focus div{flex:1;min-width:0}.dr-smart-focus p{margin:4px 0;color:#aab8d5}
+.dr-smart-focus .dr-smart-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#a9bcff}
+.dr-smart-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dr-smart-filters button[aria-pressed=true]{background:#344a82;color:white;border-color:#7894ff}
+.dr-smart-now{display:flex;align-items:center;gap:8px;color:#a9bcff;font-weight:600;font-size:12px;margin:12px 0}.dr-smart-now::before,.dr-smart-now::after{content:'';height:1px;flex:1;background:#7894ff}
+#dailyPage .dr-card[data-smart-status=done]{border-color:#314a42}#dailyPage .dr-card[data-smart-status=done] h3{color:#a5b4cb}
+#dailyPage .dr-card[data-smart-status=late]{border-left:3px solid #f88d8d}#dailyPage .dr-card[data-smart-status=current],#dailyPage .dr-card[data-smart-status=next]{border-left:3px solid #8da7ff}
+#dailyPage .dr-smart-status{font-size:12px;font-weight:600;white-space:nowrap}#dailyPage [data-smart-status=done] .dr-smart-status{color:#72dfb5}#dailyPage [data-smart-status=late] .dr-smart-status{color:#ffacac}#dailyPage [data-smart-status=current] .dr-smart-status,#dailyPage [data-smart-status=next] .dr-smart-status{color:#a9bcff}
+#dailyPage .dr-card h3{overflow-wrap:anywhere}#dailyPage .dr-card .c-rowhead{flex-wrap:wrap;gap:6px}
+.dr-quick{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.dr-quick label{display:grid;gap:4px;flex:1;min-width:150px}.dr-quick label:last-of-type{flex:0 1 112px;min-width:90px}.dr-quick input{width:100%;min-width:0;color:inherit;background:#111b34;border:1px solid #3b496b;border-radius:8px;padding:8px;box-sizing:border-box}.dr-quick button{min-height:40px}
+@media(max-width:520px){#drSmart{padding:12px}.dr-smart-metric{padding:8px}.dr-smart-metric small{font-size:11px}.dr-quick label:first-of-type{flex-basis:100%}.dr-quick button{flex:1}.dr-smart-focus button{width:100%}.dr-smart-filters button{flex:1}.dr-smart-top h2{font-size:18px}}
+</style>
+
+<style>
+.dr-flex-panel{border:1px solid #29334e;border-radius:12px;padding:12px;background:#111b34}.dr-flex-panel summary{cursor:pointer;font-weight:600;color:#dbe5ff}.dr-flex-panel summary::marker{color:#a9bcff}.dr-flex-controls{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:12px 0}.dr-flex-controls label{display:grid;gap:4px;flex:1;min-width:100px;font-size:12px;color:#b9c9e8}.dr-flex-controls select,.dr-flex-controls input{color:inherit;background:#182342;border:1px solid #43547c;border-radius:8px;min-height:38px;min-width:0;width:100%;padding:7px;box-sizing:border-box;font:inherit}.dr-flex-list{display:grid;gap:6px}.dr-flex-slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #29334e}.dr-flex-slot:last-child{border-bottom:0}.dr-flex-slot div{min-width:0}.dr-flex-slot strong,.dr-flex-slot small{display:block}.dr-flex-slot small{color:#aab8d5;font-size:12px}.dr-flex-note{font-size:12px;color:#aab8d5;margin:6px 0;overflow-wrap:anywhere}#drFlexDialog{background:#0d1325;color:#f8f9ff;border:1px solid #35456b;border-radius:16px;padding:18px;width:min(500px,92vw);max-height:85dvh;overflow:auto;box-sizing:border-box}#drFlexDialog::backdrop{background:#0009}#drFlexDialog h2{margin:0;font-size:20px;overflow-wrap:anywhere}#drFlexDialog p{overflow-wrap:anywhere}#drFlexDialog .c-btn{min-height:38px}#drFlexDialog .dr-smart-filters{margin-top:12px}#drFlexDialog .dr-flex-list{margin-top:12px}#dailyPage .dr-flex-postpone{border-color:#52638b;color:#dbe5ff}#drFlexDialog .dr-smart-top button{flex-shrink:0}@media(max-width:520px){#drFlexDialog{padding:14px}.dr-flex-controls label{min-width:84px}.dr-flex-slot{flex-wrap:wrap}.dr-flex-slot button{margin-left:auto}}
+</style>
+
+<style>
+.dr-intelligence{border:1px solid #35456b;border-radius:12px;padding:13px;background:#111b34;min-width:0}
+.dr-intelligence>summary{cursor:pointer;font-weight:650;color:#dbe5ff;overflow-wrap:anywhere;line-height:1.5}
+.dr-intelligence>summary::marker{color:#a9bcff}
+.dr-intel-inner{display:grid;gap:14px;margin-top:12px}
+.dr-intel-section{border:1px solid #29334e;border-radius:12px;padding:12px;background:#151e34;min-width:0}
+.dr-intel-section h3{margin:0 0 8px;overflow-wrap:anywhere}
+.dr-intel-summary{display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap}
+.dr-intel-ring{display:grid;place-items:center;position:relative;width:98px;height:98px;border-radius:50%;background:conic-gradient(#58d4a3 var(--done-angle,0deg),#303c55 0);flex:none}
+.dr-intel-ring:before{content:'';position:absolute;inset:8px;background:#151e34;border-radius:50%}
+.dr-intel-ring strong{position:relative;font-size:23px}
+.dr-intel-numbers{flex:1;min-width:145px;display:grid;gap:7px}
+.dr-intel-kpi{display:flex;justify-content:space-between;align-items:start;gap:8px;font-size:13px}.dr-intel-kpi strong{white-space:nowrap}.dr-intel-kpi span{color:#bdcbe5}
+.dr-intel-list{display:grid;gap:0;min-width:0}.dr-intel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #29334e;min-width:0}.dr-intel-row:last-child{border-bottom:0}
+.dr-intel-row>div{flex:1;min-width:0}.dr-intel-row strong,.dr-intel-row small{display:block;overflow-wrap:anywhere}.dr-intel-row small,.dr-intel-note{color:#b3c2df;font-size:12px;line-height:1.45;margin:4px 0}
+.dr-intel-counts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.dr-intel-counts span{padding:5px 8px;background:#1e2b47;border-radius:7px;font-size:12px}
+.dr-intel-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dr-intel-section .c-btn{min-height:38px;white-space:normal}.dr-intel-row .c-btn{flex-shrink:0}.dr-intel-subhead{font-size:13px;margin:12px 0 4px;color:#dbe5ff;font-weight:650}
+@media(max-width:520px){.dr-intelligence,.dr-intel-section{padding:10px}.dr-intel-ring{width:80px;height:80px}.dr-intel-ring strong{font-size:19px}.dr-intel-summary{gap:9px}.dr-intel-numbers{min-width:130px}.dr-intel-kpi{font-size:12px}.dr-intel-row{align-items:flex-start}.dr-intel-buttons .c-btn{flex:1}}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),today=hmToday;let date=today,miniDate=today,filter='all',lastClock='',quickDraft=null;
+const add=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmt=s=>new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z'));
+function el(t,c,x){const a=document.createElement(t);if(c)a.className=c;if(x!==undefined)a.textContent=x;return a}
+function button(label,fn,primary=false){const b=el('button','c-btn'+(primary?' c-primary':''),label);b.type='button';b.onclick=fn;return b}
+const complete=e=>!!(e.items.length&&e.items.every(([id])=>state.checks[id]));
+const clockFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function clock(now=new Date()){const p=Object.fromEntries(clockFormat.formatToParts(now).map(x=>[x.type,x.value]));return {day:p.year+'-'+p.month+'-'+p.day,hhmm:p.hour+':'+p.minute,min:Number(p.hour)*60+Number(p.minute)}}
+function mins(s){return Number(s.slice(0,2))*60+Number(s.slice(3,5))}
+function duration(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min'}
+function classify(e,day,now){if(complete(e))return 'done';if(day<now.day)return 'late';if(!e.time)return 'untimed';if(day>now.day)return 'future';if(e.time>now.hhmm)return 'future';if(e.end&&now.hhmm<e.end||e.time===now.hhmm)return 'current';return 'late'}
+const labels={done:'Validée',late:'En retard',current:'En cours',next:'À suivre',future:'À venir',untimed:'À planifier'};
+function model(es,day,now){const timed=es.filter(e=>e.time),remaining=es.filter(e=>!complete(e)),upcoming=remaining.filter(e=>e.time&&(day>now.day||day===now.day&&e.time>=now.hhmm));const current=remaining.find(e=>classify(e,day,now)==='current'),next=upcoming.find(e=>classify(e,day,now)==='future'),late=remaining.filter(e=>classify(e,day,now)==='late');const intervals=remaining.filter(e=>e.time&&e.end&&e.end>e.time&&day>=now.day&&(day>now.day||e.end>now.hhmm)).map(e=>[day===now.day?Math.max(now.min,mins(e.time)):mins(e.time),mins(e.end)]).sort((a,b)=>a[0]-b[0]);let total=0,last=-1;for(const [start,end] of intervals){if(end>Math.max(last,start))total+=end-Math.max(last,start);last=Math.max(last,end)}return {done:es.length-remaining.length,total:es.length,remaining,late,current,next,timed,minutes:total}}
+const smart=el('section','panel');smart.id='drSmart';const top=el('div','dr-smart-top'),title=el('h2','','Ma journée'),clockText=el('small','note');top.append(title,clockText);
+const metrics=el('div','dr-smart-metrics'),values=[];for(const label of ['Validées','Restantes','Temps à venir']){const c=el('div','dr-smart-metric'),v=el('strong','','—');c.append(v,el('small','',label));metrics.append(c);values.push(v)}
+const progress=el('progress','dr-smart-progress');progress.max=1;progress.value=0;progress.setAttribute('aria-label','Progression de la journée');
+const focus=el('div','dr-smart-focus'),focusBody=el('div'),kicker=el('p','dr-smart-kicker'),focusName=el('h3'),focusMeta=el('p'),focusBtn=button('Voir l’activité',()=>{});focusBody.append(kicker,focusName,focusMeta);focus.append(focusBody,focusBtn);
+const quick=el('form','dr-quick'),ql=el('label','','Ajout rapide'),qn=el('input');qn.type='text';qn.placeholder='Ex. Appeler un partenaire';qn.maxLength=200;qn.required=true;ql.append(qn);const tl=el('label','','Heure (fac.)'),qt=el('input');qt.type='time';tl.append(qt);const qb=el('button','c-btn c-primary','Ajouter');qb.type='submit';quick.append(ql,tl,qb);const quickNote=el('small','note','Ajoute une tâche ponctuelle, puis confirme ou complète sa fiche.');smart.append(top,metrics,progress,focus,quick,quickNote);
+$('dailyPage').insertBefore(smart,$('dailyPage').querySelector('.dr-grid'));
+quick.onsubmit=e=>{e.preventDefault();const name=qn.value.trim();if(!name)return;quickDraft={date,name,ids:new Set(window.hmCalendarEventsForDate(date).map(x=>x.id))};window.hmOpenCalendarEvent(date);$('cType').value='Routine';$('cName').value=name;$('cItems').value=name;$('cTime').value=qt.value;$('cName').focus();};
+const dialog=$('cDialog');dialog.addEventListener('close',()=>{if(quickDraft){const draft=quickDraft;quickDraft=null;if(window.hmCalendarEventsForDate(draft.date).some(e=>!draft.ids.has(e.id)&&e.name===draft.name)){qn.value='';qt.value=''}}});
+
+// Flex uses the shared calendar only. Suggestions never write to state.
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const UNKNOWN_DURATION=30;
+function flexDuration(e){return e?.time&&e.end&&e.end>e.time?mins(e.end)-mins(e.time):UNKNOWN_DURATION}
+function flexCanMoveDate(e){return !e.pilot&&!e.base&&!e.projectId&&!e.dailyGoal&&!e.goal&&!state.calendarLinks?.[e.id]&&!e.items.some(([id])=>state.checks[id]||state.deliveryProofs?.[id])}
+function flexCanEdit(e){return !complete(e)&&(!e.pilot||!!hmPilotRows(state,e.date).find(r=>r.key===e.id)?.action.source)}
+function flexBusy(d,exclude){return window.hmCalendarEventsForDate(d).filter(e=>e.id!==exclude&&e.time).map(e=>[mins(e.time),e.end&&e.end>e.time?mins(e.end):Math.min(1440,mins(e.time)+UNKNOWN_DURATION)]).sort((a,b)=>a[0]-b[0])}
+function flexFree(d,length,start,end,exclude=null,now=clock()){
+ if(d<now.day||!Number.isInteger(length)||length<5||length>1439||start<0||end>1440||start>=end)return [];
+ let cursor=Math.max(start,d===now.day?Math.ceil(now.min/5)*5:0),out=[];
+ const push=(a,b)=>{a=Math.ceil(a/5)*5;if(b-a>=length)out.push({start:a,end:b})};
+ for(const [a,b] of flexBusy(d,exclude)){if(b<=cursor)continue;if(a>=end)break;if(a>cursor)push(cursor,Math.min(a,end));cursor=Math.max(cursor,b);if(cursor>=end)break}
+ if(cursor<end)push(cursor,end);return out;
+}
+function flexFits(d,start,length,exclude=null,now=clock()){return d>=now.day&&start>=0&&start+length<1440&&(d!==now.day||start>=now.min)&&!flexBusy(d,exclude).some(([a,b])=>start<b&&a<start+length)}
+function flexInput(label,type,value){const l=el('label','',label),n=el('input');n.type=type;n.value=value;l.append(n);return [l,n]}
+function flexSelect(label,choices,value){const l=el('label','',label),n=el('select');for(const [v,t] of choices)n.append(new Option(t,String(v)));n.value=String(value);l.append(n);return [l,n]}
+function flexSlots(host,gaps,length,onChoose){host.replaceChildren();if(!gaps.length){host.append(el('p','dr-flex-note','Aucun créneau compatible dans cette plage.'));return}for(const g of gaps){const line=el('div','dr-flex-slot'),info=el('div');info.append(el('strong','',hhmm(g.start)+' – '+hhmm(g.end)),el('small','',duration(g.end-g.start)+' disponible'));line.append(info,button('Choisir '+hhmm(g.start),()=>onChoose(g.start,length)));host.append(line)}}
+const flexDialog=el('dialog');flexDialog.id='drFlexDialog';const flexHead=el('div','dr-smart-top'),flexHeading=el('h2','','Reporter une action'),flexClose=button('Fermer',()=>flexDialog.close());flexHead.append(flexHeading,flexClose);
+const flexName=el('p'),flexContext=el('p','dr-flex-note'),flexDays=el('div','dr-smart-filters'),flexQuick=el('div','dr-flex-list'),flexControls=el('div','dr-flex-controls'),flexList=el('div','dr-flex-list'),flexMsg=el('p','dr-flex-note');flexMsg.setAttribute('role','status');
+const [flexDL,flexDur]=flexSelect('Durée',[15,30,45,60,90,120,180].map(v=>[v,duration(v)]),30),[flexSL,flexStart]=flexInput('De','time','08:00'),[flexEL,flexEnd]=flexInput('À','time','21:00');flexControls.append(flexDL,flexSL,flexEL);
+const [flexDateLabel,flexDateInput]=flexInput('Choisir une autre date','date','');flexDateInput.id='drFlexCustomDate';flexDateInput.max='2100-12-31';flexDateLabel.style.cssText='display:grid;gap:5px;margin:10px 0;';flexDateInput.style.cssText='width:100%;min-width:0;box-sizing:border-box;color-scheme:dark;';flexDateLabel.setAttribute('for','drFlexCustomDate');
+flexDialog.append(flexHead,flexName,flexContext,flexDays,flexDateLabel,flexQuick,flexControls,flexList,flexMsg);document.body.append(flexDialog);flexDialog.setAttribute('aria-labelledby','drFlexHeading');flexHeading.id='drFlexHeading';
+let moving=null,moveDate='';
+function openFlex(e){if(!flexCanEdit(e))return;const n=clock();moving=e;moveDate=e.date>=n.day?e.date:n.day;flexName.textContent=e.name+' · '+fmt(e.date)+(e.time?' · '+e.time+(e.end?' – '+e.end:''):'');flexContext.textContent=flexCanMoveDate(e)?'Une seule occurrence sera modifiée. Les autres restent inchangées.':'Date conservée pour protéger l’historique et les objectifs associés.';
+ if(!flexCanMoveDate(e))moveDate=e.date;
+ const len=flexDuration(e);if(!Array.from(flexDur.options).some(o=>Number(o.value)===len))flexDur.add(new Option(duration(len),String(len)));flexDur.value=String(len);flexStart.value='08:00';flexEnd.value='21:00';flexMsg.textContent='';renderFlex();flexDialog.showModal();
+}
+function renderFlex(){if(!moving)return;const e=moving,n=clock(),canDate=flexCanMoveDate(e),len=Number(flexDur.value);flexDays.replaceChildren();const dates=canDate?[...new Set([...(e.date>=n.day?[e.date]:[]),n.day,add(n.day,1)])].sort():[e.date];
+ for(const d of dates){const b=button(d===n.day?'Aujourd’hui':d===add(n.day,1)?'Demain':fmt(d),()=>{moveDate=d;flexMsg.textContent='';renderFlex()});b.setAttribute('aria-pressed',String(d===moveDate));flexDays.append(b)}
+ flexDateLabel.hidden=!canDate;flexDateLabel.style.display=canDate?'grid':'none';flexDateInput.disabled=!canDate;flexDateInput.min=n.day;flexDateInput.value=moveDate;const start=flexStart.value?mins(flexStart.value):-1,end=flexEnd.value?mins(flexEnd.value):-1;flexQuick.replaceChildren();if(moveDate===e.date&&e.time&&moveDate>=n.day){const target=Math.max(mins(e.time)+30,moveDate===n.day?Math.ceil(n.min/5)*5+30:0);if(flexFits(moveDate,target,len,e.id,n))flexQuick.append(button((target===mins(e.time)+30?'Reporter de 30 min · ':'Dans 30 min · ')+hhmm(target),()=>chooseFlex(target,len)))}
+ if(!flexStart.value||!flexEnd.value||start>=end){flexList.replaceChildren(el('p','dr-flex-note','Choisis une plage horaire valide.'));return}
+ flexSlots(flexList,flexFree(moveDate,len,start,end,e.id,n),len,chooseFlex);
+ const alert=hmAlertChoice(state,e.id,e.alertAt);flexMsg.textContent=moveDate< n.day?'Cette occurrence passée ne peut pas être déplacée vers une autre date ici.':alert!=='default'&&alert!=='off'?'Rappel personnalisé à '+alert+' : il reste à cette heure. Vérifie-le avant de confirmer.':'Les rappels standards suivront le nouvel horaire après confirmation.';
+}
+function chooseFlex(start,length){if(!moving)return;const e=window.hmCalendarEventsForDate(moving.date).find(x=>x.id===moving.id);if(!e||!flexCanEdit(e)||moveDate!==e.date&&!flexCanMoveDate(e)||!flexFits(moveDate,start,length,e.id)){flexMsg.textContent='Ce créneau ou cette action a changé. Vérifie les disponibilités.';return}const proposal={date:moveDate,time:hhmm(start),end:hhmm(start+length)};flexDialog.close();window.hmOpenCalendarEvent(e.date,e,proposal)}
+flexDateInput.onchange=()=>{
+ if(!moving||!flexCanMoveDate(moving)){renderFlex();return;}
+ const d=flexDateInput.value,n=clock();
+ if(!d||!flexDateInput.validity.valid||d<n.day||d>flexDateInput.max){flexDateInput.value=moveDate;flexMsg.textContent='Choisis une date valide à partir d’aujourd’hui.';return;}
+ moveDate=d;flexMsg.textContent='';renderFlex();
+};
+for(const input of [flexDur,flexStart,flexEnd])input.onchange=renderFlex;
+
+
+// V86: persistent availability panel beside the day's booked missions.
+const freePanel=el('section','panel');freePanel.id='drFreeSlots';freePanel.setAttribute('aria-labelledby','drFreeTitle');
+const freeHeader=el('div','dr-smart-top'),freeTitle=el('h2','','Créneaux libres'),freeTotal=el('strong','dr-free-total');freeTitle.id='drFreeTitle';freeHeader.append(freeTitle,freeTotal);
+const freeControls=el('div','dr-flex-controls'),[freeStartLabel,freeStart]=flexInput('De','time','06:00'),[freeEndLabel,freeEnd]=flexInput('À','time','22:00');freeStart.id='drFreeStart';freeEnd.id='drFreeEnd';freeControls.append(freeStartLabel,freeEndLabel);
+const freeList=el('div','dr-flex-list'),freeNote=el('p','dr-flex-note'),freeMsg=el('p','dr-flex-note');freeList.id='drFreeList';freeMsg.setAttribute('role','status');
+freePanel.append(freeHeader,freeControls,freeList,freeNote,freeMsg);$('drUntimed').closest('section').before(freePanel);
+const freeStyle=el('style');freeStyle.textContent='#drFreeSlots{min-width:0}#drFreeSlots .dr-free-total{font-size:13px;color:#79e0b7}#drFreeSlots .dr-flex-controls{margin:10px 0;grid-template-columns:repeat(2,minmax(0,1fr))}#drFreeSlots .dr-flex-controls label{min-width:0}#drFreeSlots .dr-flex-controls input{min-width:0;width:100%;box-sizing:border-box}#drFreeSlots .dr-flex-slot button{min-height:34px}#drFreeSlots .dr-flex-note:empty{display:none}';document.head.append(freeStyle);
+let freePaintKey='';
+function dailyFreeGaps(d,start,end,now){
+ // Exact minute intervals; retain the shared 30-minute estimate for tasks without end times.
+ let cursor=Math.max(start,d===now.day?now.min:0),out=[];
+ for(const [a,b] of flexBusy(d,null)){if(b<=cursor)continue;if(a>=end)break;if(a>cursor&&cursor<end)out.push({start:cursor,end:Math.min(a,end)});cursor=Math.max(cursor,b);if(cursor>=end)break;}
+ if(cursor<end)out.push({start:cursor,end});
+ return out.filter(g=>g.end>g.start);
+}
+function paintFreeSlots(n=clock()){
+ const start=freeStart.value?mins(freeStart.value):-1,end=freeEnd.value?mins(freeEnd.value):-1;
+ const past=date<n.day,gaps=start>=0&&end>start?dailyFreeGaps(date,start,end,n):[];
+ const key=JSON.stringify([date,start,end,past,gaps]);
+ if(key===freePaintKey)return;freePaintKey=key;freeList.replaceChildren();freeMsg.textContent='';
+ if(start<0||end<=start){freeTotal.textContent='';freeNote.textContent='';freeList.append(el('p','note','Choisis une plage horaire valide.'));return;}
+ freeTotal.textContent=duration(gaps.reduce((sum,g)=>sum+g.end-g.start,0))+' '+(past?'non planifié':'disponible');
+ freeNote.textContent=(past?'Journée passée : plages non planifiées, en lecture seule. ':date===n.day?'Disponibilités restantes à partir de maintenant. ':'Disponibilités selon le planning de cette journée. ')+'Une mission sans heure de fin réserve 30 min par estimation. Les missions sans horaire ne bloquent pas de créneau.';
+ if(!gaps.length){freeList.append(el('p','note','Aucun créneau libre dans cette plage.'));return;}
+ for(const g of gaps){const line=el('div','dr-flex-slot'),info=el('div');line.dataset.start=hhmm(g.start);line.dataset.end=hhmm(g.end);info.append(el('strong','',hhmm(g.start)+' – '+hhmm(g.end)),el('small','',duration(g.end-g.start)+' disponible'));line.append(info);
+  if(!past){const b=button('Planifier',()=>{const d=date,now=clock(),a=Math.max(g.start,d===now.day?now.min:0),end=Math.min(g.end,a+30);if(end-a<5||!flexFits(d,a,end-a,null,now)){freePaintKey='';paintFreeSlots(now);freeMsg.textContent='Ce créneau a changé. Vérifie les disponibilités.';return;}const error=window.hmOpenFreeSlotMission(d,hhmm(a),hhmm(end));if(error){freePaintKey='';paintFreeSlots(now);freeMsg.textContent=error;}});b.disabled=g.end-g.start<5;line.append(b);}
+  freeList.append(line);
+ }
+}
+for(const input of [freeStart,freeEnd])input.onchange=()=>{freePaintKey='';paintFreeSlots();};
+const filters=el('div','dr-smart-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filtrer les actions');const filterButtons={};
+for(const [key,label] of [['all','Toutes'],['remaining','Restantes'],['late','En retard']]){const b=button(label,()=>{filter=key;render(false)});filterButtons[key]=b;filters.append(b)}
+$('drTimed').before(filters);
+function drDeleteReason(e,d){if(!e?.id||!e.date)return 'Cette tâche n’est plus disponible.';if(e.pilot)return 'Gérer cette routine dans les paramètres.';if(d.deletedMissionIds.includes(e.id))return 'Cette tâche est déjà supprimée.';if(e.items.some(([id])=>d.checks[id]||d.deliveryProofs?.[id]))return 'Suppression refusée : un livrable validé ou avec preuve doit être conservé.';return '';}
+function drRemoveOccurrence(e,d){const error=drDeleteReason(e,d);if(error)return error;d.calendarEvents=d.calendarEvents.filter(x=>x.id!==e.id);d.deletedMissionIds.push(e.id);return '';}
+function item(e){const a=el('article','dr-card'),h=el('div','c-rowhead'),status=el('span','dr-smart-status');h.append(el('h3','',e.name),status);a.append(h,el('p','c-meta',e.type+' · '+(vDomains.find(x=>x[0]===window.hmDomainOf(e))?.[1]||'Autre / non classé')));const d=el('details'),sum=el('summary','',e.items.filter(([id])=>state.checks[id]).length+' / '+e.items.length+' livrables');d.append(sum);e.items.forEach(([id,l])=>d.append(checkRow(id,l)));a.append(d);const doneBtn=button(complete(e)?'Annuler la validation':'Marquer comme faite',()=>{if(!complete(e)&&e.items.length>1&&!confirm('Valider tous les livrables de cette action ?'))return;hmSetActionDone(e,!complete(e))},!complete(e));doneBtn.disabled=e.date>hmToday||!e.items.length||e.pilot&&!!hmPilotRows(state,e.date).find(r=>r.key===e.id)?.action.historical;const b=button(e.time?'Modifier le créneau':'Planifier un créneau',()=>window.hmOpenCalendarEvent(date,e));a.append(doneBtn,b,hmAlertButton(e));if(flexCanEdit(e)){const r=button(e.time?'Reporter':'Trouver un créneau',()=>openFlex(e));r.classList.add('dr-flex-postpone');a.append(r)}if(!e.pilot){const remove=button('Supprimer',()=>window.hmRequestMissionDelete(e,()=>render(false)));remove.classList.add('dr-delete');a.append(remove)}return a}
+function statusFor(e,m,n){return classify(e,date,n)==='future'&&e.id===m.next?.id?'next':classify(e,date,n)}
+function setStatus(card,e,m,n){const s=statusFor(e,m,n);card.dataset.smartStatus=s;card.querySelector('.dr-smart-status').textContent=labels[s]}
+function paintSmart(es,m,n){paintFreeSlots(n);title.textContent=date===n.day?'Ma journée':date>n.day?'Préparer ma journée':'Ma journée passée';clockText.textContent=date===n.day?'Rome · '+n.hhmm:fmt(date);values[0].textContent=m.done+' / '+m.total;values[1].textContent=String(m.remaining.length);values[2].textContent=duration(m.minutes);values[2].title='Durée future des créneaux non validés avec heure de fin, hors chevauchements';progress.max=Math.max(1,m.total);progress.value=m.done;let e=m.current||m.next||m.late[0]||m.remaining.find(x=>!x.time);if(e){const s=statusFor(e,m,n);kicker.textContent=s==='current'?'Activité en cours':s==='next'?(date===n.day?'Prochaine activité · dans '+duration(mins(e.time)-n.min):'Première activité à venir'):s==='late'?'Action en retard':'Action à planifier';focusName.textContent=e.name;focusMeta.textContent=(e.time?e.time+(e.end?' – '+e.end:''):'Sans horaire')+(m.late.length?' · '+m.late.length+' en retard':'');focusBtn.hidden=false;focusBtn.onclick=()=>{if(filter!=='all'){filter='all';render(false)}const card=[...$('dailyPage').querySelectorAll('[data-drid]')].find(x=>x.dataset.drid===e.id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.querySelector('button')?.focus({preventScroll:true})}}}else{kicker.textContent='Programme';focusName.textContent=m.total?'Toutes les actions sont validées':'Aucune activité programmée';focusMeta.textContent=m.total?'Tu as terminé les actions de cette journée.':'Ajoute une tâche ou sélectionne une autre date.';focusBtn.hidden=true}for(const [k,b] of Object.entries(filterButtons)){b.setAttribute('aria-pressed',String(k===filter));b.textContent=k==='all'?'Toutes ('+m.total+')':k==='remaining'?'Restantes ('+m.remaining.length+')':'En retard ('+m.late.length+')'}}
+function render(updatePilot=true){if(!date)return;if(updatePilot&&typeof window.hmPilotRenderDaily==='function')window.hmPilotRenderDaily(date);$('drDate').value=date;$('drTitle').textContent=fmt(date);const es=window.hmCalendarEventsForDate(date),n=clock(),m=model(es,date,n);lastClock=n.day+' '+n.hhmm;paintSmart(es,m,n);const t=es.filter(e=>e.time),u=es.filter(e=>!e.time),visible=e=>filter==='all'||filter==='remaining'&&!complete(e)||filter==='late'&&classify(e,date,n)==='late';$('drStats').textContent=m.done+' / '+m.total+' validées';const host=$('drTimed'),rest=$('drUntimed'),opens=new Set([...$('dailyPage').querySelectorAll('details[open]')].map(x=>x.closest('[data-drid]')?.dataset.drid));host.replaceChildren();rest.replaceChildren();function restore(card,e){card.dataset.drid=e.id;if(opens.has(e.id))card.querySelector('details').open=true;setStatus(card,e,m,n);return card}const shown=t.filter(visible);let marker=false;function nowMarker(){marker=true;host.append(el('div','dr-smart-now','MAINTENANT · '+n.hhmm))}
+shown.forEach(e=>{if(date===n.day&&!marker&&e.time>=n.hhmm)nowMarker();const row=el('div','dr-row');row.append(el('div','dr-time',e.time+(e.end?' – '+e.end:'')),restore(item(e),e));host.append(row)});if(date===n.day&&!marker&&shown.length)nowMarker();u.filter(visible).forEach(e=>rest.append(restore(item(e),e)));
+if(!shown.length)host.append(el('p','note',filter==='all'?'Aucun créneau programmé.':'Aucune action horaire pour ce filtre.'));if(!u.filter(visible).length)rest.append(el('p','note',filter==='all'?'Toutes les missions ont un horaire.':'Aucune action sans horaire pour ce filtre.'));
+for(const x of window.hmFinancialDue?.(date)||[]){const c=el('article','dr-card');c.append(el('h3','',x.label),el('p','c-meta','Échéance financière · '+x.remaining.toFixed(2)+' € restant'));const b=button('Gérer le règlement',()=>routeButtons[11].click());c.append(b);rest.append(c)}
+const conflicts=[];for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++)if(t[i].end&&t[j].end&&t[i].time<t[j].end&&t[j].time<t[i].end)conflicts.push(t[i].name+' / '+t[j].name);$('drConflicts').replaceChildren(...(conflicts.length?conflicts.map(x=>el('p','',x)):[el('p','note','Aucun chevauchement détecté entre les créneaux avec heure de début et de fin.')]));
+}
+function go(d){date=d;filter='all';render()}
+$('drPrev').onclick=()=>go(add(date,-1));$('drNext').onclick=()=>go(add(date,1));$('drToday').onclick=()=>go(clock().day);$('drDate').onchange=e=>{if(e.target.value)go(e.target.value)};$('drNew').onclick=()=>{window.hmOpenCalendarEvent(date);$('cType').value='Routine'};
+routeButtons[7].addEventListener('click',()=>render());window.hmDailyAfterSave=d=>{if(!$('dailyPage').hidden){date=d;render()}};document.addEventListener('change',e=>{if(e.target.matches('[data-check]')&&!$('dailyPage').hidden)render()});
+function tick(){if(document.hidden||$('dailyPage').hidden||document.querySelector('dialog[open]'))return;const n=clock();if(lastClock===n.day+' '+n.hhmm)return;if($('dailyPage').contains(document.activeElement)&&document.activeElement.matches('input,textarea,select,button,summary')){const es=window.hmCalendarEventsForDate(date),m=model(es,date,n);paintSmart(es,m,n);for(const card of $('dailyPage').querySelectorAll('[data-drid]')){const e=es.find(x=>x.id===card.dataset.drid);if(e)setStatus(card,e,m,n)}return}render(false)}
+setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
+render();
+})();
+</script>
+<style>.hm-pilot-settings,.hm-pilot-daily{margin:16px 0}.hm-pilot-settings input[type=checkbox],.hm-pilot-daily input[type=checkbox]{width:auto;min-width:18px;height:18px;justify-self:start;accent-color:#6187ff}.hm-pilot-settings .dr-card,.hm-pilot-daily .dr-card{margin:12px 0;padding:14px}.hm-pilot-daily .v-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.hm-pilot-settings h3,.hm-pilot-daily h3{margin-top:14px}.hm-pilot-daily progress{width:100%;height:12px;accent-color:#6187ff}.hm-pilot-daily .hm-pilot-execution,.hm-pilot-daily .hm-pilot-result{margin:10px 0;padding:12px}.hm-pilot-daily .v-tabs{display:flex;flex-wrap:wrap;gap:6px}.hm-pilot-daily .v-tabs [aria-pressed=true]{background:#344a82;color:white}</style>
+<script>
+(()=>{
+function hmPilotActionsForDate(p,paths,logs,date){
+ const rows=p.actions.filter(a=>a.from<=date&&(!a.until||date<=a.until)).map(a=>({id:a.id,label:a.label,main:a.main}));
+ for(const x of paths.filter(x=>p.paths.includes(x.id)&&x.date===date&&x.reviewed>=5))rows.unshift({id:'path:'+p.id+':'+x.id,label:x.answers[5],main:true});
+ const day=logs[date]||{};for(const [id,r] of Object.entries(day))if(r.project===p.id&&!rows.some(a=>a.id===id))rows.push({id,label:r.label,main:false,historical:true});
+ return rows;
+}
+function hmPilotActionStats(p,paths,logs,scope,date,today){
+ const r=hmCascadeRange(scope,date),cutoff=date<today?date:today;let done=0,due=0,planned=0;
+ for(let n=Date.parse(r.start+'T12:00:00Z'),end=Date.parse(r.end+'T12:00:00Z');n<=end;n+=86400000){
+ const day=new Date(n).toISOString().slice(0,10),actions=hmPilotActionsForDate(p,paths,logs,day);planned+=actions.length;
+ if(day<=cutoff){due+=actions.length;for(const a of actions){const old=logs[day]?.[a.id];if(old?.done&&old.label===a.label&&old.project===p.id)done++}}
+ }
+ return {...r,done,due,planned,percent:due?done/due*100:null,planPercent:planned?done/planned*100:null};
+}
+const settings=document.getElementById('settingsPage'),daily=document.getElementById('dailyPage');if(!settings||!daily)return;
+const E=(t,x,c)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n},F=(l,n)=>{const a=E('label',l);a.append(n);return a},I=(type,v='')=>{const n=E('input');n.type=type;n.value=v;return n},O=(s,v,l)=>s.add(new Option(l,v)),B=(l,f)=>{const b=E('button',l,'v-btn');b.type='button';b.onclick=f;return b},uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),dayshift=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*86400000).toISOString().slice(0,10),fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n),scopes=[['Y','Année'],['H','Semestre'],['Q','Trimestre'],['M','Mois'],['W','Semaine'],['D','Jour']],domains=[...vDomains.map(([k,n])=>[k,n]),['other','Autre']],db=()=>state.dailyPilot||(state.dailyPilot={projects:[],logs:{}}),metrics=()=>Array.isArray(state.okrCascade)?state.okrCascade:[],paths=()=>Array.isArray(state.traguardo)?state.traguardo:[],due=(a,d)=>a.from<=d&&(!a.until||d<=a.until),labelDomain=d=>domains.find(x=>x[0]===d)?.[1]||'Autre';
+let selected='',busy=false,date=hmToday,period='D';
+const sp=E('section',undefined,'panel hm-cascade hm-pilot-settings'),dp=E('section',undefined,'panel hm-cascade hm-pilot-daily'),sc=E('div'),dc=E('div'),ss=E('p'),ds=E('p'),sel=E('select');
+ss.setAttribute('role','status');ds.setAttribute('role','status');
+sp.append(E('h2','Paramètres · Traguardo et OKR'),E('p','Configure tes projets, leurs actions à cocher et leurs indicateurs numériques. Les données existantes sont conservées.'));
+const cf=E('form',undefined,'hm-c-grid'),cn=I('text'),cd=E('select'),cb=E('button','Ajouter un projet','v-btn v-primary');cn.required=true;cn.maxLength=200;domains.forEach(([k,n])=>O(cd,k,n));cb.type='submit';cf.append(F('Nom du projet',cn),F('Domaine de vie',cd),cb);sp.append(cf,F('Projet à configurer',sel),sc,ss);settings.prepend(sp);
+dp.append(E('h2','Avancement de la Daily Routine'),E('p','Une action validée une seule fois. Les objectifs se calculent automatiquement.'),dc,ds);daily.append(dp);
+function refresh(){renderSettings();renderDaily(date);if(typeof window.hmRenderTraguardo==='function')window.hmRenderTraguardo()}
+async function save(change,where){if(busy)return;busy=true;sp.inert=dp.inert=true;where.textContent='Synchronisation…';try{change();await hmRemote.commit(state);window.hmSyncMissions?.();window.hmDailyAfterSave?.(date);where.textContent='Enregistrement confirmé.'}catch(e){where.textContent='Sauvegarde non confirmée. Vérifie la synchronisation avant de quitter.'}finally{busy=false;sp.inert=dp.inert=false;refresh()}}
+cf.onsubmit=e=>{e.preventDefault();if(!cn.value.trim()||db().projects.length>=100)return;const p={id:uid(),name:cn.value.trim(),domain:cd.value,actions:[],metrics:[],paths:[]};save(()=>{db().projects.push(p);selected=p.id;cn.value=''},ss)};
+sel.onchange=()=>{selected=sel.value;renderSettings()};
+function renderSettings(){const ps=db().projects;sel.replaceChildren();if(!ps.length)O(sel,'','Aucun projet');ps.forEach(p=>O(sel,p.id,p.name+' · '+labelDomain(p.domain)));if(!ps.some(p=>p.id===selected))selected=ps[0]?.id||'';sel.value=selected;sc.replaceChildren();const p=ps.find(p=>p.id===selected);if(!p){sc.append(E('p','Ajoute un projet pour commencer.'));return}
+sc.append(E('h3','Traguardo · parcours stratégique'));const linked=paths().filter(x=>x.domain===p.domain);if(!linked.length)sc.append(E('p','Aucun parcours dans ce domaine. Crée-le dans Vision et objectifs.'));for(const x of linked){const box=I('checkbox');box.checked=p.paths.includes(x.id);box.onchange=()=>save(()=>{p.paths=box.checked?[...new Set([...p.paths,x.id])]:p.paths.filter(id=>id!==x.id)},ss);sc.append(F(x.title+' · '+x.date,box))}sc.append(B('Ouvrir Vision et objectifs',()=>selectRoute(1)));
+sc.append(E('h3','Traguardo · actions programmées'));const af=E('form',undefined,'hm-c-grid'),al=I('text'),from=I('date',hmToday),until=I('date'),repeat=E('select'),main=I('checkbox'),at=I('time'),ae=I('time'),ab=E('button','Ajouter une action','v-btn v-primary');al.required=from.required=true;al.maxLength=500;O(repeat,'daily','Tous les jours');O(repeat,'once','Une seule journée');ab.type='submit';const alertFields=hmAlertFields();af.append(alertFields.host,F('Action',al),F('À partir du',from),F('Répétition',repeat),F('Jusqu’au (facultatif)',until),F('Heure de début',at),F('Heure de fin (facultative)',ae),F('Action prioritaire',main),ab);af.onsubmit=e=>{e.preventDefault();const a={id:uid(),label:al.value.trim(),from:from.value,until:repeat.value==='once'?from.value:until.value,repeat:repeat.value,main:main.checked,time:at.value,end:ae.value,alertAt:alertFields.value(),alertText:alertFields.text.value()};if(!hmAlertTimeValid(a.alertAt)||!hmSlotValid(a.time,a.end)||!a.label||!a.from||a.until&&a.until<a.from||p.actions.length>=500){ss.textContent='Action ou dates invalides.';return}save(()=>p.actions.push(a),ss)};sc.append(af);
+for(const a of p.actions){const row=E('div',undefined,'dr-card');const alertEdit=hmAlertFields(a.alertAt||'default',a.alertText);row.append(alertEdit.host,B('Enregistrer l’alerte récurrente',()=>{if(!hmAlertTimeValid(alertEdit.value()))return;save(()=>{a.alertAt=alertEdit.value();a.alertText=alertEdit.text.value()},ss)}));const goalSel=E('select');O(goalSel,'','Automatique si un seul objectif du jour');for(const g of paths().filter(x=>p.paths.includes(x.id)))O(goalSel,g.id,g.date+' — '+(g.answers[5]||g.title));goalSel.value=a.dailyGoal||'';goalSel.onchange=()=>save(()=>{a.dailyGoal=goalSel.value},ss);row.append(F('Objectif journalier associé',goalSel));const editDate=hmToday<a.from?a.from:hmToday,slot=hmSlotFor(a,editDate),st=I('time',slot.time),en=I('time',slot.end);row.append(E('strong',(a.main?'Prioritaire · ':'')+a.label),E('p',a.from+' → '+(a.until||'sans fin')+' · '+(a.repeat==='once'?'ponctuelle':'quotidienne')));if(a.repeat==='daily'&&(!a.until||a.until>hmToday)&&a.from<=hmToday){row.append(B('Arrêter après aujourd’hui',()=>save(()=>{a.until=hmToday},ss)),B('Remplacer à partir de demain',()=>{al.value=a.label;from.value=dayshift(hmToday,1);until.value=a.until||'';repeat.value=a.repeat;main.checked=a.main;at.value=slot.time;ae.value=slot.end;al.focus();ss.textContent='Ajoute la nouvelle action puis arrête l’ancienne après aujourd’hui.'}))}row.append(F('Début',st),F('Fin',en),B('Enregistrer les horaires à partir du '+editDate,()=>{if(!hmSlotValid(st.value,en.value)){ss.textContent='Horaire invalide.';return}save(()=>{a.timeRules=a.timeRules||{};a.timeRules[editDate]={time:st.value,end:en.value};if(a.slots)delete a.slots[editDate]},ss)}));row.append(B('Reprendre comme nouvelle action',()=>{al.value=a.label;from.value=hmToday;until.value='';repeat.value=a.repeat;main.checked=a.main;at.value=slot.time;ae.value=slot.end;al.focus()}));sc.append(row)}
+sc.append(E('h3','OKR · indicateurs du projet'));const available=metrics().filter(m=>m.domain===p.domain);if(!available.length)sc.append(E('p','Aucun indicateur dans ce domaine. Tu peux en créer un ci-dessous.'));for(const m of available){const box=I('checkbox');box.checked=p.metrics.includes(m.id);box.onchange=()=>save(()=>{p.metrics=box.checked?[...new Set([...p.metrics,m.id])]:p.metrics.filter(id=>id!==m.id)},ss);sc.append(F(m.name+' ('+m.unit+')',box))}
+const mf=E('form',undefined,'hm-c-grid'),mn=I('text'),mu=I('text'),ms=I('date',hmToday),mb=I('number','0'),mt=E('select'),md=I('date',hmToday),mk=E('select'),ma=I('number'),submit=E('button','Créer et associer l’indicateur','v-btn v-primary');mn.required=mu.required=ms.required=mb.required=md.required=ma.required=true;mn.maxLength=200;mu.maxLength=30;ms.max=hmToday;mb.min='0';mb.max='1000000000000';mb.step='any';ma.min='0.01';ma.max='1000000000000';ma.step='any';scopes.forEach(([k,n])=>O(mt,k,n));mt.value='M';O(mk,'integer','Nombre entier');O(mk,'decimal','Nombre décimal');submit.type='submit';mf.append(F('Libellé de l’indicateur',mn),F('Unité',mu),F('Début de suivi',ms),F('Valeur initiale',mb),F('Temporalité',mt),F('Date de référence',md),F('Type numérique',mk),F('Cible additionnelle',ma),submit);mf.onsubmit=e=>{e.preventDefault();const plan={scope:mt.value,date:md.value,kind:mk.value,amount:Number(ma.value)},base=Number(mb.value);if(!mn.value.trim()||!mu.value.trim()||!ms.value||ms.value>hmToday||!Number.isFinite(base)||base<0||base>1e12||!hmCascadePlanValid(plan,ms.value)||metrics().length>=100){ss.textContent='Indicateur invalide.';return}const m={id:uid(),name:mn.value.trim(),unit:mu.value.trim(),domain:p.domain,since:ms.value,baseline:base,targets:{},days:{},plan};save(()=>{state.okrCascade=[...metrics(),m];p.metrics.push(m.id)},ss)};sc.append(mf,B('Modifier les cibles existantes dans Vision et objectifs',()=>selectRoute(1)));
+}
+
+function renderDaily(d){
+ date=d||hmToday;dc.replaceChildren();const filter=E('div',undefined,'v-tabs');filter.setAttribute('aria-label','Période de progression');for(const [key,title] of [...scopes].reverse()){const b=B(title,()=>{period=key;renderDaily(date)});b.setAttribute('aria-pressed',String(period===key));filter.append(b)}dc.append(filter);
+ const r=hmCascadeRange(period,date),all=[];
+ for(let n=Date.parse(r.start+'T12:00:00Z'),last=Date.parse(r.end+'T12:00:00Z');n<=last;n+=86400000){const day=new Date(n).toISOString().slice(0,10),es=window.hmCalendarEventsForDate(day);all.push(...es)}
+ dc.append(E('p',r.start+' — '+r.end));
+ hmActionGauge(dc,period==='D'?'Avancement des actions':'Avancement sur la période',hmActionSummary(all,state),period==='D'?'':'Toutes les actions prévues sur la période');
+ if(period!=='D')return;
+ const goals=hmDailyObjectives(state,date,window.hmCalendarEventsForDate(date));if(goals.length){dc.append(E('h3','Objectifs journaliers · '+date));for(const g of goals){const c=hmActionGauge(dc,g.project+' — '+g.title,g,g.unassigned?'à associer dans les paramètres':g.total===0?'Aucune action associée':g.done===g.total?'Objectif atteint':'Objectif en cours');if(g.unassigned)c.append(B('Associer les actions',()=>selectRoute(6)))}}
+}
+
+window.hmPilotRenderDaily=renderDaily;window.hmPilotRefresh=refresh;routeButtons[6].addEventListener('click',renderSettings);refresh();
+})();
+</script>

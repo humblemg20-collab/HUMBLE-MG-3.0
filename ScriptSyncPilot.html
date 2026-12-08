@@ -1,0 +1,276 @@
+<script>
+
+
+
+function hmOkrExecution_(data,m,start,end,today){
+ const links=Array.isArray(m.actionLinks)?m.actionLinks:[], cutoff=end<today?end:today;
+ if(!links.length||!start||!end||start>end||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end))||Date.parse(end)-Date.parse(start)>3660*86400000)return null;
+ const by=new Map(),missing=new Set(),deleted=new Set(data.deletedMissionIds||[]),projects=data.dailyPilot?.projects||[],events=data.calendarEvents||[];
+ const active=(l,d)=>d>=m.since&&d>=l.from&&(!l.until||d<=l.until)&&d>=start&&d<=end;
+ const bucket=d=>{if(!by.has(d))by.set(d,{date:d,planned:0,validated:0,explicitlyUnchecked:0});return by.get(d);};
+ const add=(d,done,unchecked)=>{const r=bucket(d);r.planned++;if(d<=cutoff){r.validated+=Number(done);r.explicitlyUnchecked+=Number(unchecked);}};
+ const matched=new Set();
+ for(const l of links.filter(x=>x.kind==='pilot')){
+  const p=projects.find(p=>p.domain===m.domain&&(p.actions||[]).some(a=>a.id===l.id)),a=p?.actions?.find(a=>a.id===l.id);
+  if(!a){missing.add(l.label||l.id);continue;}
+  const first=[start,m.since,l.from,a.from].sort().pop(),last=[end,l.until||end,a.until||end].sort()[0];
+  for(let d=first;d<=last;d=new Date(Date.parse(d)+86400000).toISOString().slice(0,10)){
+   const key=p.id+'|'+a.id+'|'+d;if(matched.has(key))continue;matched.add(key);
+   const log=data.dailyPilot?.logs?.[d]?.[a.id],recorded=log?.project===p.id&&log?.label===a.label;
+   add(d,recorded&&log.done===true,recorded&&log.done===false);
+  }
+ }
+ const calendarLinks=links.filter(l=>l.kind==='mission'||l.kind==='series');
+ for(const l of calendarLinks)if(!events.some(e=>(l.kind==='mission'?e.id===l.id:e.series===l.id)&&((data.missionDomains||{})[e.id]||e.domain)===m.domain))missing.add(l.label||l.id);
+ const seen=new Set();
+ for(const e of events){
+  if(!e?.id||!e.date||seen.has(e.id)||deleted.has(e.id)||((data.missionDomains||{})[e.id]||e.domain)!==m.domain)continue;seen.add(e.id);
+  const relevant=calendarLinks.filter(l=>active(l,e.date)&&(l.kind==='mission'?e.id===l.id:e.series===l.id));
+  if(!relevant.length)continue;
+  const items=Array.isArray(e.items)?e.items.filter(i=>Array.isArray(i)&&i[0]):[],checks=data.checks||{};
+  if(!items.length)continue;
+  if(relevant.some(l=>l.mode==='deliverables')){for(const i of new Map(items.map(i=>[i[0],i])).values())add(e.date,checks[i[0]]===true,checks[i[0]]===false);}
+  else add(e.date,items.every(i=>checks[i[0]]===true),items.some(i=>checks[i[0]]===false));
+ }
+ for(const d of Object.keys(m.days||{}))if(d>=start&&d>=m.since&&d<=cutoff)bucket(d);
+ const days=[...by.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({...r,result:Object.hasOwn(m.days||{},r.date)&&r.date<=today?m.days[r.date]:null,notValidated:r.date<=cutoff?r.planned-r.validated:null}));
+ const planned=days.reduce((n,r)=>n+r.planned,0),due=days.filter(r=>r.date<=cutoff).reduce((n,r)=>n+r.planned,0),validated=days.reduce((n,r)=>n+r.validated,0);
+ return {start,end,cutoff,planned,due,validated,percent:planned?100*validated/planned:null,duePercent:due?100*validated/due:null,days,missing:[...missing],coverage:'current plan and recorded validations; unvalidated is not proof of nonexecution; deleted/rescheduled occurrences not reconstructed'};
+}
+
+
+function hmOkrActionSources_(data,m){
+ const out=[],seen=new Set(),add=(kind,id,label,mode)=>{const key=kind+':'+id;if(seen.has(key))return;seen.add(key);out.push({kind,id,label:String(label).slice(0,200),mode});};
+ for(const p of data.dailyPilot?.projects||[])if(p.domain===m.domain)for(const a of p.actions||[])add('pilot',a.id,p.name+' — '+a.label,'occurrence');
+ for(const e of data.calendarEvents||[])if(e.date&&!data.deletedMissionIds?.includes(e.id)&&((data.missionDomains||{})[e.id]||e.domain)===m.domain){
+  if(e.series)add('series',e.series,e.name+' (série)','occurrence');else add('mission',e.id,e.date+' — '+e.name,'occurrence');
+ }
+ return out;
+}
+function hmOkrActionPanel_(host,m,range,save){
+ const E=(t,x,c)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n;},F=(l,n)=>{const a=E('label',l);a.append(n);return a;},B=(l,fn)=>{const n=E('button',l,'v-btn');n.type='button';n.onclick=fn;return n;},fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
+ const section=E('section',undefined,'ov-okr-execution'),s=hmOkrExecution_(state,m,range.start,range.end,hmToday);
+ section.append(E('h3','Actions associées'));
+ if(s){section.append(E('strong',s.percent===null?'—':fmt(s.percent)+' %'),E('p',s.validated+' / '+s.planned+' actions prévues · '+s.due+' à ce jour'+(s.missing.length?' · données partielles':''),'note'));
+  if(s.missing.length)section.append(E('p','Source indisponible : '+s.missing.join(', '),'note'));
+  const hist=E('details');hist.append(E('summary','Suivi quotidien'));for(const r of s.days){const line=E('div',undefined,'ov-okr-day');line.append(E('span',r.date),E('span',r.date>hmToday?'À venir · '+r.planned:r.validated+' / '+r.planned),E('span',r.result===null?'—':fmt(r.result)+' '+m.unit));hist.append(line);}section.append(hist);
+ }else section.append(E('p','Aucune action associée.','note'));
+ const conf=E('details');conf.append(E('summary','Associer des actions'));const links=m.actionLinks||[];
+ for(const l of links){const row=E('div',undefined,'ov-okr-link');row.append(E('strong',l.label||l.id),E('small',l.from+(l.until?' → '+l.until:'')+(l.mode==='deliverables'?' · livrables':'')));
+  if(!l.until)row.append(B('Arrêter après aujourd’hui',()=>save(()=>{l.until=hmToday})));
+  row.append(B('Retirer le lien',()=>{if(confirm('Retirer ce lien modifie aussi les taux historiques de cet OKR. Les missions et leurs validations restent intactes. Continuer ?'))save(()=>{m.actionLinks=links.filter(x=>x!==l)})}));conf.append(row);}
+ const sources=hmOkrActionSources_(state,m),sel=E('select'),mode=E('select'),date=E('input'),form=E('form',undefined,'hm-c-grid'),submit=E('button','Associer','v-btn v-primary');
+ date.type='date';date.min=m.since;date.max=hmToday;date.value=hmToday;date.required=true;
+ sel.add(new Option('Choisir une action',''));sources.forEach((x,i)=>sel.add(new Option(x.label,String(i))));sel.required=true;
+ mode.add(new Option('Une action par occurrence','occurrence'));mode.add(new Option('Une action par livrable','deliverables'));mode.disabled=true;
+ sel.onchange=()=>{mode.disabled=sel.value===''||sources[Number(sel.value)].kind==='pilot';if(mode.disabled)mode.value='occurrence';};
+ submit.type='submit';form.append(F('Action / mission',sel),F('Comptage',mode),F('Début du suivi',date),submit);
+ form.onsubmit=e=>{e.preventDefault();if(sel.value===''||!date.value||date.value<m.since||date.value>hmToday||links.length>=100)return;const x=sources[Number(sel.value)];if(!x||links.some(l=>l.kind===x.kind&&l.id===x.id&&(!l.until||l.until>=date.value)))return;save(()=>{m.actionLinks=[...links,{...x,mode:mode.value,from:date.value}];});};
+ conf.append(form);section.append(conf);host.append(section);
+}
+
+function hmSlotValid(time='',end=''){const ok=x=>typeof x==='string'&&(x===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(x));return ok(time)&&ok(end)&&(!end||!!time&&end>time)}
+function hmSlotFor(a,date){let result={time:a.time||'',end:a.end||''};for(const k of Object.keys(a.timeRules||{}).filter(k=>k<=date).sort())result=a.timeRules[k];return a.slots?.[date]||result}
+function hmPilotScheduleRows(data,date){
+ const db=data.dailyPilot||{},logs=db.logs?.[date]||{},paths=data.traguardo||[],out=[];
+ for(const p of db.projects||[]){
+  const rows=new Map((p.actions||[]).filter(a=>a.from<=date&&(!a.until||date<=a.until)).map(a=>[a.id,{id:a.id,label:a.label,main:a.main,...hmSlotFor(a,date),source:a}]));
+  for(const [id,r] of Object.entries(logs))if(r.project===p.id&&!rows.has(id)&&!id.startsWith('path:'))rows.set(id,{id,label:r.label,main:false,historical:true,time:r.time||'',end:r.end||''});
+  for(const a of rows.values()){const key='pilot:'+date+':'+encodeURIComponent(p.id)+':'+encodeURIComponent(a.id);const old=logs[a.id];out.push({key,date,project:p,action:a,done:!!(old?.done&&old.project===p.id&&old.label===a.label)})}
+ }return out;
+}
+
+function hmPilotRows(state,date){return hmPilotScheduleRows(state,date)}
+function hmPilotEvents(state,date){
+ return hmPilotRows(state,date).map(r=>{
+  if(r.done||Object.hasOwn(state.checks,r.key))state.checks[r.key]=r.done;
+  return {id:r.key,name:r.project.name+' - '+r.action.label,date,time:r.action.time||'',end:r.action.end||'',type:'Routine',domain:r.project.domain,goal:'',priority:r.action.main?'high':'normal',items:[[r.key,r.action.label]],base:true,pilot:true,pilotProject:r.project.id,dailyGoal:r.action.source?.dailyGoal||'',alertAt:r.action.source?.alertAt||'default',alertText:r.action.source?.alertText||{}};
+ });
+}
+function hmPilotToggle(state,key,done,today){
+ if(!key.startsWith('pilot:'))return null;
+ const date=key.slice(6,16),r=hmPilotRows(state,date).find(x=>x.key===key);
+ if(!r||date>today||r.action.historical)return false;
+ const logs=state.dailyPilot.logs||(state.dailyPilot.logs={}),day=logs[date]||(logs[date]={});
+ day[r.action.id]={done:!!done,label:r.action.label,project:r.project.id,time:r.action.time||'',end:r.action.end||''};
+ state.checks[key]=!!done;
+ state.deliveryDates=state.deliveryDates||{};
+ if(done)state.deliveryDates[key]=state.deliveryDates[key]||new Date().toISOString();else delete state.deliveryDates[key];
+ return true;
+}
+
+// V91: shared checkbox mutation for manual and conversational actions.
+function hmApplyCheckValue_(data,id,value,today,stamp=new Date().toISOString()){
+ const done=!!value,pilot=hmPilotToggle(data,id,done,today);if(pilot===false)return false;
+ data.checks[id]=done;data.deliveryDates=data.deliveryDates||{};
+ if(done)data.deliveryDates[id]=data.deliveryDates[id]||stamp;else delete data.deliveryDates[id];
+ return pilot===true?true:null;
+}
+
+function hmPilotKnownDates(state){
+ const db=state.dailyPilot||{};return [...new Set([...Object.keys(db.logs||{}),...(state.traguardo||[]).map(x=>x.date),...(db.projects||[]).flatMap(p=>(p.actions||[]).flatMap(a=>[a.from,a.until]).filter(Boolean))])].filter(Boolean);
+}
+
+function hmPilotMetricRows(state,scope,anchor,start,end,domain,today){
+ const cutoff=end<today?end:today;
+ return (state.okrCascade||[]).filter(m=>(domain==='all'||m.domain===domain)&&m.since<=end).map(m=>{
+  if(scope)return {metric:m,...hmCascadeStats(m,scope,anchor,cutoff)};
+  const value=Object.entries(m.days||{}).reduce((n,[d,v])=>n+(d>=start&&d>=m.since&&d<=cutoff?Number(v):0),0);
+  return {metric:m,value,target:null,percent:null,kind:null};
+ });
+}
+function hmPilotMetricPanel(host,rows){
+ const section=document.createElement('section');section.className='panel rp-block';
+ const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+ const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
+ add(section,'h2','OKR - indicateurs numeriques');
+ if(!rows.length)add(section,'p','Aucun indicateur pour cette periode et ce domaine.');
+ for(const r of rows){const line=document.createElement('div');line.className='rp-row';add(line,'strong',r.metric.name);add(line,'small',fmt(r.value)+' / '+(r.target===null?'cible non definie':fmt(r.target))+' '+r.metric.unit+(r.percent===null?'':' - '+fmt(r.percent)+' %')+(r.kind==='projection'?' (projection)':''));section.append(line)}
+ host.append(section);
+}
+
+function hmEditPilotSlot(event,proposal=null){
+ const r=hmPilotRows(state,event.date).find(x=>x.key===event.id);
+ if(!r?.action.source){alert('Horaire historique conservé.');return}
+ const a=r.action.source,d=document.createElement('dialog'),f=document.createElement('form');f.className='c-form';d.className='editor';
+ const title=document.createElement('h2');title.textContent=(proposal?'Confirmer le nouveau créneau : ':'Planifier : ')+r.action.label;
+ const time=document.createElement('input'),end=document.createElement('input');time.type=end.type='time';time.value=proposal?.time??event.time??'';end.value=proposal?.end??event.end??'';
+ const label=(t,n)=>{const l=document.createElement('label');l.append(t,n);return l};const msg=document.createElement('p');msg.setAttribute('role','status');if(proposal){const at=hmAlertChoice(state,event.id,event.alertAt);if(at!=='default'&&at!=='off')msg.textContent='Rappel personnalisé conservé à '+at+'. Modifie-le séparément si nécessaire.'}
+ const yes=document.createElement('button'),no=document.createElement('button');yes.type='submit';yes.className='c-btn c-primary';yes.textContent='Enregistrer';no.type='button';no.className='c-btn';no.textContent='Annuler';no.onclick=()=>d.close();
+ f.append(title,label('Heure de début',time),label('Heure de fin (facultative)',end),msg,yes,no);
+ const series=document.createElement('input');series.type='checkbox';if(a.repeat==='daily'&&!proposal)f.insertBefore(label('Appliquer aussi aux jours suivants',series),msg);
+ f.onsubmit=async e=>{e.preventDefault();if(!hmSlotValid(time.value,end.value)){msg.textContent='Horaire invalide : la fin doit suivre le début.';return}if(proposal?.calendarFlex){const error=window.hmCalendarFlexCheck?.(event,event.date,time.value,end.value);if(error){msg.textContent=error;return}}const v={time:time.value,end:end.value};yes.disabled=true;no.disabled=true;try{if(!proposal&&series.checked){a.timeRules=a.timeRules||{};a.timeRules[event.date]=v;a.slots=a.slots||{};delete a.slots[event.date]}else{a.slots=a.slots||{};a.slots[event.date]=v}await hmRemote.commit(state);window.hmSyncMissions?.();window.hmDailyAfterSave?.(event.date);window.hmPilotRefresh?.();window.hmRenderMissions?.();d.close()}catch{msg.textContent='Sauvegarde non confirmée. Vérifie la synchronisation.';yes.disabled=false;no.disabled=false}};
+ d.append(f);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+
+
+function hmActionComplete(e,data){return !!e.items?.length&&e.items.every(([id])=>!!data.checks[id])}
+function hmActionSummary(events,data){const unique=[...new Map(events.map(e=>[e.id,e])).values()];const done=unique.filter(e=>hmActionComplete(e,data)).length;return {done,total:unique.length,percent:unique.length?100*done/unique.length:null}}
+function hmDailyObjectives(data,date,events,domain='all'){
+ const result=[],paths=data.traguardo||[];
+ for(const p of data.dailyPilot?.projects||[]){
+  if(domain!=='all'&&p.domain!==domain)continue;
+  const es=events.filter(e=>(e.pilotProject||e.projectId)===p.id);
+  const goals=paths.filter(x=>p.paths?.includes(x.id)&&x.date===date&&x.reviewed>=5);
+  if(!goals.length){if(es.length)result.push({project:p.name,title:'Objectif journalier',...hmActionSummary(es,data)});continue}
+  for(const g of goals){const linked=es.filter(e=>e.dailyGoal===g.id||goals.length===1&&!goals.some(x=>x.id===e.dailyGoal));result.push({project:p.name,title:g.answers[5],...hmActionSummary(linked,data)})}
+  if(goals.length>1){const unassigned=es.filter(e=>!goals.some(g=>g.id===e.dailyGoal));if(unassigned.length)result.push({project:p.name,title:'Actions sans objectif associé',unassigned:true,...hmActionSummary(unassigned,data)})}
+ }return result;
+}
+function hmActionGauge(host,title,s,detail=''){
+ const section=document.createElement('section');section.className='panel rp-block hm-action-gauge';
+ const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;section.append(n);return n};
+ add('h3',title);add('strong',s.percent===null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(s.percent)+' %');add('p',s.done+' / '+s.total+' actions réalisées'+(detail?' · '+detail:''));
+ const bar=document.createElement('div');bar.className='rp-bar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',title);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(s.percent||0));const fill=document.createElement('i');fill.style.width=(s.percent||0)+'%';bar.append(fill);section.append(bar);host.append(section);return section;
+}
+function hmSetActionDone(e,value){
+ if(e.date>hmToday||!e.items?.length)return false;
+ if(e.pilot){const r=hmPilotRows(state,e.date).find(x=>x.key===e.id);if(!r||r.action.historical)return false;}
+ for(const [id] of e.items){if(hmApplyCheckValue_(state,id,value,hmToday)===false)return false;}
+ update();window.hmSyncMissions?.();window.hmRenderMissions?.();window.hmDailyAfterSave?.(e.date);return true;
+}
+
+
+function hmAlertTimeValid(v){return v==='off'||v==='default'||typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)}
+function hmAlertKeyValid(k){return typeof k==='string'&&k.length<=550&&/^[A-Za-z0-9:%_.!~*'()-]+$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)}
+// V83: date-effective alert rules for dynamically generated routines.
+function hmGeneratedAlertKey(id){
+ const p=/^pilot:(\d{4}-\d{2}-\d{2}):([^:]+):([^:]+)$/.exec(id||'');
+ if(p)return {key:'pilot:'+p[2]+':'+p[3],date:p[1]};
+ const r=/^routine-(\d{4}-\d{2}-\d{2})-(linkedin|greenin)$/.exec(id||'');
+ return r?{key:'routine:'+r[2],date:r[1]}:null;
+}
+function hmGeneratedAlertRule(s,id){
+ const g=hmGeneratedAlertKey(id);if(!g)return null;
+ const rules=s.notifications?.seriesAlerts?.[g.key];
+ if(!rules||typeof rules!=='object')return null;
+ const k=Object.keys(rules).filter(x=>x<=g.date&&/^\d{4}-\d{2}-\d{2}$/.test(x)).sort().at(-1),v=rules[k];
+ return v&&hmAlertTimeValid(v.at)?v:null;
+}
+function hmAlertChoice(s,id,base='default'){const a=s.notifications?.at||{};return Object.hasOwn(a,id)&&hmAlertTimeValid(a[id])?a[id]:hmGeneratedAlertRule(s,id)?.at??(hmAlertTimeValid(base)?base:'default')}
+
+
+function hmNoticeText(v){return {title:typeof v?.title==='string'?Array.from(v.title.trim()).slice(0,80).join(''):'',body:typeof v?.body==='string'?Array.from(v.body.trim()).slice(0,240).join(''):''}}
+function hmNoticeChoice(s,id,base){return hmNoticeText(Object.hasOwn(s.notifications?.texts||{},id)?s.notifications.texts[id]:hmGeneratedAlertRule(s,id)?.text??base)}
+function hmNoticeContent(x,details){const def=x.kind==='appointment'?'Rendez-vous à venir':x.kind==='finance'?'Échéance financière':x.kind==='routine'?'Routine à venir':'Mission à venir';const time='Le '+x.date.split('-').reverse().join('/')+' à '+(x.time||x.at)+(x.exact?' · alerte '+x.at:x.lead?' · rappel '+x.lead+' min':'');return details?{title:x.text?.title||def,body:x.text?.body||(x.label+' · '+time).slice(0,500)}:{title:'HUMBLE MG 3.0',body:'Un rappel vous attend. '+time}}
+
+
+function hmNoticeFields(initial={},defaultBody='Un rappel vous attend.'){
+ const host=document.createElement('div'),title=document.createElement('input'),body=document.createElement('textarea'),preview=document.createElement('div'),head=document.createElement('small'),pt=document.createElement('strong'),pb=document.createElement('p');host.className='hm-notice-fields';title.type='text';title.maxLength=80;title.placeholder='HUMBLE MG 3.0';body.maxLength=240;body.rows=3;body.placeholder=defaultBody;preview.className='hm-notice-preview';head.textContent='HUMBLE MG 3.0 · Aperçu';preview.append(head,pt,pb);const label=(t,e)=>{const l=document.createElement('label');l.append(t,e);return l};host.append(label('Titre de la notification',title),label('Message personnalisé',body),preview);
+ const paint=()=>{pt.textContent=title.value.trim()||'HUMBLE MG 3.0';pb.textContent=body.value.trim()||defaultBody};title.oninput=body.oninput=paint;
+ const set=v=>{const x=hmNoticeText(v);title.value=x.title;body.value=x.body;paint()};set(initial);return {host,value:()=>hmNoticeText({title:title.value,body:body.value}),set};
+}
+
+function hmAlertFields(base='default',initialText={}){
+ const host=document.createElement('div'),select=document.createElement('select'),time=document.createElement('input');time.type='time';const label=(t,n)=>{const l=document.createElement('label');l.append(t,n);return l};
+ for(const [v,t] of [['default','Réglage général'],['off','Non'],['custom','Oui, à une heure précise']])select.append(new Option(t,v));select.value=['off','default'].includes(base)?base:'custom';time.value=select.value==='custom'?base:'';const sync=()=>{time.disabled=select.value!=='custom';time.required=select.value==='custom'};select.onchange=sync;sync();host.append(label('Rappel (push et application)',select),label('Heure de notification',time));const text=hmNoticeFields(initialText);host.append(text.host);return {host,select,time,text,value:()=>select.value==='custom'?time.value:select.value,set:v=>{select.value=['off','default'].includes(v)?v:'custom';time.value=select.value==='custom'?v:'';sync()}};
+}
+// Explicit calendar series: store shared settings in each existing occurrence.
+// Single-day exceptions live in the existing per-ID override maps.
+function hmAlertSeriesTargets(e){
+ const live=(state.calendarEvents||[]).filter(x=>!state.deletedMissionIds.includes(x.id));
+ const current=live.find(x=>x.id===e.id);
+ if(!current)return [];
+ const key=current.series||((live.some(x=>x.series===current.id&&x.id!==current.id))?current.id:'');
+ return key?live.filter(x=>(x.series===key||x.id===current.id)&&x.date&&x.date>=e.date):[];
+}
+function hmAlertCanRepeat(e){
+ if(hmAlertSeriesTargets(e).length)return true;
+ const g=hmGeneratedAlertKey(e.id);
+ if(!g)return false;
+ if(e.pilot)return hmPilotRows(state,e.date).find(r=>r.key===e.id)?.action.source?.repeat==='daily';
+ return !!g.key.startsWith('routine:');
+}
+function hmAlertScopeField(e){
+ const host=document.createElement('label'),select=document.createElement('select');
+ select.append(new Option('Cette occurrence et les suivantes','future'),new Option('Uniquement cette occurrence','one'));
+ host.append('Appliquer le rappel à',select);host.hidden=!e||!hmAlertCanRepeat(e);
+ select.value=host.hidden?'one':'future';return {host,select,value:()=>host.hidden?'one':select.value};
+}
+function hmAlertApply(e,val,text,scope){
+ if(!hmAlertTimeValid(val))throw Error('Heure de rappel invalide.');
+ text=hmNoticeText(text);
+ const n=state.notifications||(state.notifications={});
+ const at=n.at||(n.at={}),texts=n.texts||(n.texts={});
+ const targets=scope==='future'?hmAlertSeriesTargets(e):[];
+ if(targets.length){
+  for(const x of targets){x.alertAt=val;x.alertText={...text};delete at[x.id];delete texts[x.id];}
+  return targets.length;
+ }
+ const g=scope==='future'&&hmAlertCanRepeat(e)?hmGeneratedAlertKey(e.id):null;
+ if(g){
+  const all=n.seriesAlerts||(n.seriesAlerts={});
+  const old=all[g.key]||{},next=Object.fromEntries(Object.entries(old).filter(([d])=>d<g.date));
+  next[g.date]={at:val,text};
+  const count=Object.entries(all).reduce((sum,[k,v])=>sum+(k===g.key?0:Object.keys(v).length),0)+Object.keys(next).length;
+  if(count>5000)throw Error('Limite de règles de rappels atteinte.');
+  all[g.key]=next;
+  for(const id of new Set([...Object.keys(at),...Object.keys(texts)])){const z=hmGeneratedAlertKey(id);if(z?.key===g.key&&z.date>=g.date){delete at[id];delete texts[id];}}
+  return null;
+ }
+ if(!Object.hasOwn(at,e.id)&&Object.keys(at).length>=10000||!Object.hasOwn(texts,e.id)&&Object.keys(texts).length>=5000)throw Error('Limite de rappels personnalisés atteinte.');
+ at[e.id]=val;texts[e.id]=text;return 1;
+}
+function hmAlertButton(e){
+ const b=document.createElement('button');b.type='button';b.className='c-btn';
+ const actual=()=>state.calendarEvents.find(x=>x.id===e.id)||e;
+ const base=()=>e.pilot?hmPilotRows(state,e.date).find(r=>r.key===e.id)?.action.source?.alertAt:actual().alertAt;
+ const current=()=>hmAlertChoice(state,e.id,base());const paint=()=>{const v=current();b.textContent=v==='off'?'🔔 Alerte désactivée':v==='default'?'🔔 Configurer l’alerte':'🔔 Alerte '+v};paint();b.disabled=!e.date;
+ b.onclick=()=>{
+  const d=document.createElement('dialog'),f=document.createElement('form'),h=document.createElement('h2'),msg=document.createElement('p'),save=document.createElement('button'),cancel=document.createElement('button');
+  d.className='editor c-form';d.id='hmAlertEditDialog';h.textContent='Alerte — '+e.name;
+  const field=hmAlertFields(current(),hmNoticeChoice(state,e.id,actual().alertText)),scope=hmAlertScopeField(actual());
+  save.type='submit';save.className='c-btn c-primary';save.textContent='Enregistrer';cancel.type='button';cancel.className='c-btn';cancel.textContent='Annuler';cancel.onclick=()=>{d.close();d.remove();};msg.setAttribute('role','status');
+  f.append(h,field.host,scope.host,msg,save,cancel);
+  f.onsubmit=async ev=>{ev.preventDefault();if(save.disabled)return;const val=field.value();if(!hmAlertTimeValid(val))return;
+   if(!hmRemote.healthy()){msg.textContent='Synchronisation non confirmée. Recharge avant de modifier le rappel.';return;}
+   save.disabled=true;cancel.disabled=true;
+   try{hmAlertApply(actual(),val,field.text.value(),scope.value());await hmRemote.commit(state);paint();window.hmSyncMissions?.();window.hmDailyAfterSave?.(e.date);window.hmRenderMissions?.();d.close();d.remove();}
+   catch(err){msg.textContent=err?.message||'Sauvegarde non confirmée.';save.disabled=false;cancel.disabled=false;}
+  };
+  d.append(f);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+ };return b;
+}
+
+</script>
+<style>.hm-notice-fields{display:grid;gap:8px;margin:12px 0}.hm-notice-fields label{display:grid!important;gap:5px}.hm-notice-fields input,.hm-notice-fields textarea{width:100%;max-width:none!important}.hm-notice-preview{background:#111827;color:#f5f7ff;border:1px solid #354264;border-radius:12px;padding:12px;display:grid;gap:5px;overflow-wrap:anywhere}.hm-notice-preview small{color:#a6b4d7}.hm-notice-preview p{margin:0;white-space:pre-wrap}.hm-inbox-entry{border:1px solid #28304a;border-radius:10px;margin:8px 0;padding:12px;overflow-wrap:anywhere}.hm-inbox-entry.unread{border-left:4px solid #6187ff}</style>

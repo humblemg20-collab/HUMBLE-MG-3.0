@@ -1,0 +1,165 @@
+<script>
+function hmDailyClosing_(d,todayEvents,tomorrowEvents,today,hhmm,coverage){
+ const arr=x=>Array.isArray(x)?x:[],text=(x,n=85)=>typeof x==='string'?x.slice(0,n):'',norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' '),valid=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||''),deleted=new Set(arr(d.deletedMissionIds)),done=e=>arr(e.items).length>0&&e.items.every(i=>d.checks?.[i[0]]===true),tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10);
+ function unique(es,day){const seen=new Set();return arr(es).filter(e=>{if(!e?.id||e.date!==day||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true});}
+ const rows=unique(todayEvents,today),next=unique(tomorrowEvents,tomorrow),completed=rows.filter(done),pending=rows.filter(e=>!done(e)),past=pending.filter(e=>valid(hhmm)&&valid(e.time)&&valid(e.end)&&e.end>e.time&&e.end<=hhmm),future=pending.filter(e=>valid(hhmm)&&valid(e.time)&&e.time>hhmm),items=new Set(rows.flatMap(e=>arr(e.items).map(i=>i[0]))),priority=text(d.dailyPriorities?.[today],180),nextPriority=text(d.dailyPriorities?.[tomorrow],180),matches=(e,p)=>!!p&&[e.name,...arr(e.items).map(i=>i[1])].some(x=>norm(x)===norm(p)),match=rows.filter(e=>matches(e,priority));
+ const goals=new Map(arr(d.vision?.objectives).filter(o=>o?.id).map(o=>[o.id,o])),week=new Date(Date.parse(tomorrow)-((new Date(tomorrow+'T12:00:00Z').getUTCDay()+6)%7)*86400000).toISOString().slice(0,10),goalDone=o=>arr(o?.krs).length>0&&o.krs.every(k=>(!k.mode||k.mode==='manual')&&[k.start,k.target,k.current].every(Number.isFinite)&&k.start!==k.target&&(k.current-k.start)/(k.target-k.start)>=1);
+ const choices=next.filter(e=>!done(e)&&e.type!=='Rendez-vous').map(e=>{const o=goals.get(e.goal||d.calendarLinks?.[e.id]),linked=!!o&&o.domain===(d.missionDomains?.[e.id]||e.domain)&&o.period==='W:'+week&&o.due>=tomorrow&&!goalDone(o);return {e,due:linked&&o.due===tomorrow,linked,high:e.priority==='high'};}).sort((a,b)=>Number(b.due)-Number(a.due)||Number(b.linked)-Number(a.linked)||Number(b.high)-Number(a.high)||(a.e.time||'99').localeCompare(b.e.time||'99'));
+ const top=choices[0], candidate=nextPriority?{source:'confirmed_priority',action:nextPriority}:top&&(top.linked||top.high)?{source:'suggestion',action:text(top.e.name),reason:top.due?'objectif li\u00e9 \u00e0 \u00e9ch\u00e9ance demain':top.linked?'objectif hebdomadaire associ\u00e9':'priorit\u00e9 haute enregistr\u00e9e'}:null;
+ const review=d.reviews?.[['5',today,today,'all'].join('|')];
+ return {date:today,time:hhmm,tomorrow,coverage,provisional:true,missions:rows.length,validated:completed.length,rate:rows.length?Math.floor(100*completed.length/rows.length):null,deliverables:items.size,validatedDeliverables:[...items].filter(i=>d.checks?.[i]===true).length,pastUnvalidated:past.length,futureUnvalidated:future.length,remaining:pending.length,priority:priority||null,priorityStatus:!priority?'not_defined':!match.length?'no_exact_match':match.every(done)?'matched_missions_validated':'matched_missions_not_all_validated',examplesCompleted:completed.slice(0,2).map(e=>text(e.name)),examplesToReview:past.slice(0,2).map(e=>text(e.name)),reportedObstacle:text(review?.rpBlock,140)||null,tomorrowPriority:candidate,tomorrowAppointments:next.filter(e=>e.type==='Rendez-vous').length,note:'Bilan provisoire de validations, pas une preuve de travail ou de non-ex\u00e9cution. Une proposition ne modifie aucune donn\u00e9e.'};
+}
+
+function hmDailyReadiness_(d,events,today,hhmm,coverage){
+ const arr=x=>Array.isArray(x)?x:[],minute=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'')?Number(t.slice(0,2))*60+Number(t.slice(3)):null,now=minute(hhmm),seen=new Set(),deleted=new Set(arr(d.deletedMissionIds)),done=e=>arr(e.items).length>0&&e.items.every(i=>d.checks?.[i[0]]===true);
+ const all=arr(events).filter(e=>{if(!e?.id||e.date!==today||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true});
+ const base={date:today,time:hhmm,coverage,capacityKnown:false};
+ if(now===null)return {...base,status:'unknown_time',message:'Heure locale non confirmée.'};
+ const pending=all.filter(e=>!done(e)),intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(e.end);return a!==null&&b!==null&&b>a&&b>now?[{a:Math.max(a,now),b}]:[]});
+ let booked=0,tail=now,overlaps=0;for(const x of intervals.sort((a,b)=>a.a-b.a)){if(x.a<tail)overlaps+=Math.min(x.b,tail)-x.a;booked+=Math.max(0,x.b-Math.max(x.a,tail));tail=Math.max(tail,x.b);}
+ const taskMinutes=pending.reduce((n,e)=>{const a=minute(e.time),b=minute(e.end);return n+(a!==null&&b!==null&&b>a&&b>now?b-Math.max(a,now):0)},0);
+ const past=pending.filter(e=>minute(e.end)!==null&&minute(e.time)!==null&&minute(e.end)>minute(e.time)&&minute(e.end)<=now).length;
+ const unknown=pending.filter(e=>{const a=minute(e.time),b=minute(e.end);return a===null||b===null||b<=a;}).length;
+ const unknownCommitments=all.filter(e=>{const a=minute(e.time),b=minute(e.end);return done(e)&&e.type==='Rendez-vous'&&(a===null||b===null||b<=a);}).length;
+ const historical=arr(d.calendarEvents).filter(e=>e?.id&&!deleted.has(e.id)&&e.date>=new Date(Date.parse(today)-28*86400000).toISOString().slice(0,10)&&e.date<today);
+ const byDay=new Map(),historySeen=new Set();for(const e of historical){if(historySeen.has(e.id))continue;historySeen.add(e.id);const row=byDay.get(e.date)||{n:0,done:0};row.n++;row.done+=Number(done(e));byDay.set(e.date,row);}
+ const hist=[...byDay.values()],hn=hist.reduce((n,x)=>n+x.n,0),hd=hist.reduce((n,x)=>n+x.done,0),history=hist.length>=5&&hn>=10?{days:hist.length,missions:hn,validated:hd,rate:Math.round(100*hd/hn),averageValidatedPerRecordedDay:Math.round(10*hd/hist.length)/10}:null;
+ const r={...base,remaining:pending.length,bookedMinutes:booked,pendingScheduledMinutes:taskMinutes,overlapMinutes:overlaps,pastUnvalidated:past,unknownDurations:unknown,unknownCommitments,history,thresholdMinutes:480};
+ const msg=(status,message)=>({...r,status,message});
+ if(overlaps)return msg('conflict','Des créneaux restants se chevauchent : vérifier les engagements.');
+ if(booked>=480)return msg('heavy_schedule','Au moins 8 h de créneaux restent réservées : vérifier les pauses et simplifier si nécessaire.');
+ if(unknown+unknownCommitments)return msg('incomplete_durations',(unknown+unknownCommitments)+' activité(s) sans durée exploitable : charge totale non estimable.');
+ if(past)return msg('review_past',past+' mission(s) passée(s) sans validation : vérifier leur statut.');
+ if(!pending.length)return msg('no_pending','Aucune mission restante non validée.');
+ return msg('no_detected_constraint','Aucun chevauchement restant détecté; disponibilité et faisabilité réelles non confirmées.');
+}
+
+function hmSmartAlerts_(d,events,today,hhmm,coverage){
+ const arr=x=>Array.isArray(x)?x:[],norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' '),minute=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'')?Number(t.slice(0,2))*60+Number(t.slice(3)):null,short=x=>String(x||'').slice(0,75),seen=new Set(),deleted=new Set(arr(d.deletedMissionIds)),done=e=>arr(e.items).length>0&&e.items.every(i=>d.checks?.[i[0]]===true),now=minute(hhmm);
+ const all=arr(events).filter(e=>{if(!e?.id||e.date!==today||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true}),pending=all.filter(e=>!done(e)),base={date:today,time:hhmm,coverage};
+ const result=(key,message)=>({...base,key,message});
+ if(now===null)return result('none','');
+ const intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(e.end);return a!==null&&b!==null&&b>a&&b>now?[{e,a,b}]:[]}),conflicts=[];
+ for(let i=0;i<intervals.length;i++)for(let j=i+1;j<intervals.length;j++){const x=intervals[i],y=intervals[j],start=Math.max(x.a,y.a),end=Math.min(x.b,y.b);if(start<end&&end>now&&start<=now+60)conflicts.push({x,y,start});}
+ conflicts.sort((a,b)=>a.start-b.start);
+ if(conflicts.length){const {x,y}=conflicts[0];return result('imminent_conflict','Chevauchement à vérifier : '+short(x.e.name)+' / '+short(y.e.name)+'.');}
+ const meeting=all.filter(e=>e.type==='Rendez-vous'&&minute(e.time)!==null&&minute(e.time)>=now&&minute(e.time)<=now+30).sort((a,b)=>a.time.localeCompare(b.time))[0];
+ if(meeting)return result('imminent_appointment','Rendez-vous à '+meeting.time+' : '+short(meeting.name)+'.');
+ const goals=new Map(arr(d.vision?.objectives).map(o=>[o.id,o])),goalDone=o=>arr(o?.krs).length>0&&o.krs.every(k=>(!k.mode||k.mode==='manual')&&[k.start,k.target,k.current].every(Number.isFinite)&&k.start!==k.target&&(k.current-k.start)/(k.target-k.start)>=1);
+ const due=pending.find(e=>{const o=goals.get(e.goal||d.calendarLinks?.[e.id]);return o&&o.due===today&&o.domain===(d.missionDomains?.[e.id]||e.domain)&&!goalDone(o);});
+ if(due)return result('objective_due','Objectif lié à échéance aujourd’hui : '+short(goals.get(due.goal||d.calendarLinks?.[due.id]).name)+'. Vérifier le résultat restant.');
+ const past=pending.find(e=>e.priority==='high'&&minute(e.end)!==null&&minute(e.end)<=now);
+ if(past)return result('high_priority_unvalidated','Mission prioritaire passée sans validation : '+short(past.name)+'. Vérifier son statut.');
+ const priority=norm(d.dailyPriorities?.[today]);
+ if(priority&&pending.length&&now>=9*60&&!all.some(e=>[e.name,...arr(e.items).map(i=>i[1])].some(x=>norm(x)===priority)))return result('priority_link_unconfirmed','Priorité du jour : aucune correspondance exacte dans les missions. Vérifier son créneau.');
+ return result('none','');
+}
+
+function hmNextBestAction_(d,events,today,hhmm,coverage){
+ const arr=x=>Array.isArray(x)?x:[],norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' '),valid=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||''),short=x=>String(x||'').slice(0,120),deleted=new Set(arr(d.deletedMissionIds)),seen=new Set(),goals=new Map(arr(d.vision?.objectives).map(o=>[o.id,o])),priority=norm(d.dailyPriorities?.[today]),done=e=>arr(e.items).length>0&&e.items.every(i=>d.checks?.[i[0]]===true);
+ const all=arr(events).filter(e=>{if(!e?.id||e.date!==today||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true}),pending=all.filter(e=>!done(e)),at=e=>valid(e.time)&&valid(e.end)&&e.end>e.time&&e.time<=hhmm&&hhmm<e.end,unknown=e=>valid(e.time)&&(!valid(e.end)||e.end<=e.time)&&e.time<=hhmm;
+ const active=all.filter(at),appointments=active.filter(e=>e.type==='Rendez-vous'),nextAppointment=all.filter(e=>e.type==='Rendez-vous'&&valid(e.time)&&e.time>hhmm).sort((a,b)=>a.time.localeCompare(b.time))[0];
+ const base={date:today,time:hhmm,coverage,remaining:pending.length,nextAppointment:nextAppointment?{name:short(nextAppointment.name),time:nextAppointment.time}:null};
+ const result=(status,e,reason)=>({...base,status,mission:e?{name:short(e.name),time:e.time||'',end:e.end||'',deliverable:short(arr(e.items).find(i=>!d.checks?.[i[0]])?.[1]),domain:short(d.missionDomains?.[e.id]||e.domain)}:null,reason});
+ if(!valid(hhmm))return result('unknown_time',null,'Heure locale non confirmée.');
+ if(active.length>1)return result('conflict',null,'Plusieurs créneaux se chevauchent à cette heure; vérifier le calendrier.');
+ if(appointments.length)return result('appointment',appointments[0],'Rendez-vous programmé à cette heure; vérifier son statut.');
+ if(all.some(unknown))return result('verify_duration',null,'Un créneau déjà commencé a une durée inconnue; vérifier avant de choisir.');
+ if(active.length){const e=active[0];return done(e)?result('verify_slot',null,'Créneau en cours déjà validé; disponibilité réelle non confirmée.'):result('scheduled_now',e,'Mission programmée maintenant, à vérifier avant exécution.');}
+ if(!pending.length)return result('nothing_pending',null,'Aucune mission du jour non validée dans ce périmètre.');
+ const upcoming=pending.filter(e=>valid(e.time)&&e.time>hhmm).sort((a,b)=>a.time.localeCompare(b.time));
+ const candidates=pending.filter(e=>e.type!=='Rendez-vous'&&!e.time).map(e=>{const o=goals.get(e.goal||d.calendarLinks?.[e.id]),domain=d.missionDomains?.[e.id]||e.domain,linked=!!o&&o.domain===domain&&o.period==='W:'+new Date(Date.parse(today)-((new Date(today+'T12:00:00Z').getUTCDay()+6)%7)*86400000).toISOString().slice(0,10)&&o.due>=today,match=!!priority&&[e.name,...arr(e.items).map(i=>i[1])].some(x=>norm(x)===priority);return {e,match,due:linked&&o.due===today,linked,high:e.priority==='high'};}).sort((a,b)=>Number(b.match)-Number(a.match)||Number(b.due)-Number(a.due)||Number(b.linked)-Number(a.linked)||Number(b.high)-Number(a.high));
+ const top=candidates[0];
+ if(top&&(top.match||(!priority&&(top.due||top.linked||top.high))))return result('verify_unscheduled',top.e,'Piste stratégique sans horaire; confirmer la disponibilité et la durée, notamment avant tout rendez-vous.');
+ if(upcoming.length)return result('upcoming',upcoming[0],'Prochain engagement programmé; ne pas l’avancer automatiquement.');
+ if(pending.some(e=>valid(e.end)&&e.end<=hhmm))return result('review_past',null,'Des créneaux sont passés sans validation; vérifier leur statut, sans les déplacer.');
+ return result('clarify',null,'Aucune prochaine action suffisamment étayée; vérifier la priorité et les créneaux.');
+}
+
+(()=>{
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+const dt=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>iso(new Date(dt(s).getTime()+n*86400000)),complete=e=>e.items.length>0&&e.items.every(([id])=>state.checks[id]===true);
+function score(){const today=hmToday,d=dt(today),mode=$('ovPeriod').value,start=mode==='W'?add(today,-((d.getUTCDay()+6)%7)):mode==='M'?today.slice(0,7)+'-01':mode==='Y'?today.slice(0,4)+'-01-01':today,first=start<'2026-12-01'?'2026-12-01':start,seen=new Set();let total=0,done=0;for(let day=first;day<=today;day=add(day,1))for(const e of window.hmCalendarEventsForDate(day)){if(!e?.id||seen.has(e.id)||e.date>today)continue;seen.add(e.id);total++;done+=Number(complete(e));}$('ovScore').textContent=total?Math.floor(done/total*100+1e-8)+' %':'—';$('ovScorePeriod').textContent=({D:'du jour',W:'de la semaine',M:'du mois',Y:'de l’année'})[mode];$('ovScoreDetail').textContent=(total?done+' / '+total+' missions validées à ce jour':'Aucune mission enregistrée')+(start<first?' · historique depuis le 01/12/2026':'');}
+$('ovPeriod').onchange=()=>{score();$('ovProgress').hidden=$('ovPeriod').value==='D';};
+function ovClock(){const a=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return {day:a.year+'-'+a.month+'-'+a.day,time:a.hour+':'+a.minute};}
+function closingMode(now){return now.day===hmToday&&now.time>='18:00';}
+function next(rows){$('ovAskAI').textContent=closingMode(ovClock())?'Bilan du soir HUMBLE AI':'Briefing HUMBLE AI';const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),get=k=>parts.find(x=>x.type===k)?.value,now=get('hour')+':'+get('minute'),r=hmNextBestAction_(state,rows,hmToday,now,'calendrier du jour');const a=hmSmartAlerts_(state,rows,hmToday,now,'calendrier du jour'),host=$('ovAlert');const message=a.key==='none'?'':'À vérifier : '+a.message;if(host.textContent!==message)host.textContent=message;host.hidden=!message;const readiness=hmDailyReadiness_(state,rows,hmToday,now,'calendrier du jour'),rh=$('ovReadiness'),hours=Math.floor((readiness.bookedMinutes||0)/60),mins=(readiness.bookedMinutes||0)%60,load=hours+' h '+String(mins).padStart(2,'0')+' réservées à venir',sameRisk=(a.key==='imminent_conflict'&&readiness.status==='conflict'),rt=readiness.status==='unknown_time'||readiness.status==='no_pending'?'':load+(readiness.status==='no_detected_constraint'||sameRisk?'':' · '+readiness.message);if(rh.textContent!==rt)rh.textContent=rt;rh.hidden=!rt;const nextText='Prochaine action : '+(r.mission?r.mission.name+' — ':'')+r.reason;if($('ovNext').textContent!==nextText)$('ovNext').textContent=nextText;return r;}
+function render(){if($('overview').hidden)return;const today=hmToday;selected=today;$('priorityText').textContent=state.dailyPriorities?.[today]||'Priorité du jour — à définir';const events=window.hmCalendarEventsForDate(today),seen=new Set(),rows=events.filter(e=>e&&e.id&&!seen.has(e.id)&&(seen.add(e.id),true)),done=e=>e.items.length>0&&e.items.every(([id])=>state.checks[id]===true),pending=rows.filter(e=>!done(e)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||Number(b.priority==='high')-Number(a.priority==='high')),validated=rows.length-pending.length;
+$('ovProgress').textContent=rows.length?validated+' / '+rows.length+' missions validées · '+pending.length+' à faire':'Aucune mission prévue aujourd’hui.';
+const appointments=pending.filter(e=>e.type==='Rendez-vous'),untimed=pending.filter(e=>!e.time),brief=[];if(appointments.length){const e=appointments[0];brief.push(appointments.length+' rendez-vous restant(s)'+(e.time?' · premier à '+e.time:''));}if(untimed.length)brief.push(untimed.length+' mission(s) sans horaire');if(!state.dailyPriorities?.[today])brief.push('Priorité à définir');$('ovBrief').textContent=brief.join(' · ')||(state.dailyPriorities?.[today]?'Priorité définie · consulte tes missions du jour.':'Priorité à définir');score();$('ovProgress').hidden=$('ovPeriod').value==='D';next(rows);
+const host=$('ovTasks'),open=new Set([...host.querySelectorAll('details[open]')].map(n=>n.dataset.id));host.replaceChildren();for(const e of pending.slice(0,3)){const card=el('details','task');card.dataset.id=e.id;card.open=open.has(e.id);const summary=el('summary'),name=el('span','taskname',(e.time?e.time+' · ':'')+e.name);summary.append(name,el('span','status',e.priority==='high'?'Priorité haute':'À faire'));const checks=el('div','checks');for(const [id,label] of e.items)checks.append(checkRow(id,label));card.append(summary,checks);host.append(card)}
+if(rows.length&&!pending.length)host.append(el('p','note','Toutes les missions du jour sont validées.'));$('ovMore').hidden=pending.length<=3;}
+$('ovMore').onclick=()=>{routeButtons[7].click();const d=$('drDate');d.value=hmToday;d.dispatchEvent(new Event('change',{bubbles:true}));};
+$('ovAskAI').onclick=()=>{const now=ovClock();if(now.day!==hmToday){$('ovAIStatus').textContent='La date a chang\u00e9 : actualise Digital avant le bilan.';return;}if(closingMode(now)){const tomorrow=add(hmToday,1),c=hmDailyClosing_(state,window.hmCalendarEventsForDate(hmToday),window.hmCalendarEventsForDate(tomorrow),hmToday,now.time,'calendrier complet affich\u00e9');const q=('Cl\u00f4ture intelligente du jour, en lecture seule. Date : '+c.date+' ; bilan provisoire du calendrier affich\u00e9 : '+c.validated+'/'+c.missions+' missions valid\u00e9es ; '+c.validatedDeliverables+'/'+c.deliverables+' livrables ; '+c.pastUnvalidated+' missions pass\u00e9es non valid\u00e9es ; '+c.futureUnvalidated+' missions futures non valid\u00e9es ; priorit\u00e9 du lendemain : '+(c.tomorrowPriority?c.tomorrowPriority.action+' ('+c.tomorrowPriority.source+')':'non d\u00e9termin\u00e9e')+' ; '+c.tomorrowAppointments+' rendez-vous demain. Donne un r\u00e9sultat, un enseignement et une prochaine priorit\u00e9 \u00e0 v\u00e9rifier. Ne modifie rien.').slice(0,950);const result=window.hmPreparePerformanceQuestion?.(q);$('ovAIStatus').textContent=result?.ok?'':result?.error||'HUMBLE AI indisponible.';return;}const result=window.hmPreparePerformanceQuestion?.(('Briefing intelligent du jour, en lecture seule. '+$('ovProgress').textContent+' '+$('ovBrief').textContent+' '+$('ovNext').textContent+' '+$('ovAlert').textContent+' '+$('ovReadiness').textContent+' Taux de réussite affiché : '+$('ovScorePeriod').textContent+' '+$('ovScore').textContent+' ('+$('ovScoreDetail').textContent+'). Utilise les objectifs et la priorité confirmée. Donne en trois phrases la priorité, l’engagement essentiel et le risque principal à vérifier. Ne modifie rien.').slice(0,950));$('ovAIStatus').textContent=result?.ok?'':result?.error||'HUMBLE AI indisponible.';};
+const prev=store;store=function(){const ok=prev();render();return ok};routeButtons[0].addEventListener('click',render);window.addEventListener('hmIntelligenceSaved',render);render();setInterval(()=>{if(!$('overview').hidden)next(window.hmCalendarEventsForDate(hmToday));},60000);
+})();
+
+function hmOverviewOkrStats(m,scope,anchor,start,end,today){
+ if(scope!=='C')return hmCascadeStats(m,scope,anchor,today);
+ if(!start||!end||start>end||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end))||Date.parse(end)-Date.parse(start)>3660*86400000)return null;
+ for(const s of ['D','W','M','Q','H','Y']){const r=hmCascadeRange(s,start);if(r.start===start&&r.end===end)return hmCascadeStats(m,s,start,today);}
+ const a=start>m.since?start:m.since,b=end<today?end:today;
+ const value=Object.entries(m.days||{}).reduce((n,[d,v])=>n+(d>=a&&d<=b?v:0),0);
+ let target=0,covered=a<=end;
+ for(let d=a;covered&&d<=end;d=new Date(Date.parse(d)+86400000).toISOString().slice(0,10)){
+  const st=hmCascadeStats(m,'D',d,today);
+  if(st.target===null||st.kind==='projection')covered=false;else target+=st.target;
+ }
+ target=covered?Math.round(target*100)/100:null;
+ return {start,end,value,target,kind:covered?'daily_sum':null,percent:target>0?value/target*100:null,remaining:target===null?null:Math.max(0,target-value)};
+}
+(()=>{
+ const $=id=>document.getElementById(id);if(!$('ovOKR'))return;
+ const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;},fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
+ const scope=$('ovOkrPeriod'),anchor=$('ovOkrAnchor'),from=$('ovOkrStart'),to=$('ovOkrEnd'),list=$('ovOkrChoices'),cards=$('ovOkrCards');
+ const key='hmg.overview.okr.v1:'+encodeURIComponent(String(hmBoot.account?.email||'').toLowerCase());let selected=null;
+ try{const s=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(s))selected=new Set(s.filter(x=>typeof x==='string'));}catch(_){}
+ anchor.value=hmToday;from.value=hmToday.slice(0,7)+'-01';to.value=hmToday;
+ const rows=()=>Array.isArray(state.okrCascade)?state.okrCascade:[];
+ function save(){try{localStorage.setItem(key,JSON.stringify([...selected]));}catch(_){}}
+ function draw(){
+  const mode=scope.value,custom=mode==='C',a=anchor.value||hmToday; $('ovOkrAnchorLabel').hidden=custom;$('ovOkrCustom').hidden=!custom;
+  const r=custom?{start:from.value,end:to.value}:hmCascadeRange(mode,a);
+  const opened=new Set([...cards.querySelectorAll('.ov-okr-fold[open]')].map(x=>x.dataset.metricId));cards.replaceChildren();
+  $('ovOkrRange').textContent=r.start&&r.end?(r.start===r.end?r.start:r.start+' → '+r.end):'';
+  if(custom&&(!r.start||!r.end||r.start>r.end||Date.parse(r.end)-Date.parse(r.start)>3660*86400000)){$('ovOkrRange').textContent='Période invalide';return;}
+  const visible=rows().filter(m=>selected?.has(m.id));if(!visible.length){cards.append(el('p','note',rows().length?'Sélectionner les OKR à afficher.':'Aucun OKR créé.'));return;}
+  for(const m of visible){
+   const s=hmOverviewOkrStats(m,mode,a,r.start,r.end,hmToday);if(!s)continue;
+   const d=el('article','ov-okr-card');d.dataset.metricId=m.id;
+   const head=el('header','ov-okr-head'),name=el('h3','ov-okr-name',m.name),go=el('button','c-btn ov-okr-config','Configurer');go.type='button';
+   go.onclick=()=>{routeButtons[1].click();const t=document.querySelector('#hvCascade>details');if(t){t.open=true;const metric=[...t.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value===m.id));if(metric){metric.value=m.id;metric.dispatchEvent(new Event('change'));}t.scrollIntoView({block:'start'});}};
+   head.append(name,go);d.append(head);
+   const execution=hmOkrExecution_(state,m,r.start,r.end,hmToday);
+   const pair=el('div','ov-okr-pair');
+   function gauge(label,percent,numbers,cls){
+    const box=el('section','ov-okr-gauge '+cls),title=el('span','ov-okr-label',label),pct=el('strong','ov-okr-percent',percent==null?'— %':fmt(percent)+' %'),track=el('div','ov-okr-track'),bar=el('span');
+    bar.style.width=Math.max(0,Math.min(100,percent??0))+'%';track.setAttribute('aria-hidden','true');track.append(bar);
+    box.append(title,pct,track,el('span','ov-okr-numbers',numbers));return box;
+   }
+   pair.append(gauge('Exécution',execution?.percent,execution?fmt(execution.validated)+' / '+fmt(execution.planned)+' actions'+(execution.missing.length?' · partiel':''):'Actions non associées','ov-okr-action'),gauge('Résultats',s.percent,fmt(s.value)+' / '+(s.target===null?'—':fmt(s.target))+' '+m.unit+(s.kind==='projection'?' · projetée':''),'ov-okr-result'));d.append(pair);
+   const metrics=el('div','ov-okr-metrics');for(const [label,v] of [['Obtenu',s.value],['Cible',s.target],['Restant',s.remaining]]){const cell=el('div','ov-okr-metric');cell.append(el('span','ov-okr-label',label),el('strong','',v===null?'—':fmt(v)));metrics.append(cell);}d.append(metrics);
+   const fold=el('details','ov-okr-fold');fold.dataset.metricId=m.id;fold.open=opened.has(m.id);fold.append(el('summary','','Actions associées'));
+   const detail=el('div','ov-okr-detail');
+   const links=Array.isArray(m.actionLinks)?m.actionLinks.filter(l=>l.from<=r.end&&(!l.until||l.until>=r.start)):[];
+   if(links.length){for(const l of links){const row=el('div','ov-okr-linked');row.append(el('strong','',l.label||l.id),el('small','',l.mode==='deliverables'?'Par livrable':'Par occurrence'));detail.append(row);}}
+   else detail.append(el('span','note','Aucune action associée sur cette période.'));
+   if(execution){detail.append(el('span','',execution.validated+' / '+execution.due+' actions à ce jour'));if(execution.missing.length)detail.append(el('span','note','Sources indisponibles : '+execution.missing.join(', ')));const hist=el('details','ov-okr-history');hist.append(el('summary','','Suivi quotidien'));const daily=execution.days.filter(x=>x.date<=execution.cutoff).slice(-31).reverse();for(const row of daily){const line=el('div','ov-okr-day');line.append(el('span','',row.date),el('span','',row.validated+' / '+row.planned),el('span','',row.result===null?'—':fmt(row.result)+' '+m.unit));hist.append(line);}if(daily.length)detail.append(hist);}
+   const view=el('button','c-btn','Voir les actions');view.type='button';view.onclick=go.onclick;detail.append(view);fold.append(detail);d.append(fold);
+   if(execution){const ai=el('button','c-btn ov-okr-ai','Analyser avec HUMBLE AI'),msg=el('span','note ov-okr-ai-status');ai.type='button';ai.onclick=()=>{const q='Analyse cet OKR en lecture seule. OKR-ID: '+encodeURIComponent(m.id)+' ; période '+r.start+' au '+r.end+'. Compare les actions prévues et validées avec les résultats réels, identifie les dates à vérifier et propose une correction. Aucune modification.';const result=window.hmPreparePerformanceQuestion?.(q);msg.textContent=result?.ok?'':result?.error||'HUMBLE AI indisponible.';};d.append(ai,msg);}
+   cards.append(d);
+  }
+ }
+ function render(){
+  if($('overview').hidden)return;const rs=rows();if(selected===null&&rs.length)selected=new Set(rs.slice(0,3).map(m=>m.id));
+  list.replaceChildren();if(rs.length){
+   const all=el('button','c-btn','Tous'),none=el('button','c-btn','Aucun');all.type=none.type='button';
+   all.onclick=()=>{selected=new Set(rs.map(m=>m.id));save();render();};none.onclick=()=>{selected=new Set();save();render();};const actions=el('div','ov-okr-actions');actions.append(all,none);list.append(actions);
+   for(const m of rs){const l=el('label','ov-okr-choice'),i=el('input');i.type='checkbox';i.checked=selected.has(m.id);i.onchange=()=>{if(i.checked)selected.add(m.id);else selected.delete(m.id);save();draw();};l.append(i,el('span','',m.name));list.append(l);}
+  }else list.append(el('p','note','Aucun OKR'));draw();
+ }
+ for(const x of [scope,anchor,from,to])x.addEventListener('change',draw);
+ const prior=store;store=function(){const ok=prior();render();return ok;};routeButtons[0].addEventListener('click',render);window.addEventListener('hmIntelligenceSaved',render);render();
+})();
+
+</script>
