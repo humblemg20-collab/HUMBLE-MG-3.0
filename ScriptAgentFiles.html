@@ -1,0 +1,120 @@
+<style>
+/* HUMBLE AI — pièces jointes (images, PDF, textes) */
+.ha-attach{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;cursor:pointer;font-size:20px;line-height:1;margin-right:6px}
+.ha-attach:hover{background:rgba(127,127,127,.12)}
+.ha-attach[disabled]{opacity:.5;cursor:not-allowed}
+.ha-files{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ha-files:empty{display:none}
+.ha-file{display:inline-flex;align-items:center;gap:6px;max-width:260px;padding:4px 8px 4px 10px;border-radius:999px;background:rgba(127,127,127,.14);font-size:13px}
+.ha-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ha-file button{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px}
+.ha-file-error{color:#b42318;font-size:13px;margin:4px 0}
+</style>
+<script>
+/*
+ * Ajoute un bouton 📎 à côté du bouton « Envoyer » de HUMBLE AI.
+ * Les fichiers choisis restent dans le navigateur jusqu'à l'envoi de la question ;
+ * ScriptPersonalAgent les récupère avec window.hmAgentFiles.take().
+ */
+(function(){
+  'use strict';
+  const MAX_FILES=3, MAX_BYTES=4*1024*1024, MAX_TOTAL=4.5*1024*1024;
+  const IMG=['image/png','image/jpeg','image/webp','image/gif'];
+  const OK=[...IMG,'application/pdf','text/plain','text/markdown','text/csv'];
+  const EXT={md:'text/markdown',markdown:'text/markdown',csv:'text/csv',txt:'text/plain',pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'};
+  let files=[], chips=null, err=null, btn=null, locked=false, reading=false, epoch=0, box=null;
+
+  const mimeOf=f=>{const t=(f.type||'').toLowerCase();if(OK.includes(t))return t;const ext=(f.name.split('.').pop()||'').toLowerCase();return EXT[ext]||t;};
+  const human=n=>n<1024*1024?Math.round(n/1024)+' Ko':(n/1024/1024).toFixed(1).replace('.',',')+' Mo';
+  const b64size=s=>Math.floor(s.length*3/4);
+
+  function readDataUrl(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>ko(r.error);r.readAsDataURL(blob);});}
+
+  // Réduit les grandes photos (> 2000 px ou > 1,5 Mo) en JPEG pour limiter la taille et le coût.
+  async function shrinkImage(file,mime){
+    if(mime==='image/gif')return null;
+    if(file.size<=1.5*1024*1024)return null;
+    const url=URL.createObjectURL(file);
+    try{
+      const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url;});
+      const scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      const data=c.toDataURL('image/jpeg',0.85);
+      return {mime:'image/jpeg',data:data.slice(data.indexOf(',')+1)};
+    }catch(_){return null;}finally{URL.revokeObjectURL(url);}
+  }
+
+  function paint(){
+    if(!chips)return;
+    chips.replaceChildren();
+    for(const f of files){
+      const chip=document.createElement('span');chip.className='ha-file';
+      const label=document.createElement('span');label.textContent=(IMG.includes(f.mime)?'🖼️ ':f.mime==='application/pdf'?'📄 ':'📝 ')+f.name+' · '+human(b64size(f.data));label.title=f.name;
+      const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Retirer '+f.name);
+      x.disabled=locked||reading;x.onclick=()=>{if(locked||reading)return;files=files.filter(y=>y!==f);paint();};
+      chip.append(label,x);chips.append(chip);
+    }
+    if(btn)btn.disabled=locked||reading||files.length>=MAX_FILES;if(box)box.required=files.length===0;
+  }
+  function error(msg){if(err){err.textContent=msg||'';err.hidden=!msg;}}
+
+  async function add(list){
+    if(locked||reading)return;reading=true;const generation=epoch;paint();error('');
+    try{for(const file of list){
+      if(generation!==epoch||locked)break;
+      if(files.length>=MAX_FILES){error('3 fichiers maximum par question.');break;}
+      const mime=mimeOf(file);
+      if(!OK.includes(mime)){error('Format non pris en charge : '+file.name+'. Formats acceptés : images, PDF, TXT, MD, CSV.');continue;}
+      let data='',finalMime=mime;
+      const small=IMG.includes(mime)?await shrinkImage(file,mime):null;
+      if(small){data=small.data;finalMime=small.mime;}
+      else{
+        if(file.size>MAX_BYTES){error('Fichier trop volumineux (4 Mo maximum) : '+file.name+'.');continue;}
+        const url=await readDataUrl(file);data=url.slice(url.indexOf(',')+1);
+      }
+      if(generation!==epoch||locked)break;
+      const total=files.reduce((n,f)=>n+b64size(f.data),0)+b64size(data);
+      if(data.length>5600000||files.reduce((n,f)=>n+f.data.length,0)+data.length>6000000||total>MAX_TOTAL){error('Les fichiers dépassent 4,5 Mo au total. Retire-en un ou réduis-les.');continue;}
+      files.push({name:file.name.slice(0,120),mime:finalMime,data});
+    }}catch(_){error('Lecture du fichier impossible.');}finally{reading=false;paint();}
+  }
+
+  function mount(){
+    const send=document.querySelector('#hmComposerSend');
+    if(!send||document.querySelector('.ha-attach'))return !!send;
+    const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.hidden=true;
+    picker.accept='image/png,image/jpeg,image/webp,image/gif,application/pdf,.pdf,.txt,.md,.csv,text/plain,text/markdown,text/csv';
+    picker.onchange=()=>{add([...picker.files]);picker.value='';};
+    btn=document.createElement('button');btn.type='button';btn.className='ha-attach';btn.textContent='📎';
+    btn.title='Joindre une image, un PDF ou un fichier texte (3 max)';btn.setAttribute('aria-label','Joindre des fichiers');
+    btn.onclick=()=>{if(!locked&&!reading)picker.click();};
+    send.parentNode.insertBefore(btn,send.parentNode.firstChild);send.parentNode.insertBefore(picker,send);
+    const form=send.closest('form')||send.parentNode;
+    chips=document.createElement('div');chips.className='ha-files';
+    err=document.createElement('p');err.className='ha-file-error';err.hidden=true;err.setAttribute('role','status');
+    form.insertBefore(chips,form.firstChild);form.insertBefore(err,form.firstChild);
+    // Glisser-déposer et coller une capture d'écran dans la zone de saisie
+    box=form.querySelector('textarea');
+    if(box){
+      box.addEventListener('paste',e=>{const imgs=[...(e.clipboardData?.files||[])].filter(f=>IMG.includes(mimeOf(f)));if(imgs.length){e.preventDefault();add(imgs);}});
+      form.addEventListener('dragover',e=>{e.preventDefault();});
+      form.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){e.preventDefault();add([...e.dataTransfer.files]);}});
+    }
+    paint();return true;
+  }
+
+  // L'interface de HUMBLE AI est construite dynamiquement : on attend le bouton « Envoyer ».
+  function waitMount(){if(mount())return;const obs=new MutationObserver(()=>{if(mount())obs.disconnect();});obs.observe(document.documentElement,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',waitMount);else waitMount();
+
+  window.hmAgentFiles={
+    take(){if(reading)return [];const out=files.map(f=>({name:f.name,mime:f.mime,data:f.data}));files=[];paint();error('');return out;},
+    count(){return files.length;},
+    pending(){return reading;},
+    setLocked(v){locked=!!v;paint();},
+    restore(list){files=list.slice(0,MAX_FILES);paint();},
+    clear(){epoch++;files=[];paint();error('');},
+  };
+})();
+</script>

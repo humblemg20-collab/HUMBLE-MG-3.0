@@ -2,7 +2,7 @@
 /* File d'écriture sérialisée. Aucun stockage local implicite. */
 const hmRemote=(()=>{
  const encode=d=>JSON.stringify(d,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
- let revision=hmBoot.revision, confirmed=hmBoot.state===null?null:encode(hmBoot.state), desired=null, inFlight=false, armed=false, blocked=false, timer=null, failed=false, waiters=[];
+ let revision=hmBoot.revision, confirmed=hmBoot.state===null?null:encode(hmBoot.state), desired=null, inFlight=false, armed=false, blocked=false, timer=null, failed=false, waiters=[],batchLocked=false;
  const bar=document.createElement('div');bar.id='hmRemoteStatus';bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');bar.style.cssText='position:fixed;bottom:12px;right:12px;z-index:9999;background:#0b1025;border:1px solid #4f7dff;padding:10px 14px;border-radius:10px;color:#f8f9ff;max-width:min(90vw,480px);font:13px system-ui';
  const label=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='Réessayer';retry.className='c-btn';retry.style.marginLeft='8px';retry.hidden=true;bar.append(label,retry);document.body.append(bar);
  function status(text,canRetry=false){label.textContent=text;retry.hidden=!canRetry;}
@@ -10,11 +10,13 @@ const hmRemote=(()=>{
  function flush(){clearTimeout(timer);timer=null;if(!armed||inFlight||blocked||desired===null)return;if(desired===confirmed){status('Base privée · synchronisée');finishWaiters();return;} const sent=desired;inFlight=true;failed=false;status('Synchronisation en cours…');
   hmSecureRun().withSuccessHandler(r=>{inFlight=false;if(!r||!r.ok){blocked=true;status('Conflit : exportez vos modifications puis rechargez. Aucun écrasement.');finishWaiters(Error('Conflit de révision'));return;}revision=r.revision;confirmed=sent;window.dispatchEvent(new CustomEvent("hmBrainSaved",{detail:r.brain||{ok:false,revision:r.revision}}));window.dispatchEvent(new CustomEvent("hmIntelligenceSaved",{detail:{revision:r.revision,state:JSON.parse(sent),brain:r.brain||null}}));if(desired!==confirmed)flush();else{status('Base privée · synchronisée');finishWaiters();}}).withFailureHandler(()=>{inFlight=false;failed=true;status('Échec de sauvegarde. Exportez vos données ou réessayez.',true);finishWaiters(Error('Sauvegarde serveur non confirmée'));}).hmSaveState(sent,revision,hmBoot.account.email);
  }
- function queue(d){try{desired=encode(d);}catch(e){status('Données non sérialisables.');return false;}if(blocked)return false;if(!armed)return true;if(desired===confirmed&&!inFlight){status('Base privée · synchronisée');return true;}status('Modifications en attente de sauvegarde…',failed);clearTimeout(timer);timer=setTimeout(flush,250);return true;}
+ function queue(d){if(batchLocked)return false;try{desired=encode(d);}catch(e){status('Données non sérialisables.');return false;}if(blocked)return false;if(!armed)return true;if(desired===confirmed&&!inFlight){status('Base privée · synchronisée');return true;}status('Modifications en attente de sauvegarde…',failed);clearTimeout(timer);timer=setTimeout(flush,250);return true;}
  function commit(d){if(!queue(d))return Promise.reject(Error('Conflit de révision'));return new Promise((resolve,reject)=>{waiters.push({resolve,reject});flush();});}
  retry.onclick=()=>{failed=false;flush()};
  window.addEventListener('beforeunload',e=>{if(inFlight||desired!==null&&desired!==confirmed){e.preventDefault();e.returnValue='';}});
  status('Base privée · chargée');
- return {queue,commit,cancelRestore(d){desired=encode(d);blocked=true;status('Restauration non confirmée : exportez puis rechargez avant de réessayer.');},start(d){armed=true;queue(d)},healthy(){return !blocked&&!failed},get revision(){return revision}};
+ function idle(d){return armed&&!blocked&&!failed&&!inFlight&&!batchLocked&&desired===confirmed&&(d===undefined||encode(d)===confirmed);}
+ function commitBatch(d,expected,base){if(expected!==revision||!idle(base))return Promise.reject(Error('Base non synchronisée.'));const pending=commit(d);batchLocked=true;return pending.catch(e=>{blocked=true;status('Sauvegarde groupée non confirmée. Recharge avant tout nouvel essai.');throw e;}).finally(()=>{batchLocked=false;});}
+ return {queue,commit,commitBatch,cancelRestore(d){desired=encode(d);blocked=true;status('Restauration non confirmée : exportez puis rechargez avant de réessayer.');},start(d){armed=true;queue(d)},healthy(){return !blocked&&!failed},idle,get revision(){return revision}};
 })();
 </script>

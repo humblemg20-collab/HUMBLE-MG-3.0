@@ -100,10 +100,17 @@ function hmPilotToggle(state,key,done,today){
 }
 
 // V91: shared checkbox mutation for manual and conversational actions.
+/* Keep declared completion distinct from planned times. */
+function hmTimeClosure_(d,e){
+ const r=d.timeClosures&&Object.hasOwn(d.timeClosures,e.id)?d.timeClosures[e.id]:null,clock=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ if(!r||r.revoked||r.date!==e.date||r.plannedStart!==e.time||r.plannedEnd!==e.end||!clock(r.finishedAt)||!clock(e.time)||!clock(e.end)||r.finishedAt<=e.time||r.finishedAt>=e.end||!Array.isArray(e.items)||!e.items.length||!Array.isArray(r.itemIds)||r.itemIds.length!==e.items.length||!e.items.every(([id],i)=>id===r.itemIds[i]&&d.checks?.[id]===true)||e.pilot&&e.validated===false)return null;
+ return r;
+}
+function hmTimeDecorate_(d,e){const r=hmTimeClosure_(d,e);if(!r&&!Object.hasOwn(e,'actualEnd')&&!Object.hasOwn(e,'busyEnd'))return e;const {actualEnd,busyEnd,...base}=e;return r?{...base,actualEnd:r.finishedAt,busyEnd:r.finishedAt}:base;}
 function hmApplyCheckValue_(data,id,value,today,stamp=new Date().toISOString()){
  const done=!!value,pilot=hmPilotToggle(data,id,done,today);if(pilot===false)return false;
  data.checks[id]=done;data.deliveryDates=data.deliveryDates||{};
- if(done)data.deliveryDates[id]=data.deliveryDates[id]||stamp;else delete data.deliveryDates[id];
+ if(done)data.deliveryDates[id]=data.deliveryDates[id]||stamp;else {delete data.deliveryDates[id];for(const r of Object.values(data.timeClosures||{}))if(!r.revoked&&r.itemIds?.includes(id))r.revoked=true;}
  return pilot===true?true:null;
 }
 

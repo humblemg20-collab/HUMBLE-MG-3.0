@@ -1,0 +1,9 @@
+.clasp.json
+.clasprc.json
+.env
+.env.*
+*.local.json
+*.private.js
+*.pem
+*.key
+node_modules/

@@ -15,7 +15,7 @@ function hmDailyReadiness_(d,events,today,hhmm,coverage){
  const all=arr(events).filter(e=>{if(!e?.id||e.date!==today||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true});
  const base={date:today,time:hhmm,coverage,capacityKnown:false};
  if(now===null)return {...base,status:'unknown_time',message:'Heure locale non confirmée.'};
- const pending=all.filter(e=>!done(e)),intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(e.end);return a!==null&&b!==null&&b>a&&b>now?[{a:Math.max(a,now),b}]:[]});
+ const pending=all.filter(e=>!done(e)),intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(hmTimeClosure_(d,e)?.finishedAt||e.end);return a!==null&&b!==null&&b>a&&b>now?[{a:Math.max(a,now),b}]:[]});
  let booked=0,tail=now,overlaps=0;for(const x of intervals.sort((a,b)=>a.a-b.a)){if(x.a<tail)overlaps+=Math.min(x.b,tail)-x.a;booked+=Math.max(0,x.b-Math.max(x.a,tail));tail=Math.max(tail,x.b);}
  const taskMinutes=pending.reduce((n,e)=>{const a=minute(e.time),b=minute(e.end);return n+(a!==null&&b!==null&&b>a&&b>now?b-Math.max(a,now):0)},0);
  const past=pending.filter(e=>minute(e.end)!==null&&minute(e.time)!==null&&minute(e.end)>minute(e.time)&&minute(e.end)<=now).length;
@@ -39,7 +39,7 @@ function hmSmartAlerts_(d,events,today,hhmm,coverage){
  const all=arr(events).filter(e=>{if(!e?.id||e.date!==today||deleted.has(e.id)||seen.has(e.id))return false;seen.add(e.id);return true}),pending=all.filter(e=>!done(e)),base={date:today,time:hhmm,coverage};
  const result=(key,message)=>({...base,key,message});
  if(now===null)return result('none','');
- const intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(e.end);return a!==null&&b!==null&&b>a&&b>now?[{e,a,b}]:[]}),conflicts=[];
+ const intervals=all.flatMap(e=>{const a=minute(e.time),b=minute(hmTimeClosure_(d,e)?.finishedAt||e.end);return a!==null&&b!==null&&b>a&&b>now?[{e,a,b}]:[]}),conflicts=[];
  for(let i=0;i<intervals.length;i++)for(let j=i+1;j<intervals.length;j++){const x=intervals[i],y=intervals[j],start=Math.max(x.a,y.a),end=Math.min(x.b,y.b);if(start<end&&end>now&&start<=now+60)conflicts.push({x,y,start});}
  conflicts.sort((a,b)=>a.start-b.start);
  if(conflicts.length){const {x,y}=conflicts[0];return result('imminent_conflict','Chevauchement à vérifier : '+short(x.e.name)+' / '+short(y.e.name)+'.');}
@@ -158,6 +158,7 @@ function hmOverviewOkrStats(m,scope,anchor,start,end,today){
    for(const m of rs){const l=el('label','ov-okr-choice'),i=el('input');i.type='checkbox';i.checked=selected.has(m.id);i.onchange=()=>{if(i.checked)selected.add(m.id);else selected.delete(m.id);save();draw();};l.append(i,el('span','',m.name));list.append(l);}
   }else list.append(el('p','note','Aucun OKR'));draw();
  }
+ window.hmAdminOverviewRead_=()=>({rows:rows().map(x=>({id:x.id,name:x.name})),selected:[...(selected??new Set(rows().slice(0,3).map(x=>x.id)))]});window.hmAdminOverviewWrite_=ids=>{if(!Array.isArray(ids)||ids.some(id=>!rows().some(x=>x.id===id)))throw Error('Indicateur indisponible.');localStorage.setItem(key,JSON.stringify(ids));selected=new Set(ids);render();};
  for(const x of [scope,anchor,from,to])x.addEventListener('change',draw);
  const prior=store;store=function(){const ok=prior();render();return ok;};routeButtons[0].addEventListener('click',render);window.addEventListener('hmIntelligenceSaved',render);render();
 })();

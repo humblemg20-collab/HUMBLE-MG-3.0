@@ -38,6 +38,8 @@ function hmMemoryRows_(create){
 function hmMemoryCount_(a){return a.count===undefined?a.messages.length:a.count;}
 function hmMemoryPublic_(r){const {uid,row,count,chunks,bytes,preview,...x}=r;return x;}
 function hmMemoryReceipt_(a){return {id:a.id,rev:a.rev,count:a.messages.length,updated:a.updated};}
+function hmMemoryListView_(threads,notes,p){const q=typeof p.query==='string'?p.query.trim().toLowerCase().slice(0,200):'';return {ok:true,threads:threads.filter(t=>!q||t.title.toLowerCase().includes(q)||t.messages.some(x=>x.content.toLowerCase().includes(q))).sort((a,b)=>b.updated.localeCompare(a.updated)).map(t=>({id:t.id,rev:t.rev,title:t.title,updated:t.updated,count:hmMemoryCount_(t),skillId:t.skillId||''})),notes:notes.sort((a,b)=>b.updated.localeCompare(a.updated)).map(hmMemoryPublic_)};}
+function hmMemorySaveReply_(a,append,p,threads,notes){const r={ok:true,record:append?hmMemoryReceipt_(a):hmMemoryPublic_(a)};if(typeof p.listQuery==='string'&&p.listQuery.length<=200){try{r.list=hmMemoryListView_([...threads.filter(t=>t.id!==a.id),a],notes,{query:p.listQuery});r.listQuery=p.listQuery;}catch(_){/* A list failure never changes the confirmed save. */}}return r;}
 function hmMemoryWriteThread_(sheet,row,a,old){
  const bytes=hmMemoryBytes_(a.messages);if(bytes.length>HMG_MEMORY_.maxBytes)return false;
  let values;
@@ -54,10 +56,10 @@ function hmMemoryWriteThread_(sheet,row,a,old){
  if(sheet.getMaxColumns()<values.length)sheet.insertColumnsAfter(sheet.getMaxColumns(),values.length-sheet.getMaxColumns());
  sheet.getRange(row,1,1,values.length).setValues([values]);SpreadsheetApp.flush();return true;
 }
-function hmMemoryMessages_(a){if(!Array.isArray(a)||!a.length||a.length>HMG_MEMORY_.maxMessages)throw Error('Nombre de messages invalide.');return a.map(x=>{if(!x||!['user','assistant'].includes(x.role)||!['local','external','user'].includes(x.origin)||x.role==='user'&&x.origin!=='user'||x.role==='assistant'&&x.origin==='user')throw Error('Message invalide.');const scope=x.scope===null?null:x.scope;if(scope!==null&&!['planning','vision','finance','all'].includes(scope))throw Error('Périmètre invalide.');if(x.origin==='external'&&!scope||x.origin==='local'&&scope!==null)throw Error('Origine invalide.');return {role:x.role,content:hmMemoryText_(x.content,x.role==='assistant'?12000:6000),origin:x.origin,scope};});}
+function hmMemoryMessages_(a){if(!Array.isArray(a)||!a.length||a.length>HMG_MEMORY_.maxMessages)throw Error('Nombre de messages invalide.');return a.map(x=>{if(!x||!['user','assistant'].includes(x.role)||!['local','external','user'].includes(x.origin)||x.role==='user'&&x.origin!=='user'||x.role==='assistant'&&x.origin==='user')throw Error('Message invalide.');const scope=x.scope===null?null:x.scope;if(scope!==null&&!['planning','vision','finance','all'].includes(scope))throw Error('Périmètre invalide.');if(x.origin==='external'&&!scope||x.origin==='local'&&scope!==null)throw Error('Origine invalide.');if(x.visual!==undefined&&x.role!=='assistant')throw Error('Rapport visuel invalide.');return {role:x.role,content:hmMemoryText_(x.content,x.role==='assistant'?12000:6000),origin:x.origin,scope,...(x.visual!==undefined?{visual:hmVisualValidate_(x.visual)}:{})};});}
 function hmMemory_(op,p,expectedAccount){const m=hmRequireMember_();if(m.email!==expectedAccount)throw Error('Session modifiée.');if(!p||typeof p!=='object'||Array.isArray(p))throw Error('Requête invalide.');if(op==='aiConsent')return hmAgentSetConsent_(p.enabled);
  return hmWithSheetLock_(()=>{hmRequireMember_();const create=op==='save'||op==='addNote'||op==='agentAddNote',db=hmMemoryRows_(create),find=id=>db.rows.find(x=>x.id===id),threads=db.rows.filter(x=>x.kind==='thread'),notes=db.rows.filter(x=>x.kind==='note'),now=new Date().toISOString();
-  if(op==='list'){const q=typeof p.query==='string'?p.query.trim().toLowerCase().slice(0,200):'';return {ok:true,threads:threads.filter(t=>!q||t.title.toLowerCase().includes(q)||t.messages.some(x=>x.content.toLowerCase().includes(q))).sort((a,b)=>b.updated.localeCompare(a.updated)).map(t=>({id:t.id,rev:t.rev,title:t.title,updated:t.updated,count:hmMemoryCount_(t),skillId:t.skillId||''})),notes:notes.sort((a,b)=>b.updated.localeCompare(a.updated)).map(hmMemoryPublic_)};}
+  if(op==='list')return hmMemoryListView_(threads,notes,p);
   if(op==='get'){const a=find(p.id);if(!a||a.kind!=='thread')return {ok:false,code:'NOT_FOUND'};const doc=m.isOwner&&a.skillId===HMG_MEETING_.id?hmMeetingRead_(a.id):null;return {ok:true,record:hmMemoryPublic_(a),meetingAvailable:!!doc,meetingTasks:doc?.record?.tasks||[]};}
   // Read an existing audit independently of conversation size, model budget or OpenAI consent.
   if(op==='meetingAuditPage'){hmRequireOwner_();const a=find(p.id);if(!a||a.kind!=='thread'||a.skillId!==HMG_MEETING_.id)return {ok:false,code:'NOT_FOUND'};if(!Number.isSafeInteger(p.page)||p.page<1||p.page>99)return {ok:false,code:'INVALID_PAGE'};const doc=hmMeetingRead_(a.id),audit=doc&&hmMeetingAuditLoad_(doc);if(!audit)return {ok:false,code:'NO_AUDIT'};if(p.page>audit.pages.length)return {ok:false,code:'PAGE_RANGE',total:audit.pages.length};return {ok:true,page:p.page,total:audit.pages.length,answer:audit.pages[p.page-1]};}
@@ -70,7 +72,7 @@ function hmMemory_(op,p,expectedAccount){const m=hmRequireMember_();if(m.email!=
    if(append&&(!Number.isSafeInteger(p.appendFrom)||p.appendFrom<0||p.appendFrom>HMG_MEMORY_.maxMessages))throw Error('Position archive invalide.');
    if(old&&old.rev!==p.rev){
     const same=append?p.appendFrom+incoming.length===hmMemoryCount_(old)&&JSON.stringify(old.messages.slice(p.appendFrom))===JSON.stringify(incoming):JSON.stringify(old.messages)===JSON.stringify(incoming);
-    if(old.rev===p.rev+1&&old.title===title&&same)return {ok:true,record:append?hmMemoryReceipt_(old):hmMemoryPublic_(old)};
+    if(old.rev===p.rev+1&&old.title===title&&same)return hmMemorySaveReply_(old,append,p,threads,notes);
     return {ok:false,code:'CONFLICT'};
    }
    if(!old&&(p.rev!==0||threads.length>=HMG_MEMORY_.maxThreads))return {ok:false,code:p.rev?'CONFLICT':'LIMIT'};
@@ -79,9 +81,10 @@ function hmMemory_(op,p,expectedAccount){const m=hmRequireMember_();if(m.email!=
    if(messages.length>HMG_MEMORY_.maxMessages||hmMemoryBytes_(messages).length>HMG_MEMORY_.maxBytes)return {ok:false,code:'THREAD_LIMIT'};
    const a={kind:'thread',id:p.id,uid:m.uid,rev:p.rev+1,title,created:old?.created||now,updated:now,messages,skillId};
    if(!hmMemoryWriteThread_(db.sheet,old?.row||db.sheet.getLastRow()+1,a,old))return {ok:false,code:'THREAD_LIMIT'};
-   return {ok:true,record:append?hmMemoryReceipt_(a):hmMemoryPublic_(a)};
+   return hmMemorySaveReply_(a,append,p,threads,notes);
   }
   if(op==='addNote'||op==='agentAddNote'){if(!hmUuid_(p.id))throw Error('Identifiant invalide.');const content=hmMemoryText_(p.content,1000).trim(),old=find(p.id);if(old){if(old.kind==='note'&&old.content===content)return {ok:true,record:hmMemoryPublic_(old)};return {ok:false,code:'CONFLICT'};}if(op==='agentAddNote'&&notes.some(n=>n.content===content))return {ok:false,code:'DUPLICATE'};if(notes.length>=HMG_MEMORY_.maxNotes)return {ok:false,code:'LIMIT'};const a={kind:'note',id:p.id,uid:m.uid,rev:1,content,created:now,updated:now};db.sheet.getRange(db.sheet.getLastRow()+1,1,1,2).setValues([[a.id,hmMemoryEncode_(a)]]);SpreadsheetApp.flush();return {ok:true,record:hmMemoryPublic_(a)};}
+  if(op==='agentExportMeeting'||op==='agentDeleteMeeting'){hmRequireOwner_();const a=find(p.id);if(!a||a.kind!=='thread'||a.skillId!==HMG_MEETING_.id||a.rev!==p.rev)return {ok:false,code:'CONFLICT'};if(op==='agentExportMeeting'){const doc=hmMeetingRead_(a.id);if(!doc)return {ok:false,code:'NO_SOURCE'};return {ok:true,record:hmMemoryPublic_(a),source:doc.raw};}hmMeetingRemove_(a.id);SpreadsheetApp.flush();db.sheet.deleteRow(a.row);SpreadsheetApp.flush();return {ok:true};}
   if(op==='agentDelete'){const a=find(p.id);if(!a||!['note','thread'].includes(p.kind)||a.kind!==p.kind||a.rev!==p.rev||a.kind==='thread'&&a.skillId===HMG_MEETING_.id)return {ok:false,code:'CONFLICT'};db.sheet.deleteRow(a.row);SpreadsheetApp.flush();return {ok:true};}
   if(op==='delete'){const a=find(p.id);if(!a)return {ok:true};if(a.rev!==p.rev)return {ok:false,code:'CONFLICT'};if(m.isOwner&&a.kind==='thread'&&a.skillId===HMG_MEETING_.id)hmMeetingRemove_(a.id);db.sheet.deleteRow(a.row);SpreadsheetApp.flush();return {ok:true};}
   throw Error('Opération mémoire inconnue.');
