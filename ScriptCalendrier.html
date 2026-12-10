@@ -235,10 +235,11 @@ async function cfFlexibleApply(raw,signature){
 }
 
 const cfTimeMasteryKinds=new Set(['close_activity_early','replan_day_missions','reorganize_day']);
-// Mission déplaçable par un plan IA : mêmes règles que la réorganisation existante, sans limite de plage.
-function cfMovableForPlan_(e,stored){return !!e&&stored.has(e.id)&&!e.base&&!e.pilot&&!/^(base\d+|routine-|pilot:)/.test(e.id)&&!extra.some(x=>x.id===e.id)&&!cfProtected(e)&&!e.items.some(([id])=>state.deliveryDates?.[id])&&!hmTimeClosure_(state,e)&&!!e.time&&!!e.end&&cfMinute(e.time)!==null&&cfMinute(e.end)!==null&&e.end>e.time&&['Mission','Deep Work'].includes(e.type)&&(e.date!==csNow().day||e.time>=csNow().time);}
+// Plan IA : TOUT est déplaçable puisque le propriétaire confirme. On signale seulement ce qui est sensible.
+// Seules exceptions techniques : les actions du Daily Pilot (elles se modifient avec les actions du module Pilotage) et les éléments supprimés.
+function cfPlanStatus_(e,stored){if(!e)return {ok:false,why:'introuvable',sensitive:[]};if(e.pilot||/^pilot:/.test(e.id))return {ok:false,why:'action du Daily Pilot : à modifier avec les actions de pilotage',sensitive:[]};if(state.deletedMissionIds.includes(e.id))return {ok:false,why:'supprimée',sensitive:[]};const n=csNow(),sens=[];if(e.base||/^(base\d+|routine-)/.test(e.id)||extra.some(x=>x.id===e.id))sens.push('routine');if(!['Mission','Deep Work'].includes(e.type))sens.push(String(e.type||'rendez-vous').toLowerCase());if(cfProtected(e))sens.push('déjà validée');if((e.items||[]).some(([id])=>state.deliveryDates?.[id]))sens.push('livrable daté');if(hmTimeClosure_(state,e))sens.push('fin anticipée enregistrée');if(e.date===n.day&&e.time&&e.time<n.time)sens.push('déjà commencée');if(!e.time||!e.end||!(e.end>e.time))sens.push('sans durée explicite (1 h estimée)');if(!cfCanDate(e))sens.push('liée à un objectif, un projet ou un historique');return {ok:true,why:'',sensitive:[...new Set(sens)]};}
 // Agenda complet envoyé à HUMBLE AI comme contexte (aujourd'hui + 6 jours) : ce qui est fixe ou déplaçable, et pourquoi.
-window.hmDayAgenda_=()=>{try{const n=csNow(),stored=new Map(state.calendarEvents.filter(x=>!state.deletedMissionIds.includes(x.id)).map(x=>[x.id,x])),out=[];for(let k=0;k<7&&out.length<90;k++){const d=new Date(Date.parse(n.day+'T12:00:00Z')+k*86400000).toISOString().slice(0,10);for(const e of events(d).slice().sort((x,y)=>(x.time||'99:99').localeCompare(y.time||'99:99'))){if(out.length>=90)break;const movable=cfMovableForPlan_(e,stored),why=movable?'':e.base||e.pilot||/^(base\d+|routine-|pilot:)/.test(e.id)?'routine':cfProtected(e)?'protégée':!e.time||!e.end?'sans horaire':d===n.day&&e.time<n.time?'commencée ou passée':!['Mission','Deep Work'].includes(e.type)?'rendez-vous ou type fixe':'fixe';out.push({date:d,name:String(e.name||'').slice(0,100),time:e.time||'',end:e.end||'',type:String(e.type||'').slice(0,30),movable,canChangeDay:movable&&cfCanDate(e),why,goal:!!(e.goal||e.dailyGoal||e.projectId),deliverables:(e.items||[]).length,done:(e.items||[]).filter(([id])=>state.checks[id]).length});}}return {now:n.time,today:n.day,items:out};}catch(_){return null;}};
+window.hmDayAgenda_=()=>{try{const n=csNow(),stored=new Map(state.calendarEvents.filter(x=>!state.deletedMissionIds.includes(x.id)).map(x=>[x.id,x])),out=[];for(let k=0;k<7&&out.length<90;k++){const d=new Date(Date.parse(n.day+'T12:00:00Z')+k*86400000).toISOString().slice(0,10);for(const e of events(d).slice().sort((x,y)=>(x.time||'99:99').localeCompare(y.time||'99:99'))){if(out.length>=90)break;const st=cfPlanStatus_(e,stored);out.push({date:d,name:String(e.name||'').slice(0,100),time:e.time||'',end:e.end||'',type:String(e.type||'').slice(0,30),movable:st.ok,canChangeDay:st.ok,why:st.why.slice(0,80),sensitive:st.sensitive.join(', ').slice(0,120),goal:!!(e.goal||e.dailyGoal||e.projectId),deliverables:(e.items||[]).length,done:(e.items||[]).filter(([id])=>state.checks[id]).length});}}return {now:n.time,today:n.day,items:out};}catch(_){return null;}};
 function cfTimeMasteryPlan(raw){
  const a=hmTimeActionDraft_(raw);if(!a||!hmRemote.healthy())throw Error('Proposition invalide ou synchronisation non confirmée.');
  const now=csNow(),norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
@@ -267,24 +268,26 @@ function cfTimeMasteryPlan(raw){
   apply=()=>{const stamp=new Date().toISOString();for(const id of ids)if(!state.checks[id]&&hmApplyCheckValue_(state,id,true,now.day,stamp)===false)throw Error('Validation refusée.');state.timeClosures={...(state.timeClosures||{}),[e.id]:{...rec,recordedAt:stamp}};};
   summary=e.name+' · fin déclarée '+actual+' · '+released+' min disponibles en plus ; '+duration(dayG)+' min libres jusqu’à 22:00.';
  }else if(a.kind==='reorganize_day'){
-  // Plan construit par HUMBLE AI ; le calendrier se contente de VÉRIFIER (fixes intouchables, durées conservées, aucun chevauchement).
+  // Plan construit par HUMBLE AI. Tout peut bouger (le propriétaire confirme) ; le calendrier refuse seulement l'impossible
+  // (créneau passé, chevauchement, dépassement de minuit, Daily Pilot) et AVERTIT pour chaque élément sensible.
   if(a.date<now.day)throw Error('Impossible de réorganiser une journée passée.');
   const brk=Math.max(0,Math.min(30,Number(a.breakMinutes||10))),stored=new Map(state.calendarEvents.filter(x=>!state.deletedMissionIds.includes(x.id)).map(x=>[x.id,x])),cache=new Map(),rowsFor=d=>{if(!cache.has(d))cache.set(d,canonical(d));return cache.get(d);};
-  const base=rowsFor(a.date),changes=[],warnings=[];
+  const base=rowsFor(a.date),changes=[],warnings=[],sensitiveLines=[];
   for(const p of a.placements){
-   const e=find(base,p.targetName);
-   if(!cfMovableForPlan_(e,stored))throw Error('« '+e.name+' » est fixe (rendez-vous, routine, mission protégée, commencée ou sans horaire) : HUMBLE AI ne peut pas la déplacer.');
-   if(p.newDate!==e.date&&!cfCanDate(e))throw Error('« '+e.name+' » est liée à un objectif ou à un projet : elle doit rester le '+e.date+'.');
-   const len=cfMinute(e.end)-cfMinute(e.time),s=cfMinute(p.newTime),t=s+len;
+   const e=find(base,p.targetName),st=cfPlanStatus_(e,stored);
+   if(!st.ok)throw Error('« '+e.name+' » : '+st.why+'.');
+   const known=e.time&&e.end&&e.end>e.time&&cfMinute(e.time)!==null&&cfMinute(e.end)!==null,len=known?cfMinute(e.end)-cfMinute(e.time):CF_ESTIMATE,s=cfMinute(p.newTime),t=s+len;
    if(s===null||t>1439)throw Error('« '+e.name+' » dépasserait minuit à '+p.newTime+'.');
-   const next={...stored.get(e.id),date:p.newDate,time:cfTime(s),end:cfTime(t)};
+   const src=stored.get(e.id)||(({busyEnd,actualEnd,...rest})=>rest)(e),next={...src,date:p.newDate,time:cfTime(s),end:cfTime(t)};
    if(!cfValidTarget(p.newDate,next.time,next.end))throw Error('Créneau déjà passé ou invalide pour « '+e.name+' » ('+p.newDate+' '+next.time+').');
-   changes.push({old:stored.get(e.id),next,reason:p.reason});
+   const sens=st.sensitive.filter(x=>x!=='liée à un objectif, un projet ou un historique'||p.newDate!==e.date);
+   if(sens.length)sensitiveLines.push('« '+e.name+' » : '+sens.join(', '));
+   changes.push({old:{...e,end:e.end||''},next,stored:stored.has(e.id),reason:p.reason});
   }
   const movedIds=new Set(changes.map(c=>c.old.id));
   for(const d of [...new Set(changes.map(c=>c.next.date))]){
    const fixed=rowsFor(d).filter(e=>!movedIds.has(e.id)).map(e=>({e,i:cfBusyInterval(e)})).filter(x=>x.i),placed=changes.filter(c=>c.next.date===d).map(c=>({c,a:cfMinute(c.next.time),b:cfMinute(c.next.end)})).sort((x,y)=>x.a-y.a);
-   for(const p of placed){const clash=fixed.find(x=>x.i.a<p.b&&p.a<x.i.b);if(clash)throw Error('Conflit le '+d+' : « '+p.c.next.name+' » ('+p.c.next.time+' – '+p.c.next.end+') chevauche « '+clash.e.name+' ».');const near=fixed.find(x=>p.a>=x.i.b&&p.a-x.i.b<brk||x.i.a>=p.b&&x.i.a-p.b<brk);if(near&&brk)warnings.push('Moins de '+brk+' min entre « '+p.c.next.name+' » et « '+near.e.name+' ».');}
+   for(const p of placed){const clash=fixed.find(x=>x.i.a<p.b&&p.a<x.i.b);if(clash)throw Error('Conflit le '+d+' : « '+p.c.next.name+' » ('+p.c.next.time+' – '+p.c.next.end+') chevauche « '+clash.e.name+' ». Déplace-la aussi ou choisis un autre horaire.');const near=fixed.find(x=>p.a>=x.i.b&&p.a-x.i.b<brk||x.i.a>=p.b&&x.i.a-p.b<brk);if(near&&brk)warnings.push('Moins de '+brk+' min entre « '+p.c.next.name+' » et « '+near.e.name+' ».');}
    for(let i=1;i<placed.length;i++){if(placed[i].a<placed[i-1].b)throw Error('Conflit le '+d+' entre « '+placed[i-1].c.next.name+' » et « '+placed[i].c.next.name+' ».');if(brk&&placed[i].a-placed[i-1].b<brk)warnings.push('Moins de '+brk+' min entre « '+placed[i-1].c.next.name+' » et « '+placed[i].c.next.name+' ».');}
   }
   const moved=changes.filter(x=>x.old.date!==x.next.date||x.old.time!==x.next.time||x.old.end!==x.next.end);
@@ -292,12 +295,13 @@ function cfTimeMasteryPlan(raw){
   const deferred=moved.filter(x=>x.next.date!==x.old.date),dayEnd=Math.max(cfMinute('22:00'),...changes.filter(x=>x.next.date===a.date).map(x=>cfMinute(x.next.end))),dayStart=a.date===now.day?cfMinute(now.time):cfMinute('06:00');
   const dayRows=[...rowsFor(a.date).filter(e=>!movedIds.has(e.id)),...changes.filter(x=>x.next.date===a.date).map(x=>x.next)],free=gaps(dayRows,dayStart,dayEnd);
   const reminder=x=>{const at=hmAlertChoice(state,x.id,x.alertAt);return at==='default'||at==='off'?'':' · rappel fixe '+at+' conservé';};
-  before=card('Avant','Journée du '+a.date,changes.slice().sort((x,y)=>x.old.time.localeCompare(y.old.time)).map(x=>fmt(x.old)+reminder(x.old)));
+  const oldFmt=x=>x.name+' · '+(x.time||'sans heure')+(x.end?' – '+x.end:'');
+  before=card('Avant','Journée du '+a.date,changes.slice().sort((x,y)=>String(x.old.time).localeCompare(String(y.old.time))).map(x=>oldFmt(x.old)+reminder(x.old)));
   after=card('Après','Plan de HUMBLE AI',[...changes.filter(x=>x.next.date===a.date).sort((x,y)=>x.next.time.localeCompare(y.next.time)).map(x=>fmt(x.next)+(x.reason?' — '+x.reason:'')+reminder(x.next)),...(deferred.length?['Reportées :',...deferred.map(x=>x.next.name+' → '+x.next.date+' '+x.next.time+' – '+x.next.end+(x.reason?' — '+x.reason:''))]:[]),'Pauses demandées : '+brk+' min','Créneaux libres restants le '+a.date+' :',...labels(free)]);
-  warning=(a.note?a.note+' ':'')+'Durées, objectifs et livrables conservés ; rendez-vous, routines et missions protégées non touchés. Les rappels personnalisés gardent leur heure.'+(warnings.length?' Attention : '+[...new Set(warnings)].slice(0,4).join(' '):'');
+  warning=(a.note?a.note+' ':'')+(sensitiveLines.length?'⚠️ Éléments sensibles déplacés, à vérifier avant de confirmer : '+sensitiveLines.slice(0,8).join(' ; ')+'. ':'')+'Durées, identifiants, objectifs, livrables et validations conservés. Les rappels personnalisés gardent leur heure.'+(warnings.length?' Pauses : '+[...new Set(warnings)].slice(0,4).join(' '):'');
   signatureData=[changes.map(x=>[x.old,x.next]),[...cache.entries()].map(([d,r])=>[d,r.filter(e=>!movedIds.has(e.id)).map(e=>[e.id,e.time,e.end,e.busyEnd||''])])];dates=[...new Set([a.date,...changes.map(x=>x.next.date)])];
-  apply=()=>{const m=new Map(moved.map(x=>[x.old.id,x.next]));state.calendarEvents=state.calendarEvents.map(x=>m.get(x.id)||x);};
-  summary=moved.length+' mission(s) réorganisée(s)'+(deferred.length?', dont '+deferred.length+' reportée(s)':'')+' · '+duration(free)+' min libres restantes le '+a.date+'.';
+  apply=()=>{const m=new Map(moved.filter(x=>x.stored).map(x=>[x.old.id,x.next]));state.calendarEvents=state.calendarEvents.map(x=>m.get(x.id)||x);for(const x of moved.filter(x=>!x.stored)){if(state.calendarEvents.some(y=>y.id===x.next.id))throw Error('Élément modifié entre-temps : actualise le planning.');state.calendarEvents.push(x.next);}};
+  summary=moved.length+' élément(s) réorganisé(s)'+(deferred.length?', dont '+deferred.length+' reporté(s)':'')+(sensitiveLines.length?', dont '+sensitiveLines.length+' sensible(s)':'')+' · '+duration(free)+' min libres restantes le '+a.date+'.';
  }else{
   if(a.date<now.day)throw Error('Impossible de réorganiser une journée passée.');
   const rows=canonical(a.date),start=Math.max(cfMinute(a.windowStart),a.date===now.day?cfMinute(now.time):0),end=cfMinute(a.windowEnd);
