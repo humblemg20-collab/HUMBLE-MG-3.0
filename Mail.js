@@ -22,6 +22,8 @@ function hmMailAddress_(h){h=String(h||'').trim();if(/[\x00-\x1f\x7f]/.test(h))r
 function hmMailText_(s){return String(s||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ');}
 function hmMailRow_(m){const labels=m.labelIds||[];return {id:m.id,threadId:m.threadId,date:Utilities.formatDate(new Date(Number(m.internalDate)||0),'Europe/Rome','yyyy-MM-dd HH:mm'),from:hmMailHeader_(m,'From').slice(0,160),to:hmMailHeader_(m,'To').slice(0,200),subject:hmMailHeader_(m,'Subject').slice(0,200),snippet:hmMailText_(m.snippet).slice(0,300),unread:labels.includes('UNREAD'),important:labels.includes('IMPORTANT'),starred:labels.includes('STARRED'),inbox:labels.includes('INBOX'),category:(labels.find(x=>/^CATEGORY_/.test(x))||'').replace('CATEGORY_','').toLowerCase()};}
 function hmMailQuery_(kind,from,to){
+ if(/^q:/.test(kind)){let t='';try{t=decodeURIComponent(kind.slice(2));}catch(_){throw Error('Recherche Gmail invalide.');}if(!/^[\p{L}\p{N} ._-]{2,100}$/u.test(t)||!t.trim())throw Error('Recherche Gmail : nom ou organisation uniquement.');const d=x=>x.replace(/-/g,'/'),nx=x=>new Date(Date.parse(x+'T12:00:00Z')+86400000).toISOString().slice(0,10);return ['-in:trash','-in:spam','newer_than:90d','"'+t.trim()+'"',from?'after:'+d(from):'',to?'before:'+d(nx(to)):''].filter(Boolean).join(' ');}
+
  const q=[kind==='unread'?'in:inbox is:unread':kind==='important'?'in:inbox is:important':kind==='sent'?'in:sent':kind==='starred'?'is:starred':'in:inbox'];
  const day=d=>d.replace(/-/g,'/'),next=d=>new Date(Date.parse(d+'T12:00:00Z')+86400000).toISOString().slice(0,10);
  if(from)q.push('after:'+day(from));if(to)q.push('before:'+day(next(to)));if(!from&&!to)q.push('newer_than:7d');

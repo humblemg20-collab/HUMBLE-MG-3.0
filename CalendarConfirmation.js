@@ -14,9 +14,9 @@ function hmCalendarSensitive_(d,e,today,now){
  if(e.goal||d.calendarLinks?.[e.id]||e.projectId||e.dailyGoal)s.push('liée à un objectif ou à un projet');
  return [...new Set(s)];
 }
-function hmCalendarAgenda_(d,today,now){
+function hmCalendarAgenda_(d,today,now,horizon=15){
  const items=[];let through='',truncated=false;
- for(let k=0;k<15;k++){const date=hmOrgAdd_(today,k),rows=hmOrgCalendar_(d,date);for(const e of rows){if(items.length>=90){truncated=true;break;}const movable=!e.pilot&&!/^pilot:/.test(e.id);items.push({date,name:String(e.name||'').slice(0,180),time:e.time||'',end:e.end||'',type:e.type,movable,canChangeDay:movable,why:movable?'':'Daily Pilot',sensitive:hmCalendarSensitive_(d,e,today,now).join(', '),goal:!!(e.goal||e.projectId||e.dailyGoal),deliverables:e.items?.length||0,done:e.validatedItems||0});}if(truncated)break;through=date;}
+ for(let k=0;k<Math.min(21,horizon);k++){const date=hmOrgAdd_(today,k),rows=hmOrgCalendar_(d,date);for(const e of rows){if(items.length>=160){truncated=true;break;}const movable=!e.pilot&&!/^pilot:/.test(e.id);items.push({date,name:String(e.name||'').slice(0,180),time:e.time||'',end:e.end||'',type:e.type,movable,canChangeDay:movable,why:movable?'':'Daily Pilot',sensitive:hmCalendarSensitive_(d,e,today,now).join(', '),goal:!!(e.goal||e.projectId||e.dailyGoal),deliverables:e.items?.length||0,done:e.validatedItems||0});}if(truncated)break;through=date;}
  return {today,now,source:'calendrier serveur',through,truncated,items};
 }
 function hmCalendarReorgPlan_(state,raw,today,now){
