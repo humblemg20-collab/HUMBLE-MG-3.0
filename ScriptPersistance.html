@@ -17,6 +17,6 @@ const hmRemote=(()=>{
  status('Base privée · chargée');
  function idle(d){return armed&&!blocked&&!failed&&!inFlight&&!batchLocked&&desired===confirmed&&(d===undefined||encode(d)===confirmed);}
  function commitBatch(d,expected,base){if(expected!==revision||!idle(base))return Promise.reject(Error('Base non synchronisée.'));const pending=commit(d);batchLocked=true;return pending.catch(e=>{blocked=true;status('Sauvegarde groupée non confirmée. Recharge avant tout nouvel essai.');throw e;}).finally(()=>{batchLocked=false;});}
- return {queue,commit,commitBatch,cancelRestore(d){desired=encode(d);blocked=true;status('Restauration non confirmée : exportez puis rechargez avant de réessayer.');},start(d){armed=true;queue(d)},healthy(){return !blocked&&!failed},idle,get revision(){return revision}};
+ return {queue,commit,commitBatch,acceptExternal(d,newRevision,expected){if(revision!==expected||!idle()||newRevision!==expected+1){blocked=true;status('Révision externe : recharge l’application.');return false;}clearTimeout(timer);timer=null;revision=newRevision;confirmed=desired=encode(d);status('Base privée · synchronisée');return true;},cancelRestore(d){desired=encode(d);blocked=true;status('Restauration non confirmée : exportez puis rechargez avant de réessayer.');},start(d){armed=true;queue(d)},healthy(){return !blocked&&!failed},idle,get revision(){return revision}};
 })();
 </script>
