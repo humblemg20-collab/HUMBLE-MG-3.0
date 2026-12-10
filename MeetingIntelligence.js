@@ -10,6 +10,7 @@ function hmMeetingLimits_(profile){
  if(profile==='meeting_query')return {maxBytes:220000,maxOutput:2000,maxAnswer:5800};
  if(profile==='file_read')return {maxBytes:8500000,maxOutput:3000,maxAnswer:6000};
  if(profile==='intent_classifier')return {maxBytes:30000,maxOutput:400,maxAnswer:200};
+ if(profile==='action_orchestration')return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:9000,maxAnswer:HMG_AGENT_.maxAnswer||6000};
  return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:HMG_AGENT_.maxOutput,maxAnswer:4000};
 }
 function hmMeetingSchema_(){
