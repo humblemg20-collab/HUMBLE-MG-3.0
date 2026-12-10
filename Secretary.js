@@ -66,4 +66,4 @@ function hmDispatchMeetings_(now,s,n){
 }
 function hmSecretaryWorkerOwner_(f){const email=hmOwnerEmail_();if(!email||hmEmail_(Session.getEffectiveUser().getEmail())!==email)return;const r=hmRegistry_(email);if(!r||r.status!=='ACTIVE'||!hmUuid_(r.uid))return;hmActor_={email,uid:r.uid,isOwner:true};try{const s=hmWithSheetLock_(()=>hmReadSheetState_(hmStateSheet_()).state);if(s)f(new Date(),s,hmNotificationSettings_(s));}finally{hmActor_=null;}}
 function hmDispatchMeetingsWorker_(){hmSecretaryWorkerOwner_(hmDispatchMeetings_);}
-function hmDispatchProfileWorker_(){hmSecretaryWorkerOwner_(hmProfileStudyDue_);}
+function hmDispatchProfileWorker_(){hmSecretaryWorkerOwner_((now,s,n)=>{try{hmFeedbackPruneDaily_(now);}catch(_){}hmProfileStudyDue_(now,s,n);});}
