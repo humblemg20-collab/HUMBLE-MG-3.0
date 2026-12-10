@@ -39,6 +39,8 @@ function hmNotificationSettings_(s){
   for(const [d,v] of Object.entries(rules)){if(count>=5000)break;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||!v||!hmAlertTimeValid(v.at))continue;valid[d]={at:v.at,text:hmNoticeText(v.text)};count++;}
   if(Object.keys(valid).length)out.seriesAlerts[k]=valid;
  }
+ const bx=x.briefing&&typeof x.briefing==='object'&&!Array.isArray(x.briefing)?x.briefing:{},hhmm=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+ out.briefing={enabled:bx.enabled!==false,morning:hhmm(bx.morning)?bx.morning:'07:30',evening:hhmm(bx.evening)?bx.evening:'21:30'};
  return out;
 }
 
@@ -114,4 +116,4 @@ function hmDispatchForMember_(){
 function hmInstallNotificationTrigger_(){hmRequireOwner_();hmReadState_();for(const t of ScriptApp.getProjectTriggers())if(t.getHandlerFunction()==='hmDispatchReminders_')ScriptApp.deleteTrigger(t);ScriptApp.newTrigger('hmDispatchReminders_').timeBased().everyMinutes(1).create();return {ok:true};}
 function hmStopNotificationTrigger_(){hmRequireOwner_();for(const t of ScriptApp.getProjectTriggers())if(t.getHandlerFunction()==='hmDispatchReminders_')ScriptApp.deleteTrigger(t);return {ok:true};}
 
-function hmDispatchReminders_(){if(hmEmail_(Session.getEffectiveUser().getEmail())!==hmOwnerEmail_())return;const p=hmProps_();const rows=[hmOwnerEmail_(),...Object.keys(p.getProperties()).filter(k=>k.startsWith('HMG_MEMBER_')).map(k=>k.slice(11))];let failed=0;for(const email of rows){const r=hmRegistry_(email);if(!r||r.status!=='ACTIVE'||!hmUuid_(r.uid))continue;hmActor_={email,uid:r.uid,isOwner:r.isOwner};try{if(!r.isOwner&&!hmMemberProps_().getProperty('HMG_PERSONAL_SHEET_ID'))continue;hmDispatchForMember_();}catch(e){failed++;}finally{hmActor_=null;}}if(failed)throw Error('Échec de certains rappels.');}
+function hmDispatchReminders_(){if(hmEmail_(Session.getEffectiveUser().getEmail())!==hmOwnerEmail_())return;const p=hmProps_();const rows=[hmOwnerEmail_(),...Object.keys(p.getProperties()).filter(k=>k.startsWith('HMG_MEMBER_')).map(k=>k.slice(11))];let failed=0;for(const email of rows){const r=hmRegistry_(email);if(!r||r.status!=='ACTIVE'||!hmUuid_(r.uid))continue;hmActor_={email,uid:r.uid,isOwner:r.isOwner};try{if(!r.isOwner&&!hmMemberProps_().getProperty('HMG_PERSONAL_SHEET_ID'))continue;try{hmDispatchForMember_();}finally{if(r.isOwner)hmDispatchBriefingSafe_();}}catch(e){failed++;}finally{hmActor_=null;}}if(failed)throw Error('Échec de certains rappels.');}
