@@ -40,7 +40,7 @@ function hmNotificationSettings_(s){
   if(Object.keys(valid).length)out.seriesAlerts[k]=valid;
  }
  const bx=x.briefing&&typeof x.briefing==='object'&&!Array.isArray(x.briefing)?x.briefing:{},hhmm=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
- out.briefing={enabled:bx.enabled!==false,morning:hhmm(bx.morning)?bx.morning:'07:30',evening:hhmm(bx.evening)?bx.evening:'21:30'};
+ out.briefing={enabled:bx.enabled!==false,morning:hhmm(bx.morning)?bx.morning:'07:30',evening:hhmm(bx.evening)?bx.evening:'21:30',meetingPrep:Number.isInteger(bx.meetingPrep)&&bx.meetingPrep>=0&&bx.meetingPrep<=240?bx.meetingPrep:60,debrief:bx.debrief!==false};
  return out;
 }
 
