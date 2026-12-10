@@ -37,7 +37,7 @@ const profRow=el('div');profRow.className='hm-notify-actions';profRow.append(but
 prof.append(el('p','Chaque dimanche, HUMBLE AI analyse tes 28 derniers jours et te propose ce qu’il a appris. Rien n’est retenu sans ton accord ; les leçons validées guident ses conseils et tes plans de journée.'),profConsentLabel,profList,profRow,profMsg);form.append(prof);
 
 const save=el('button','Enregistrer');save.type='submit';save.className='c-btn';form.append(save);
-details.append(el('h3','Appareils associés'),devList,engine,el('h3','Réglages généraux'),form);
+const installWorkers=button('Activer / actualiser les automatismes V132',async()=>{if(busy)return;if(!confirm('Installer les tâches planifiées HUMBLE AI ? Les options de confidentialité et les réglages existants restent inchangés.'))return;busy=true;try{const r=await rpc('hmInstallNotificationTrigger');message.textContent=r?.ok?'Automatismes installés.':'Installation non confirmée.';}catch(e){message.textContent=e?.message||'Installation non confirmée.';}finally{busy=false;await load();}});installWorkers.hidden=!hmBoot.account.isOwner;details.append(el('h3','Appareils associés'),devList,engine,installWorkers,el('h3','Réglages généraux'),form);
 const local=button('Vérifier l’affichage local',()=>localTest());details.append(local);
 d.append(header,status,actions,message,historyTitle,history,readAll,details);document.body.append(d);
 const bell=document.getElementById('hmNotifyOpen'),badge=el('b','');badge.style.cssText='margin-left:6px;color:#b9c9ff';bell.append(badge);
@@ -73,7 +73,7 @@ function paint(){
  activate.disabled=busy||!loaded||!supported()||!config?.relay||Notification.permission==='denied';test.hidden=!ok;test.disabled=busy;
  devList.replaceChildren();if(!devices.length)devList.append(el('p','Aucun appareil associé.'));
  for(const x of devices){const a=el('article');a.append(el('strong',x.label+(current?.id===x.id?' · Cet appareil':'')),button('Retirer',()=>remove(x)));devList.append(a)}
- engine.textContent=config?.engine===true?'Rappels automatiques actifs':config?.engine===false?'Rappels automatiques à activer':'Rappels automatiques gérés par le propriétaire';
+ engine.textContent=config?.engine===true?(config?.workersReady?'Rappels et automatismes V132 actifs':'Rappels actifs · actualise les automatismes V132') :config?.engine===false?'Rappels automatiques à activer':'Rappels automatiques gérés par le propriétaire';
 }
 function paintInbox(r){const rows=r.inbox||[];agentInbox={loaded:Array.isArray(r.inbox),rows:rows.map(x=>({...x}))};badge.textContent=r.unread?String(r.unread):'';bell.setAttribute('aria-label','Notifications'+(r.unread?' — '+r.unread+' non lues':''));historyTitle.textContent='Notifications reçues'+(r.unread?' · '+r.unread+' non lues':'');history.replaceChildren();readAll.hidden=!r.unread;if(!rows.length)history.append(el('p','Aucune notification reçue.'));for(const x of rows){const a=el('article');a.className='hm-inbox-entry'+(x.read?'':' unread');a.append(el('strong',x.title),el('p',x.body),el('small',new Date(x.at).toLocaleString('fr-FR',{timeZone:'Europe/Rome'})));if(!x.read)a.append(button('Marquer comme lu',()=>inboxAction('read',x.id)));history.append(a)}}
 async function inboxAction(action,payload){try{paintInbox(await rpc('hmNotificationOverview',action,payload??null))}catch{if(d.open)message.textContent='Historique temporairement indisponible.'}}
