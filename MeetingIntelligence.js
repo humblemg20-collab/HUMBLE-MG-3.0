@@ -11,6 +11,7 @@ function hmMeetingLimits_(profile){
  if(profile==='file_read')return {maxBytes:8500000,maxOutput:3000,maxAnswer:6000};
  if(profile==='intent_classifier')return {maxBytes:120000,maxOutput:1600,maxAnswer:320};
  if(profile==='working_memory')return {maxBytes:100000,maxOutput:1200,maxAnswer:0};
+ if(profile==='org_query_retry')return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:6500,maxAnswer:4000};
  if(profile==='action_orchestration')return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:9000,maxAnswer:HMG_AGENT_.maxAnswer||6000};
  return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:HMG_AGENT_.maxOutput,maxAnswer:4000};
 }
