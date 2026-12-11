@@ -49,3 +49,23 @@ Le cahier des charges mentionne 119 actions. Le registre de départ contient 126
 - Le serveur refuse les plans trop volumineux pour conserver les reçus. En cas de coupure, la dernière trace peut être conservée dans les propriétés ; aucun panneau de reprise ni relance automatique. Un envoi incertain doit être vérifié avant toute nouvelle demande.
 - Recette simulée : 41 tests ciblés LOT5, 321 tests de régression réussis, aucune suite en échec. Aucun appel Gmail/OpenAI réel, aucune modification de production. Les nouveaux parcours de carte mixte restent à tester dans le navigateur connecté et avec les vrais modèles.
 - 39 contrats d'origine restent hors du moteur natif. Aucun déploiement Apps Script.
+
+## Extension 5.3 — contrats internes, mémoire et notifications (107/126)
+
+- 13 contrats internes supplémentaires : administration (6), Skills (5), clôture anticipée et replanification (2). Total interne : 91. Les règles et validateurs existants restent la référence ; aucune écriture à la prévisualisation. AutonomyMore.js contient les adaptations sans DOM. La suppression du Skill courant est bloquée, et les brouillons locaux manuels doivent être enregistrés/annulés avant confirmation.
+- 7 contrats externes supplémentaires : notes (2), suppression d'archives (2), notifications lues (2), retrait d'appareil (1). Total externe : 16. AutonomyAux.js utilise les opérations privées existantes, vérifie les identités/révisions et conserve les reçus du plan parent. La suppression de l'archive courante reste interdite. Le retrait serveur d'un appareil n'annule pas nécessairement son abonnement local dans le navigateur.
+- Le test push conserve son parcours dédié : l'ancien contrôle du navigateur courant, de la permission de notification et de l'abonnement ne doit pas être contourné par le moteur serveur.
+- Correction partielle : propose_changes reçoit independentGroups, une partition des indices déclarée par le modèle, ou [] si les opérations dépendent entre elles. Le serveur teste chaque groupe seul puis avec les groupes acceptés ; il conserve l'ordre d'origine, ne coupe pas un groupe et affiche les opérations bloquées. Une partition invalide ou [] bloque la proposition partielle. Les plans externes restent exclus de cette récupération partielle. Pour la compatibilité des anciens tests sans ce champ, les créations indépendantes gardent l'ancien parcours. L'indépendance métier déclarée doit être vérifiée par le propriétaire dans la carte.
+- Les horaires flexibles de nouveaux contrats calendaires peuvent être corrigés sans changer leur durée, leurs dates ou leurs livrables. Les horaires imposés restent fixes.
+- Recette simulée : 54 tests ciblés LOT5, 334 tests de régression PASS, zéro suite en échec. Aucun appel OpenAI, Gmail, push ou changement de données réelles.
+
+### Contrats restant hors de la boucle native (19)
+
+- LOT7 : delete_mission, delete_mission_series, stop_mission_recurrence, delete_historical_occurrence, change_mission_recurrence (la modification de série peut supprimer des occurrences).
+- Génération/instantané de rapport : generate_report, close_performance_review. Il faut préserver les rapports existants, leur rendu et les données figées.
+- Exports locaux : export_archived_thread, export_meeting_archive, export_cockpit_backup.
+- Fichiers et restauration : set_deliverable_file, import_skill_source, prepare_cockpit_restore, restore_cockpit_backup. Le contenu local et sa confirmation séparée ne sont pas remplacés par des valeurs inventées par le modèle.
+- Accès et navigateur : invite_user, send_test_notification, set_overview_indicators.
+- Orchestrateurs spécialisés : orchestrate_actions, strategic_day_plan (composites existants, non contrats élémentaires de mutation).
+
+Ces 19 contrats gardent leurs parcours spécialisés. Ils ne sont pas comptés comme intégrés au moteur natif et ne sont pas combinables avec les 107 via ce nouveau plan. LOT5 demeure partiellement réalisé au regard de la couverture universelle et de la recette réelle. Les tests de navigateur connecté, OpenAI Luna/Terra, coût réel et vérification sur Sheets isolé restent à exécuter. Ne pas déployer sans accord distinct du propriétaire.

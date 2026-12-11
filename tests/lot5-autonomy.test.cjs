@@ -16,7 +16,7 @@ function fixture(){
  class Clock extends Date{constructor(...x){super(...(x.length?x:[time]));}static now(){return time;}}
  const format=(d,t,f)=>{const s=new Date(d.getTime()+(t==='Europe/Rome'?3600000:0)).toISOString();return f==='HH:mm'?s.slice(11,16):f==='yyyy-MM'?s.slice(0,7):f==='yyyy'?s.slice(0,4):s.slice(0,10)};
  const c=vm.createContext({console:{log:()=>{}},Date:Clock,Utilities:{getUuid:()=>crypto.randomUUID(),base64Encode:x=>Buffer.from(x).toString('base64'),base64Decode:x=>Buffer.from(x,'base64'),base64DecodeWebSafe:x=>Buffer.from(x,'base64url'),Charset:{UTF_8:'UTF-8'},DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(alg,s)=>crypto.createHash('sha256').update(s).digest(),base64EncodeWebSafe:x=>Buffer.from(x).toString('base64url'),newBlob:x=>({getBytes:()=>Buffer.from(x),getDataAsString:()=>Buffer.from(x).toString('utf8')}),formatDate:format,parseDate:s=>new Date(s.replace(' ','T')+'+01:00')},UrlFetchApp:{fetch:(u,o)=>{requests.push(JSON.parse(o.payload));let r=queue.shift();if(typeof r==='function')r=r();if(!r)throw Error('Empty fixture queue');return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({...r,usage:{input_tokens:1000,output_tokens:100,input_tokens_details:{cached_tokens:0},output_tokens_details:{reasoning_tokens:0}}})};}},hmRequireOwner_:()=>{if(!owner)throw Error('Owner only');return {uid:'owner-fixture',email:'owner@example.invalid'};},hmMemberProps_:()=>p,hmProps_:()=>p,hmWithSheetLock_:f=>f(),hmAgentAuthorized_:()=>consent,hmMailAllowed_:()=>mail,hmReadSheetState_:()=>({state:clone(live),revision}),hmStateSheet_:()=>({getRange:()=>({setValues:([[s,r]])=>{live=clone(s);revision=r;writes++;}})}),HMG_SHEETS_:{columns:2},hmStateRow_:(s,r)=>[s,r],SpreadsheetApp:{flush:()=>{}},hmBrainRecord_:()=>{},hmOwnerLegacy_:()=>({tasks:[],routine:[],extra:[]}),hmUuid_:x=>typeof x==='string'&&x.length>5,hmStandingPayload_:(input,instructions)=>({input,instructions})});
- for(const f of ['PersonalAgent.js','OrganizationData.js','CalendarConfirmation.js','PlanConfirmation.js','MissionConfirmation.js','TrustMode.js','Validation.js','Notifications.js','ModelPolicy.js','UsageAccounting.js','MeetingIntelligence.js','Report.js','StandingRules.js','Autonomy.js','AutonomyAdapters.js','AutonomyMixed.js','Mail.js','WorkingMemory.js'])vm.runInContext(read(f),c,{filename:f});
+ for(const f of ['PersonalAgent.js','OrganizationData.js','CalendarConfirmation.js','PlanConfirmation.js','MissionConfirmation.js','TrustMode.js','Validation.js','Notifications.js','ModelPolicy.js','UsageAccounting.js','MeetingIntelligence.js','Report.js','StandingRules.js','Autonomy.js','AutonomyAdapters.js','AutonomyMore.js','AutonomyMixed.js','AutonomyAux.js','PersonalMemory.js','Mail.js','WorkingMemory.js'])vm.runInContext(read(f),c,{filename:f});
  Object.assign(c,{hmAgentAuthorized_:()=>consent,hmMailAllowed_:()=>mail,hmStandingPayload_:(input,instructions)=>({input,instructions})});
  live=clone(c.hmValidateState_(live));
  const issue=(...ops)=>c.hmAutonomyIssue_(plan(...ops),revision,time+240000,false,today);
@@ -26,7 +26,7 @@ function fixture(){
  return {c,issue,commit,run,mixed,requests,get:()=>({live:clone(live),revision,writes}),advance:n=>{time+=n;},change:()=>revision++,revoke:()=>consent=false,mailOff:()=>mail=false,guest:()=>owner=false,props};
 }
 let n=0;function test(label,f){try{f();n++;console.log('PASS '+label);}catch(e){console.error('FAIL '+label+'\n'+e.stack);process.exitCode=1;}}
-test('87 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,87);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
+test('107 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,107);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
 test('Mixed priority and mission plan preview is pure, commit one write, exact replay refused',()=>{const f=fixture(),before=f.get(),r=f.issue(create(),priority);assert.deepEqual(f.get(),before);assert.equal(r.action.operations.length,2);const v=f.commit(r);assert.equal(v.ok,true);assert.equal(f.get().writes,1);assert.equal(f.get().live.dailyPriorities[tomorrow],'Acquisition');assert.equal(f.get().live.calendarEvents.length,3);assert.throws(()=>f.commit(r));});
 test('Two actual read tool calls followed by one confirmed proposal; exact call IDs preserved',()=>{const f=fixture(),r=f.run([tool('read_data',{queries:[query()]},'call_a'),tool('read_data',{queries:[query('free_slots')]},'call_b'),propose(create(),priority)]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.steps,3);assert.equal(r.autonomy.reads,2);assert.equal(f.requests.length,3);assert.equal(f.requests[1].input.at(-1).call_id,'call_a');assert.equal(f.requests[2].input.at(-1).call_id,'call_b');assert.equal(f.get().writes,0);assert.equal(f.commit(r).ok,true);});
 test('Corrected occupied slot retains exact mission duration and supplies free slots',()=>{const f=fixture(),r=f.run([propose(create('Mission B','10:30','11:30')),propose(create('Mission B','12:00','13:00'))]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.repairs,1);assert.equal(r.action.operations[0].time,'12:00');const result=JSON.parse(f.requests[1].input.at(-1).output);assert.equal(result.ok,false);assert.equal(result.issue.code,'SCHEDULE_CONFLICT');assert.ok(result.issue.freeSlots.length);assert.equal(f.get().writes,0);});
@@ -164,6 +164,87 @@ test('Native tool loop can read Gmail and prepare a mixed draft plan without sen
 test('Native loop accepts only the explicitly authorized standing rule',()=>{
  const f=fixture(),r=f.run([propose(create(),rule)],{mode:'action',repairTiming:'flexible'},[],{standingAction:rule});assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.ok(f.commit(r).ok);
  const g=fixture(),p=propose(create(),rule),v=g.run([p,p,p]);assert.equal(v.action,null);assert.equal(g.c.hmStandingRead_().rules.length,0);
+});
+
+
+test('Display name, home, reset and clear preferences use atomic state, not browser DOM',()=>{
+ const f=fixture();let s=perform(f,{kind:'set_display_name',name:'Mike'},{kind:'set_home_page',page:'Calendrier'});
+ assert.equal(s.settings.name,'Mike');assert.equal(s.settings.home,2);
+ s=perform(f,{kind:'clear_display_name'});assert.equal(s.settings.name,'');
+ s=perform(f,{kind:'reset_display_preferences'});assert.equal(s.settings.home,0);
+});
+test('Historical routine rules preserve future overrides and reject protected or colliding occurrences',()=>{
+ const f=fixture();f.c.hmOwnerLegacy_=()=>({tasks:[],extra:[],routine:[['linkedin','Publication LinkedIn']]});
+ let s=perform(f,{kind:'set_legacy_routine_enabled',routineName:'Publication LinkedIn',enabled:false},{kind:'set_legacy_routine_rule',routineName:'Publication LinkedIn',from:tomorrow,enabled:true,scheduleMode:'set',time:'06:00',end:'06:30'});
+ assert.equal(s.routineRules.linkedin[0].enabled,false);assert.equal(s.routineRules.linkedin[1].enabled,true);
+ const before=f.get();assert.throws(()=>f.issue({kind:'set_legacy_routine_rule',routineName:'Publication LinkedIn',from:tomorrow,enabled:true,scheduleMode:'set',time:'10:15',end:'10:45'}),/Créneau occupé/);assert.deepEqual(f.get(),before);
+});
+test('Skill creation, source addition, edition and source removal in dependent plans',()=>{
+ const f=fixture();let s=perform(f,{kind:'create_custom_skill',name:'Prospection',description:'Méthode',instructions:'Vérifier la cible',active:true},{kind:'add_skill_source',skillName:'Prospection',sourceName:'Processus',text:'Qualifier avant de proposer.'},{kind:'update_custom_skill',skillName:'Prospection',name:'Acquisition',description:'',instructions:'Vérifier les sources.',activeMode:'keep'});
+ assert.equal(s.skills[0].name,'Acquisition');assert.equal(s.skills[0].sources[0].text,'Qualifier avant de proposer.');
+ s=perform(f,{kind:'remove_skill_source',skillName:'Acquisition',sourceName:'Processus'});assert.equal(s.skills[0].sources.length,0);
+ assert.throws(()=>f.issue({kind:'create_custom_skill',name:'Organisation Master',description:'',instructions:'test',active:true}));
+});
+test('Early closure records declared actual end, validates deliverables and preserves planned hours',()=>{
+ const f=fixture();perform(f,{kind:'create_flexible_mission',name:'Session',date:today,time:'09:10',end:'11:00',items:['Livrable 1','Livrable 2'],type:'Mission',domain:'work',priority:'normal'});
+ f.advance(60*60000);const s=perform(f,{kind:'close_activity_early',targetName:'Session',targetDate:today,finishedAt:'09:50'}),e=s.calendarEvents.find(x=>x.name==='Session');
+ assert.equal(e.end,'11:00');assert.equal(s.timeClosures[e.id].finishedAt,'09:50');assert.ok(e.items.every(([id])=>s.checks[id]));assert.throws(()=>f.issue({kind:'close_activity_early',targetName:'Session',targetDate:today,finishedAt:'09:55'}));
+});
+test('Replan day preserves durations and fixed activities while changing only chosen missions',()=>{
+ const f=fixture();const s=perform(f,{kind:'replan_day_missions',date:tomorrow,selection:'selected',targetNames:['Mission A'],windowStart:'08:00',windowEnd:'12:00',mode:'advance'}),e=s.calendarEvents.find(x=>x.id==='a');assert.equal(e.time,'08:00');assert.equal(e.end,'09:00');assert.equal(s.calendarEvents.find(x=>x.id==='b').time,'07:00');
+});
+
+
+const auxMock=(f)=>{
+ const rows=[{kind:'note',id:'note-fixture',rev:1,content:'Ancienne décision'},{kind:'thread',id:'archive-fixture',rev:3,title:'Ancien plan',updated:today,skillId:'',messages:[{role:'user',content:'Exemple'}]},{kind:'thread',id:'meeting-fixture',rev:1,title:'Réunion terminée',updated:today,skillId:'meeting_intelligence_v1',messages:[{role:'user',content:'Exemple'}]}],calls=[];
+ f.c.hmMemoryRows_=()=>({rows:clone(rows)});
+ f.c.hmMemoryCount_=x=>x.messages?.length||0;
+ f.c.hmMemory_=(op,arg,email)=>{calls.push({op,arg,email});if(op==='agentAddNote'){if(rows.some(x=>x.content===arg.content))return {ok:false};rows.push({kind:'note',id:arg.id,rev:1,content:arg.content});return {ok:true};}const i=rows.findIndex(x=>x.id===arg.id&&x.rev===arg.rev);if(i<0)return {ok:false};rows.splice(i,1);return {ok:true};};
+ return {rows,calls};
+};
+test('Private note and archive actions use exact scoped receipts and do not write before confirmation',()=>{
+ const f=fixture(),{rows,calls}=auxMock(f),p=f.mixed([priority,{kind:'save_memory_note',content:'Nouvelle décision'},{kind:'delete_memory_note',content:'Ancienne décision'},{kind:'delete_archived_thread',title:'Ancien plan'},{kind:'delete_meeting_archive',title:'Réunion terminée'}],{currentThreadId:'current-fixture'});
+ assert.equal(calls.length,0);assert.equal(f.get().writes,0);const r=f.commit(p);assert.ok(r.ok,JSON.stringify(r));assert.equal(calls.length,4);assert.equal(rows.length,1);assert.equal(rows[0].content,'Nouvelle décision');assert.equal(f.get().writes,1);assert.throws(()=>f.commit(p));
+});
+test('Current archive, wrong archive type and changed memory revision are refused before internal write',()=>{
+ const f=fixture(),{rows,calls}=auxMock(f);
+ assert.throws(()=>f.mixed([priority,{kind:'delete_archived_thread',title:'Ancien plan'}],{currentThreadId:'archive-fixture'}));
+ assert.throws(()=>f.mixed([priority,{kind:'delete_archived_thread',title:'Réunion terminée'}],{currentThreadId:'current-fixture'}));
+ const p=f.mixed([priority,{kind:'delete_archived_thread',title:'Ancien plan'}],{currentThreadId:'current-fixture'});rows[1].rev++;
+ assert.throws(()=>f.commit(p));assert.equal(calls.length,0);assert.equal(f.get().writes,0);
+});
+test('Read notification and read all operate on exact displayed unread set; stale set blocks internal write',()=>{
+ const f=fixture(),rows=[{id:'one',title:'Rappel A',at:Date.parse(today+'T08:00:00Z'),read:false},{id:'two',title:'Rappel B',at:Date.parse(today+'T08:00:00Z'),read:false}];f.props.set('HMG_NOTICE_INBOX',JSON.stringify(rows));
+ let p=f.mixed([priority,{kind:'read_notification',title:'Rappel A',date:today}]);assert.equal(JSON.parse(f.props.get('HMG_NOTICE_INBOX'))[0].read,false);assert.ok(f.commit(p).ok);assert.equal(JSON.parse(f.props.get('HMG_NOTICE_INBOX'))[0].read,true);
+ p=f.mixed([create(),{kind:'read_all_notifications'}]);const current=JSON.parse(f.props.get('HMG_NOTICE_INBOX'));current.push({id:'three',title:'Rappel C',at:Date.parse(today+'T08:00:00Z'),read:false});f.props.set('HMG_NOTICE_INBOX',JSON.stringify(current));assert.throws(()=>f.commit(p));assert.equal(f.get().writes,1);
+ p=f.mixed([{kind:'read_all_notifications'}]);assert.ok(f.commit(p).ok);assert.ok(JSON.parse(f.props.get('HMG_NOTICE_INBOX')).every(x=>x.read));
+});
+
+
+test('Skill deletion is exact, retains archives and cannot delete selected Skill',()=>{
+ const f=fixture(),s=perform(f,{kind:'create_custom_skill',name:'Prospection',description:'',instructions:'Test',active:true}),id=s.skills[0].id;
+ assert.throws(()=>f.c.hmAutonomyIssue_(plan({kind:'delete_custom_skill',skillName:'Prospection'}),f.get().revision,Date.parse(today+'T12:00:00Z'),false,today,id),/conversation actuelle/);
+ const g=perform(f,{kind:'delete_custom_skill',skillName:'Prospection'});assert.equal(g.skills.length,0);
+});
+
+test('Device removal requires an exact unchanged subscription and confirmation; test push stays on its existing browser workflow',()=>{
+ const f=fixture(),rows=[{id:'a'.repeat(43),label:'PC test',createdAt:'2026-12-10',subscription:{endpoint:'https://example.invalid/a'}},{id:'b'.repeat(43),label:'Phone test',createdAt:'2026-12-10',subscription:{endpoint:'https://example.invalid/b'}}],calls=[];
+ f.c.hmPushDevices_=()=>clone(rows);
+ f.c.hmPushRemove_=(id,digest)=>{const i=rows.findIndex(x=>x.id===id&&f.c.hmCalendarDigest_(x)===digest);if(i<0)throw Error('changed');calls.push(['remove',id]);rows.splice(i,1);return {ok:true};};
+ const p=f.mixed([priority,{kind:'remove_notification_device',deviceLabel:'Phone test'}]);assert.equal(calls.length,0);assert.ok(f.commit(p).ok);assert.equal(calls.length,1);assert.equal(rows.length,1);
+ const q=f.mixed([{kind:'remove_notification_device',deviceLabel:'PC test'}]);rows[0].createdAt='2026-12-11';assert.throws(()=>f.commit(q));assert.equal(calls.length,1);
+ assert.equal(f.c.hmAutonomyDraft_(plan({kind:'send_test_notification',deviceLabel:'PC test'})),null);
+});
+test('Declared independent groups allow partial plans across modules without splitting dependent project actions',()=>{
+ const f=fixture(),ops=[project(),pilot('Qualification',{time:'10:15',end:'10:45'}),priority],p=tool('propose_changes',{operations:ops,independentGroups:[[0,1],[2]],answer:'Plan'});
+ const r=f.run([p,p,p]);assert.equal(r.partialPlan,true,JSON.stringify(r));assert.equal(r.action.operations.length,1);assert.equal(r.action.operations[0].kind,'set_daily_priority');assert.equal(f.get().writes,0);assert.ok(f.commit(r).ok);assert.equal(f.get().live.dailyPilot.projects.length,0);
+});
+test('An explicit no-split decision or invalid partition never produces a partial card',()=>{
+ for(const groups of [[],[[0],[0]],[[1]]]){const f=fixture(),p=tool('propose_changes',{operations:[create(),create('Blocked','10:00','11:00')],independentGroups:groups,answer:'Plan'});const r=f.run([p,p,p]);assert.equal(r.action,null);assert.equal(f.get().writes,0);}
+});
+test('Flexible multi-deliverable mission repair changes only schedule and preserves duration and content',()=>{
+ const f=fixture(),a={kind:'create_flexible_mission',name:'Publications',date:tomorrow,time:'10:15',end:'10:45',items:['Post A','Post B'],type:'Mission',domain:'work',priority:'normal'},r=f.run([propose(a),propose({...a,time:'13:00',end:'13:30'})]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.action.operations[0].time,'13:00');assert.deepEqual(Array.from(r.action.operations[0].items),a.items);
+ const g=fixture(),v=g.run([propose(a),propose({...a,time:'13:00',end:'13:45'})]);assert.equal(v.action,null);assert.equal(g.get().writes,0);
 });
 
 console.log('LOT5 tests passed: '+n);
