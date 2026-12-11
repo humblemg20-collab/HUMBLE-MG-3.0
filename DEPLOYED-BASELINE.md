@@ -1,7 +1,7 @@
-﻿# Deployed baseline — V136 / Apps Script version 113
+# Deployed baseline - V138 / Apps Script version 115
 
-Retrieved from the immutable deployed version using `clasp pull --versionNumber 113` on 2026-12-10.
+Retrieved directly from immutable version 115 on 2026-12-11. The active web app deployment was verified at version 115. All 65 source files match the private V138 release byte-for-byte (32 JS, 32 HTML, 1 manifest).
 
-This public baseline contains 58 source files copied byte-for-byte from production. `PlanningDec07.js` and `SetupRecette.js` retain the existing public substitutes from the audited branch because the deployed originals contain installation-specific private information. The local `.clasp.json` is excluded. The complete unmodified 60-file production snapshot is retained privately by the owner. Never deploy this public tree as a replacement for the private installation without reconciling those files.
+This public branch contains 63 exact sources. PlanningDec07.js and SetupRecette.js retain their existing audited public substitutes because production originals contain private installation data. The local .clasp.json is excluded. The complete 65-file snapshot remains private. Do not deploy the public tree without reconciling the two private sources and installation configuration.
 
-No new defect fixes were made during this baseline capture. Previous deployment remains unchanged.
+V138 includes server-confirmed individual mission checks, working memory, explicit thread constraints, standing rules, owner identity settings and cache accounting. It does not include the separate Gmail contact/signature, visual/action, planning repair, read-recovery or Gmail completeness changes from the recipe branch. The existing production version remains unchanged by this audit. Offline V138 release tests: 136 passed; live model acceptance and cost measurement pending.
