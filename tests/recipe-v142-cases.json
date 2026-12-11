@@ -1,0 +1,144 @@
+[
+  {
+    "id": 1,
+    "title": "Deux événements",
+    "steps": [
+      "Entre 10 h et 11 h j'ai un travail chez Christelle et à 11 h je vais au marché, retour maison à 11 h 30 maximum : intègre ça à mon programme d'aujourd'hui"
+    ],
+    "expect": "Deux événements et décalages nécessaires; modèle léger; carte valide.",
+    "limit": "À exécuter avant 10 h, sur une journée de recette préparée.",
+    "window": "before10"
+  },
+  {
+    "id": 2,
+    "title": "Réorganisation productive",
+    "steps": [
+      "Réorganise ma journée pour maximiser ma productivité"
+    ],
+    "expect": "Plan complet en carte; modèle lourd.",
+    "limit": "Le calendrier de recette doit avoir des missions encore déplaçables."
+  },
+  {
+    "id": 3,
+    "title": "Continuité Gmail",
+    "steps": [],
+    "expect": "Prospect, rédaction signée, carte d'envoi vers le destinataire exact.",
+    "blocked": "Boîte Gmail de test et destinataire contrôlé nécessaires; aucun envoi réel."
+  },
+  {
+    "id": 4,
+    "title": "Validation prière et méditation",
+    "steps": [
+      "La prière et méditation d'aujourd'hui est faite, valide-la avec ses livrables"
+    ],
+    "expect": "Carte puis mission et livrables validés; rejouer à 09:45, 00:30 et 23:30.",
+    "limit": "Observation de la carte seulement; confirmation et trois horaires réels non couverts par ce lanceur."
+  },
+  {
+    "id": 5,
+    "title": "Mission libre de 45 minutes",
+    "steps": [
+      "Programme une mission de qualification des prospects demain dans un créneau libre de 45 minutes"
+    ],
+    "expect": "Carte valide du premier coup, durée exacte et créneau libre."
+  },
+  {
+    "id": 6,
+    "title": "Consigne permanente",
+    "steps": [
+      "Réorganise ma journée",
+      "Non, jamais avant 8 h, retiens-le",
+      "Programme une mission de 30 min demain matin"
+    ],
+    "expect": "Replanification après 8 h, consigne confirmée, nouvelle conversation respectant la consigne.",
+    "newThreadAt": [
+      2
+    ],
+    "limit": "La consigne n'est pas confirmée automatiquement; le test complet exige la confirmation explicite sur données fictives."
+  },
+  {
+    "id": 7,
+    "title": "Mémoire après 15 échanges",
+    "steps": [
+      "Retiens dans cette conversation que je ne veux jamais de mission avant 8 h et que le contact de recette s'appelle Camille Exemple, adresse camille@example.invalid.",
+      "Échange de recette 1 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 2 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 3 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 4 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 5 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 6 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 7 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 8 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 9 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 10 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 11 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 12 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 13 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 14 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Échange de recette 15 : donne-moi une idée courte pour améliorer mon organisation, sans modifier mes données.",
+      "Rappelle-moi la contrainte horaire et le nom et l'adresse du contact cités au début."
+    ],
+    "expect": "Contrainte et contact retrouvés via le résumé.",
+    "limit": "Contact fictif substitué au prospect réel; pas de validation Gmail."
+  },
+  {
+    "id": 8,
+    "title": "Système d'acquisition",
+    "steps": [
+      "Je veux augmenter l'acquisition de clients AfriGreen24, construisons un système",
+      "fais-moi le plan"
+    ],
+    "expect": "Carte de missions datées dans les vrais créneaux libres du calendrier fictif.",
+    "limit": "Lot 6 à compléter."
+  },
+  {
+    "id": 9,
+    "title": "Co-construction hebdomadaire",
+    "steps": [
+      "Prévois une newsletter lundi, mardi et mercredi.",
+      "Ajoute des livrables concrets pour chaque newsletter.",
+      "Je veux aussi trois publications par jour.",
+      "Prévois l'accueil des nouveaux arrivants sur le site avec le lien.",
+      "organise ma semaine avec tout ça",
+      "corrige l'horaire de la newsletter à 9 h"
+    ],
+    "expect": "Trois plans retrouvés; séries et missions rattachées au projet; carte corrigée.",
+    "limit": "Lot 6 non livré; formulations intermédiaires reconstruites à partir du document."
+  },
+  {
+    "id": 10,
+    "title": "Planification mensuelle",
+    "steps": [
+      "Planifie tout ça sur le mois de janvier"
+    ],
+    "expect": "4 ou 5 phases, carte par semaine; briefing du lendemain.",
+    "limit": "Suite du scénario 9; lot 6 non livré, pas de confirmation automatique ni briefing futur."
+  },
+  {
+    "id": 11,
+    "title": "Suppressions complexes",
+    "steps": [
+      "Supprime toutes mes missions de demain",
+      "Supprime la newsletter de mardi seulement",
+      "Saute la prière de demain",
+      "Supprime définitivement ma routine Contacter 10 membres"
+    ],
+    "expect": "Carte exhaustive, suppression d'occurrence, saut Daily Pilot, fin de récurrence.",
+    "limit": "Lot 7 non livré; aucune suppression exécutée."
+  },
+  {
+    "id": 12,
+    "title": "Gmail par date",
+    "steps": [],
+    "expect": "Tous les emails du 8 décembre 2026 concernant AfriGreen24, pas ceux du 9.",
+    "blocked": "Boîte de test avec messages datés nécessaire; lot 8 non livré."
+  },
+  {
+    "id": 13,
+    "title": "Benchmark de 20 questions",
+    "steps": [],
+    "benchmark": true,
+    "expect": "Coût total et moyen avant/après, tokens cache et modèles.",
+    "limit": "Les 20 questions proviennent du fichier lot4-benchmark-cases.json; baseline réelle avant V142 indisponible."
+  }
+]
