@@ -15,17 +15,18 @@ function fixture(){
  const props=new Map(),p={getProperty:k=>props.get(k)??null,setProperty:(k,v)=>props.set(k,String(v)),deleteProperty:k=>props.delete(k)};
  class Clock extends Date{constructor(...x){super(...(x.length?x:[time]));}static now(){return time;}}
  const format=(d,t,f)=>{const s=new Date(d.getTime()+(t==='Europe/Rome'?3600000:0)).toISOString();return f==='HH:mm'?s.slice(11,16):f==='yyyy-MM'?s.slice(0,7):f==='yyyy'?s.slice(0,4):s.slice(0,10)};
- const c=vm.createContext({console:{log:()=>{}},Date:Clock,Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(alg,s)=>crypto.createHash('sha256').update(s).digest(),base64EncodeWebSafe:x=>Buffer.from(x).toString('base64url'),newBlob:x=>({getBytes:()=>Buffer.from(x)}),formatDate:format,parseDate:s=>new Date(s.replace(' ','T')+'+01:00')},UrlFetchApp:{fetch:(u,o)=>{requests.push(JSON.parse(o.payload));let r=queue.shift();if(typeof r==='function')r=r();if(!r)throw Error('Empty fixture queue');return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({...r,usage:{input_tokens:1000,output_tokens:100,input_tokens_details:{cached_tokens:0},output_tokens_details:{reasoning_tokens:0}}})};}},hmRequireOwner_:()=>{if(!owner)throw Error('Owner only');return {uid:'owner-fixture',email:'owner@example.invalid'};},hmMemberProps_:()=>p,hmProps_:()=>p,hmWithSheetLock_:f=>f(),hmAgentAuthorized_:()=>consent,hmMailAllowed_:()=>mail,hmReadSheetState_:()=>({state:clone(live),revision}),hmStateSheet_:()=>({getRange:()=>({setValues:([[s,r]])=>{live=clone(s);revision=r;writes++;}})}),HMG_SHEETS_:{columns:2},hmStateRow_:(s,r)=>[s,r],SpreadsheetApp:{flush:()=>{}},hmBrainRecord_:()=>{},hmOwnerLegacy_:()=>({tasks:[],routine:[],extra:[]}),hmUuid_:x=>typeof x==='string'&&x.length>5,hmStandingPayload_:(input,instructions)=>({input,instructions})});
- for(const f of ['PersonalAgent.js','OrganizationData.js','CalendarConfirmation.js','PlanConfirmation.js','MissionConfirmation.js','TrustMode.js','Validation.js','Notifications.js','ModelPolicy.js','UsageAccounting.js','MeetingIntelligence.js','Report.js','StandingRules.js','Autonomy.js','AutonomyAdapters.js'])vm.runInContext(read(f),c,{filename:f});
+ const c=vm.createContext({console:{log:()=>{}},Date:Clock,Utilities:{getUuid:()=>crypto.randomUUID(),base64Encode:x=>Buffer.from(x).toString('base64'),base64Decode:x=>Buffer.from(x,'base64'),base64DecodeWebSafe:x=>Buffer.from(x,'base64url'),Charset:{UTF_8:'UTF-8'},DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(alg,s)=>crypto.createHash('sha256').update(s).digest(),base64EncodeWebSafe:x=>Buffer.from(x).toString('base64url'),newBlob:x=>({getBytes:()=>Buffer.from(x),getDataAsString:()=>Buffer.from(x).toString('utf8')}),formatDate:format,parseDate:s=>new Date(s.replace(' ','T')+'+01:00')},UrlFetchApp:{fetch:(u,o)=>{requests.push(JSON.parse(o.payload));let r=queue.shift();if(typeof r==='function')r=r();if(!r)throw Error('Empty fixture queue');return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({...r,usage:{input_tokens:1000,output_tokens:100,input_tokens_details:{cached_tokens:0},output_tokens_details:{reasoning_tokens:0}}})};}},hmRequireOwner_:()=>{if(!owner)throw Error('Owner only');return {uid:'owner-fixture',email:'owner@example.invalid'};},hmMemberProps_:()=>p,hmProps_:()=>p,hmWithSheetLock_:f=>f(),hmAgentAuthorized_:()=>consent,hmMailAllowed_:()=>mail,hmReadSheetState_:()=>({state:clone(live),revision}),hmStateSheet_:()=>({getRange:()=>({setValues:([[s,r]])=>{live=clone(s);revision=r;writes++;}})}),HMG_SHEETS_:{columns:2},hmStateRow_:(s,r)=>[s,r],SpreadsheetApp:{flush:()=>{}},hmBrainRecord_:()=>{},hmOwnerLegacy_:()=>({tasks:[],routine:[],extra:[]}),hmUuid_:x=>typeof x==='string'&&x.length>5,hmStandingPayload_:(input,instructions)=>({input,instructions})});
+ for(const f of ['PersonalAgent.js','OrganizationData.js','CalendarConfirmation.js','PlanConfirmation.js','MissionConfirmation.js','TrustMode.js','Validation.js','Notifications.js','ModelPolicy.js','UsageAccounting.js','MeetingIntelligence.js','Report.js','StandingRules.js','Autonomy.js','AutonomyAdapters.js','AutonomyMixed.js','Mail.js','WorkingMemory.js'])vm.runInContext(read(f),c,{filename:f});
  Object.assign(c,{hmAgentAuthorized_:()=>consent,hmMailAllowed_:()=>mail,hmStandingPayload_:(input,instructions)=>({input,instructions})});
  live=clone(c.hmValidateState_(live));
  const issue=(...ops)=>c.hmAutonomyIssue_(plan(...ops),revision,time+240000,false,today);
  const commit=r=>c.hmAutonomyCommit_(r.action,r.autonomyProposal.id);
- const run=(responses,decision={mode:'action',repairTiming:'flexible'},history=[])=>{queue.push(...responses);return c.hmAutonomyLoop_({token:'fixture',complexity:'light'},'Prépare une proposition',history,{revision},decision,{started:time});};
- return {c,issue,commit,run,requests,get:()=>({live:clone(live),revision,writes}),advance:n=>{time+=n;},change:()=>revision++,revoke:()=>consent=false,mailOff:()=>mail=false,guest:()=>owner=false,props};
+ const run=(responses,decision={mode:'action',repairTiming:'flexible'},history=[],turn={})=>{queue.push(...responses);return c.hmAutonomyLoop_({token:'fixture',complexity:'light'},'Prépare une proposition',history,{revision},decision,{started:time,...turn});};
+ const mixed=(ops,extra={})=>c.hmAutonomyIssueMixed_(plan(...ops),{today,revision,deadline:time+240000,mailPermission:'none',mailIds:new Set(),mailDecision:{delivery:'none',draftUse:'compose',signature:'auto'},...extra});
+ return {c,issue,commit,run,mixed,requests,get:()=>({live:clone(live),revision,writes}),advance:n=>{time+=n;},change:()=>revision++,revoke:()=>consent=false,mailOff:()=>mail=false,guest:()=>owner=false,props};
 }
 let n=0;function test(label,f){try{f();n++;console.log('PASS '+label);}catch(e){console.error('FAIL '+label+'\n'+e.stack);process.exitCode=1;}}
-test('78 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,78);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
+test('87 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,87);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
 test('Mixed priority and mission plan preview is pure, commit one write, exact replay refused',()=>{const f=fixture(),before=f.get(),r=f.issue(create(),priority);assert.deepEqual(f.get(),before);assert.equal(r.action.operations.length,2);const v=f.commit(r);assert.equal(v.ok,true);assert.equal(f.get().writes,1);assert.equal(f.get().live.dailyPriorities[tomorrow],'Acquisition');assert.equal(f.get().live.calendarEvents.length,3);assert.throws(()=>f.commit(r));});
 test('Two actual read tool calls followed by one confirmed proposal; exact call IDs preserved',()=>{const f=fixture(),r=f.run([tool('read_data',{queries:[query()]},'call_a'),tool('read_data',{queries:[query('free_slots')]},'call_b'),propose(create(),priority)]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.steps,3);assert.equal(r.autonomy.reads,2);assert.equal(f.requests.length,3);assert.equal(f.requests[1].input.at(-1).call_id,'call_a');assert.equal(f.requests[2].input.at(-1).call_id,'call_b');assert.equal(f.get().writes,0);assert.equal(f.commit(r).ok,true);});
 test('Corrected occupied slot retains exact mission duration and supplies free slots',()=>{const f=fixture(),r=f.run([propose(create('Mission B','10:30','11:30')),propose(create('Mission B','12:00','13:00'))]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.repairs,1);assert.equal(r.action.operations[0].time,'12:00');const result=JSON.parse(f.requests[1].input.at(-1).output);assert.equal(result.ok,false);assert.equal(result.issue.code,'SCHEDULE_CONFLICT');assert.ok(result.issue.freeSlots.length);assert.equal(f.get().writes,0);});
@@ -114,5 +115,55 @@ test('Historical goal association preserves generated routine and does not creat
  assert.equal(s.calendarLinks['routine-'+tomorrow+'-linkedin'],s.vision.objectives[0].id);assert.equal(s.calendarEvents.length,2);
 });
 test('Calendar collision reports free slots; no partial write of mixed plan',()=>{const f=fixture();assert.throws(()=>f.issue(project(),{kind:'create_flexible_mission',name:'Conflit',date:tomorrow,time:'10:15',end:'10:45',items:['A'],type:'Mission',domain:'work',priority:'normal'}),e=>e.proposalIssue?.code==='SCHEDULE_CONFLICT'&&e.proposalIssue.freeSlots.length>0);assert.equal(f.get().writes,0);});
+
+
+const mailId='abc123456',mailId2='def789012',prospect='contact@example.invalid',sender='notify@example.invalid';
+const mockMail=(f,fail=false)=>{
+ const calls=[],sources=new Map([mailId,mailId2].map(id=>[id,{id,threadId:'thread-fixture',from:sender,to:'owner@example.invalid',replyTo:sender,subject:'Prospect',body:'Email : '+prospect,snippet:'Email : '+prospect,unread:true,date:today,addressHeaders:[sender,'owner@example.invalid',sender],messageIdHeader:'<fixture@example.invalid>',references:'',blocked:false}]));
+ f.c.hmMailMessage_=id=>{if(!sources.has(id))throw Error('not found');return {...sources.get(id)};};
+ f.c.hmMailList_=()=>({rows:[...sources.values()],complete:true,pages:1});
+ f.c.hmMailQuery_=()=> 'in:inbox';
+ f.c.hmMailFetch_=(path,method,payload)=>{calls.push({path,method,payload});if(fail)throw Error('Mock network failure');if(path==='drafts')return {id:'draft123'};if(path==='messages/send')return {id:'sent123'};if(path.endsWith('/modify'))return {id:mailId};throw Error('Unexpected mocked path '+path);};
+ return calls;
+};
+const contact=(kind='draft_mail_contact',extra={})=>({kind,messageId:mailId,to:prospect,subject:'Rendez-vous',body:'Bonjour, je vous propose un rendez-vous.',sourceSubject:'Prospect',draftSource:'compose',...extra});
+const rule={kind:'add_standing_rule',id:'',texte:'Ne jamais programmer avant 08:00.'};
+const mailCtx=(mode='draft',extra={})=>({mailPermission:mode,mailIds:new Set([mailId,mailId2]),mailDecision:{delivery:mode==='manage'?'none':mode,draftUse:'compose',signature:'auto'},...extra});
+test('One card: internal mission, permanent rule, verified contact draft; all effects await confirmation',()=>{
+ const f=fixture(),calls=mockMail(f),r=f.mixed([create(),rule,contact()],mailCtx('draft',{standingAction:rule}));
+ assert.equal(f.get().writes,0);assert.equal(calls.length,0);assert.equal(f.c.hmStandingRead_().rules.length,0);
+ assert.ok(JSON.stringify(r.autonomyProposal.view).includes(prospect));
+ const v=f.commit(r);assert.equal(v.ok,true,JSON.stringify(v));assert.equal(f.get().writes,1);assert.equal(calls.length,1);assert.equal(calls[0].path,'drafts');assert.equal(f.c.hmStandingRead_().rules[0].texte,rule.texte);assert.equal(v.receipts.length,3);assert.throws(()=>f.commit(r));
+});
+test('No unauthorized send, fabricated recipient, unverified source or invented standing rule',()=>{
+ const f=fixture(),calls=mockMail(f);
+ for(const [op,ctx] of [[contact('send_mail_contact'),mailCtx('draft')],[contact('draft_mail_contact',{to:'invented@example.invalid'}),mailCtx()],[contact(),mailCtx('draft',{mailIds:new Set()})],[rule,{}]])assert.throws(()=>f.mixed([create(),op],ctx));
+ assert.equal(f.get().writes,0);assert.equal(calls.length,0);
+});
+test('Mixed token cancellation, stale revision, consent revocation, altered action and expiry prevent all effects',()=>{
+ for(const stop of [(f,r)=>f.c.hmAutonomyCancel_(r.autonomyProposal.id),(f,r)=>f.change(),f=>f.mailOff(),f=>f.revoke(),(f,r)=>r.action.operations[0].name='Altered',f=>f.advance(301000)]){
+ const f=fixture(),calls=mockMail(f),r=f.mixed([create(),contact()],mailCtx());stop(f,r);assert.throws(()=>f.commit(r));assert.equal(f.get().writes,0);assert.equal(calls.length,0);}
+});
+test('Scoped Gmail ticket cannot be executed as a standalone action',()=>{
+ const f=fixture(),calls=mockMail(f),r=f.mixed([create(),contact()],mailCtx()),t=JSON.parse(f.props.get('HMG_AUTONOMY_PROPOSAL_V1'));
+ assert.throws(()=>f.c.hmMailAction_(r.action.operations[1],t.external[0].id));assert.equal(calls.length,0);assert.equal(f.get().writes,0);assert.ok(f.commit(r).ok);
+});
+test('External failure stops later effects; internal save and previous rule are confirmed; no silent replay',()=>{
+ const f=fixture(),calls=mockMail(f,true),r=f.mixed([create(),rule,contact('send_mail_contact'),contact('send_mail_contact',{messageId:mailId2})],mailCtx('send',{standingAction:rule}));
+ const v=f.commit(r);assert.equal(v.partial,true,JSON.stringify(v));assert.equal(v.ok,false);assert.equal(f.get().writes,1);assert.equal(calls.length,1);assert.equal(f.c.hmStandingRead_().rules.length,1);assert.deepEqual(Array.from(v.receipts,x=>x.status),['confirmed','confirmed','unknown','not_started']);assert.throws(()=>f.commit(r));
+});
+test('Standing add, edit and remove use scoped confirmation with no sheet write',()=>{
+ const f=fixture();assert.ok(f.commit(f.mixed([rule],{standingAction:rule})).ok);const id=f.c.hmStandingRead_().rules[0].id;
+ const edit={kind:'edit_standing_rule',id,texte:'Commencer apres 09:00.'};assert.ok(f.commit(f.mixed([edit],{standingAction:edit})).ok);
+ const del={kind:'remove_standing_rule',id,texte:''};assert.ok(f.commit(f.mixed([del],{standingAction:del})).ok);assert.equal(f.c.hmStandingRead_().rules.length,0);assert.equal(f.get().writes,0);
+});
+test('Native tool loop can read Gmail and prepare a mixed draft plan without sending',()=>{
+ const f=fixture(),calls=mockMail(f),r=f.run([tool('read_data',{queries:[{...query('mail'),from:today,to:today}]}),propose(create(),contact())],{mode:'action',repairTiming:'flexible',autonomyMail:'draft',mailDelivery:'draft'});
+ assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.reads,1);assert.equal(calls.length,0);assert.ok(f.commit(r).ok);assert.equal(calls.length,1);
+});
+test('Native loop accepts only the explicitly authorized standing rule',()=>{
+ const f=fixture(),r=f.run([propose(create(),rule)],{mode:'action',repairTiming:'flexible'},[],{standingAction:rule});assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.ok(f.commit(r).ok);
+ const g=fixture(),p=propose(create(),rule),v=g.run([p,p,p]);assert.equal(v.action,null);assert.equal(g.c.hmStandingRead_().rules.length,0);
+});
 
 console.log('LOT5 tests passed: '+n);

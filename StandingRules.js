@@ -24,17 +24,18 @@ function hmStandingCompute_(raw,old){
  const title=a.kind==='add_standing_rule'?'Ajouter une consigne':a.kind==='edit_standing_rule'?'Modifier une consigne':'Supprimer une consigne',describe=(heading,text)=>({heading,name:text,lines:[]});
  return {a,index,view:{title,before:describe('Avant',before?.texte||'Aucune consigne'),after:describe('Après',a.texte||'Consigne retirée'),dates:[],summary:title+' · '+(a.texte||before.texte),warning:'Cette préférence s’appliquera aux conversations futures. Elle ne modifie aucune mission et ne constitue jamais une autorisation d’exécution.'}};
 }
-function hmStandingPreview_(raw,ai=false,expectedRevision=null){
- hmRequireOwner_();return hmWithSheetLock_(()=>{const owner=hmRequireOwner_();if(ai&&!hmAgentAuthorized_())throw Error('Consentement HUMBLE AI requis.');const old=hmStandingRead_();if(expectedRevision!==null&&old.revision!==expectedRevision)throw Error('Les consignes ont changé. Recharge la liste.');const c=hmStandingCompute_(raw,old),id=Utilities.getUuid();hmMemberProps_().setProperty(HMG_STANDING_.proposal,JSON.stringify({id,uid:owner.uid,revision:old.revision,action:c.a,ai:ai===true,expires:Date.now()+300000}));return {ok:true,action:c.a,proposalId:id,view:c.view,ruleRevision:old.revision};});
+function hmStandingPreview_(raw,ai=false,expectedRevision=null,slot=null){
+ if(slot!==null&&!/^HMG_AUTONOMY_STANDING_[a-zA-Z0-9-]+_\d{1,2}$/.test(slot))throw Error("Jeton de plan invalide.");
+ hmRequireOwner_();return hmWithSheetLock_(()=>{const owner=hmRequireOwner_();if(ai&&!hmAgentAuthorized_())throw Error('Consentement HUMBLE AI requis.');const old=hmStandingRead_();if(expectedRevision!==null&&old.revision!==expectedRevision)throw Error('Les consignes ont changé. Recharge la liste.');const c=hmStandingCompute_(raw,old),id=Utilities.getUuid();hmMemberProps_().setProperty(slot||HMG_STANDING_.proposal,JSON.stringify({id,uid:owner.uid,revision:old.revision,action:c.a,ai:ai===true,expires:Date.now()+300000}));return {ok:true,action:c.a,proposalId:id,view:c.view,ruleRevision:old.revision};});
 }
-function hmStandingCommit_(raw,id){
- hmRequireOwner_();return hmWithSheetLock_(()=>{const owner=hmRequireOwner_(),p=hmMemberProps_(),r=JSON.parse(p.getProperty(HMG_STANDING_.proposal)||'null'),a=hmStandingDraft_(raw);
+function hmStandingCommit_(raw,id,slot=null){
+ hmRequireOwner_();return hmWithSheetLock_(()=>{const owner=hmRequireOwner_(),p=hmMemberProps_(),r=JSON.parse(p.getProperty(slot||HMG_STANDING_.proposal)||'null'),a=hmStandingDraft_(raw);
  if(!r||!a||r.id!==id||r.uid!==owner.uid||r.expires<Date.now()||JSON.stringify(r.action)!==JSON.stringify(a))throw Error('Confirmation de consigne absente, expirée ou modifiée.');
  if(r.ai&&!hmAgentAuthorized_())throw Error('Consentement HUMBLE AI requis.');
  const old=hmStandingRead_();if(old.revision!==r.revision)throw Error('Les consignes ont changé. Prépare une nouvelle carte.');
  const c=hmStandingCompute_(a,old),refs=old.refs.slice(),retired=c.index>=0?refs[c.index]:null;let newKey=null;
  // Consume first. Write new value before publishing index; unchanged index is always readable.
- p.deleteProperty(HMG_STANDING_.proposal);
+ p.deleteProperty(slot||HMG_STANDING_.proposal);
  if(a.kind==='remove_standing_rule')refs.splice(c.index,1);else{newKey=HMG_STANDING_.prefix+Utilities.getUuid();const value={id:a.id||Utilities.getUuid(),texte:a.texte,date:new Date().toISOString()};p.setProperty(newKey,JSON.stringify(value));if(c.index<0)refs.push(newKey);else refs[c.index]=newKey;}
  try{p.setProperty(HMG_STANDING_.index,JSON.stringify({revision:old.revision+1,refs}));}catch(e){throw Error('Enregistrement non confirmé. Recharge les consignes avant toute nouvelle tentative.');}
  if(retired)try{p.deleteProperty(retired);}catch(_){}return {ok:true,...hmStandingList_(),message:a.kind==='remove_standing_rule'?'Consigne supprimée.':'Consigne permanente enregistrée.'};
@@ -50,7 +51,7 @@ function hmStandingPending_(messages){for(const m of (messages||[]).slice(-12).r
 function hmStandingTurn_(c,q,history){
  const x=c?.standingRule;if(!x||x.kind==='none'||c.mode==='clarify'||typeof x.quote!=='string'||!x.quote.trim()||x.quote.length>320||!q.includes(x.quote)||typeof x.fromOffer!=='boolean')return null;
  if(x.kind==='offer'){const a=hmStandingDraft_({kind:'add_standing_rule',id:'',texte:x.texte});return a&&!x.fromOffer?{offer:a}:null;}
- if(c.mode!=='action'||c.module!=='standing_rules')return null;
+ if(c.mode!=='action'||c.module!=='standing_rules'&&!(c.autonomy===true&&c.module==='orchestration'))return null;
  const a=hmStandingDraft_({kind:x.kind,id:x.id,texte:x.texte});if(!a)return null;
  if(x.fromOffer&&(a.kind!=='add_standing_rule'||hmStandingPending_(history)!==a.texte))return null;
  return {action:a};
