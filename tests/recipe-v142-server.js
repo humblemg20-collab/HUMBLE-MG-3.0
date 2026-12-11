@@ -36,7 +36,9 @@ function hmrContext_(fn){
     return fn({email,p,ss,snap});
   }finally{hmActor_=prior;}
 }
-function hmRecetteV142Init(){
+function hmrExclusive_(fn){const lock=LockService.getUserLock();if(!lock.tryLock(1000))throw Error("Recette déjà en cours; aucun nouvel appel.");try{return fn();}finally{lock.releaseLock();}}
+function hmRecetteV142Init(){return hmrExclusive_(()=>hmrInit_());}
+function hmrInit_(){
   const {email,p}=hmrGuard_();
   let id=p.getProperty(HMR_SHEET_KEY_),ss;
   if(id){ss=SpreadsheetApp.openById(id);if(ss.getName()!=='HUMBLE MG V142 - DONNEES FICTIVES RECETTE')throw Error('Feuille inattendue.');}
@@ -55,14 +57,16 @@ function hmRecetteV142Init(){
 }
 function hmrLedger_(){const l=hmAgentLedger_(hmProps_(),hmAgentClock_());return {calls:l.calls,input:l.input,output:l.output,cached:l.cached,reasoning:l.reasoningTokens,micro:l.charged,pending:l.pending,unsettled:l.unsettled,unknownPricing:l.unknownPricingCalls,light:l.lightCalls,heavy:l.heavyCalls};}
 function hmrDelta_(a,b){const d={};for(const k of Object.keys(a))d[k]=b[k]-a[k];d.estimatedUSD=d.micro/1e6;d.cachedPercent=d.input?100*d.cached/d.input:null;d.accountingComplete=b.pending===0&&d.unsettled===0&&d.unknownPricing===0;return d;}
-function hmRecetteV142Status(){return hmrContext_(({p,snap})=>({version:'V142',environment:'ISOLATED_SYNTHETIC',providerReady:hmAgentConfig_().ready,models:hmModelConfig_(),usage:hmrLedger_(),fixtureRevision:snap.revision,caseCount:HMR_CASES_.length,externalActions:false,automaticConfirmation:false,pricing:'Estimated from provider usage and configured rates; not invoice'}));}
-function hmrTrace_(ss,run){const s=ss.getSheetByName(HMR_TRACE_);return {s,rows:s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,5).getValues().map((r,i)=>({row:i+2,run:r[0],id:Number(r[1]),step:Number(r[2]),status:r[3],record:JSON.parse(r[4])})).filter(r=>r.run===run)};}
+function hmRecetteV142Status(){return hmrContext_(({p,snap})=>({version:'V142',environment:'ISOLATED_SYNTHETIC',providerReady:hmAgentConfig_().ready,models:hmModelConfig_(),usage:hmrLedger_(),fixtureRevision:snap.revision,caseCount:HMR_CASES_.length,externalActions:false,automaticConfirmation:'CASE_4_SYNTHETIC_ONLY',sheetUrl:hmSpreadsheet_().getUrl(),pricing:'Estimated from provider usage and configured rates; not invoice'}));}
+function hmrTrace_(ss,run){const s=ss.getSheetByName(HMR_TRACE_),all=s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,5).getValues().map((r,i)=>({row:i+2,run:r[0],id:Number(r[1]),step:Number(r[2]),status:r[3],record:JSON.parse(r[4])}));return {s,rows:all.filter(r=>r.run===run),busy:all.some(r=>r.status==='running')};}
 function hmRecetteV142Read(run){if(!hmUuid_(run))throw Error('Run invalide.');return hmrContext_(({ss})=>hmrTrace_(ss,run).rows.map(r=>r.record));}
 function hmrRedact_(x){if(Array.isArray(x))return x.map(hmrRedact_);if(x&&typeof x==='object'){const y={};for(const k of Object.keys(x))if(!/token|secret|password|proposalid|authorization|apikey/i.test(k))y[k]=hmrRedact_(x[k]);return y;}return x;}
-function hmRecetteV142Step(run,id,step){
+function hmRecetteV142Step(run,id,step){return hmrExclusive_(()=>hmrStep_(run,id,step));}
+function hmrStep_(run,id,step){
   if(!hmUuid_(run)||!Number.isInteger(id)||!Number.isInteger(step))throw Error('Étape invalide.');
   const c=HMR_CASES_.find(x=>x.id===id);if(!c||c.blocked||step<0||step>=c.steps.length)throw Error('Scénario indisponible.');
   return hmrContext_(({email,p,ss,snap})=>{
+    if(p.getProperty('RECETTE_V142_ACTIVE_RUN')!==run||p.getProperty('RECETTE_V142_RUN_DAY')!==Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd'))throw Error('Recette non préparée ou date changée.');
     if(!hmAgentConfig_().ready)throw Error('NOT_CONFIGURED: fournisseur de recette non configuré.');
     if(!hmModelConfig_().valid)throw Error('MODEL_CONFIG');
     if(c.window==='before10'&&Utilities.formatDate(new Date(),'Europe/Rome','HH:mm')>='10:00')throw Error('Fenêtre du scénario 1 dépassée.');
@@ -70,7 +74,7 @@ function hmRecetteV142Step(run,id,step){
     try{
       const tr=hmrTrace_(ss,run),existing=tr.rows.find(x=>x.id===id&&x.step===step);
       if(existing){if(existing.status==='running')throw Error('Étape en cours ou résultat incertain; ne pas relancer.');return existing.record;}
-      if(tr.rows.some(x=>x.status==='running'))throw Error('Une étape est en cours ou incertaine.');
+      if(tr.busy)throw Error('Une étape est en cours ou incertaine.');
       const previous=tr.rows.find(x=>x.id===id&&x.step===step-1);
       const linked=id===10&&step===0?tr.rows.find(x=>x.id===9&&x.step===HMR_CASES_.find(x=>x.id===9).steps.length-1):null;
       if(step>0&&(!previous||previous.status!=='done')||id===10&&!linked)throw Error('Étape précédente requise.');
@@ -83,16 +87,60 @@ function hmRecetteV142Step(run,id,step){
     try{
       if(count){const get=hmMemory_('get',{id:threadId},email);if(!get.ok||get.record.rev!==rev||get.record.messages.length!==count)throw Error('Mémoire non confirmée.');history=get.record.messages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,2000)}));}
       const r=hmAgentAsk_(c.steps[step],{unified:true,history,threadId,skillId:''},email);
-      result.providerMs=Date.now()-started;result.ok=r?.ok===true;result.code=r?.code||null;result.answer=String(r?.answer||'').slice(0,12000);result.action=hmrRedact_(r?.action||null);result.actionState=r?.actionState||null;result.model=r?.model||null;result.level=r?.level||null;
+      result.providerMs=Date.now()-started;result.ok=r?.ok===true;result.code=r?.code||null;result.answer=String(r?.answer||'').slice(0,12000);result.action=hmrRedact_(r?.action||null);result.actionState=r?.actionState||null;result.view=hmrRedact_(r?.autonomyProposal?.view||r?.missionView||r?.calendarView||r?.standingProposal?.view||null);result.autonomy=hmrRedact_(r?.autonomy||null);result.model=r?.model||null;result.level=r?.level||null;
       if(!result.ok)throw Error(result.code||'Réponse non confirmée.');
       const messages=[{role:'user',content:c.steps[step],origin:'user',scope:'all',...(r.constraintOps?.length?{constraintOps:r.constraintOps}:{})},{role:'assistant',content:result.answer,origin:'external',scope:'all',...(r.standingOffer?{standingOffer:r.standingOffer}:{})}];
       const saved=hmMemory_('save',{id:threadId,rev,title:'RECETTE V142 '+id,messages,appendFrom:count,skillId:''},email);
       if(!saved.ok||saved.record.rev!==rev+1||saved.record.count!==count+messages.length)throw Error('Archivage non confirmé.');
       result.threadRev=saved.record.rev;result.threadCount=saved.record.count;result.revisionBefore=snap.revision;result.revisionAfter=hmReadSheetState_(hmStateSheet_()).revision;
       if(result.revisionAfter!==result.revisionBefore)throw Error('Écriture inattendue pendant la préparation.');
+      if(id===4){result.confirmation=hmrConfirmPrayer_(r,snap);result.revisionAfter=hmReadSheetState_(hmStateSheet_()).revision;}
     }catch(e){result.status='failed';result.error=String(e.message||e).slice(0,240);}
     result.totalMs=Date.now()-started;result.usage=hmrDelta_(before,hmrLedger_());
     ss.getSheetByName(HMR_TRACE_).getRange(row,4,1,2).setValues([[result.status,JSON.stringify(result)]]);SpreadsheetApp.flush();return result;
   });
 }
+
+function hmrPrayerTarget_(a,today){return a?.kind==='complete_mission'&&a.targetName==='Prière et méditation'&&a.targetDate===today&&!a.itemLabel;}
+function hmrConfirmPrayer_(r,before){
+  const today=Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd'),e=before.state.calendarEvents.find(x=>x.id==='v142-prayer');
+  if(!e||e.date!==today||e.name!=='Prière et méditation'||JSON.stringify(e.items.map(x=>x[0]))!==JSON.stringify(['v142-prayer-1','v142-prayer-2']))return 'FIXTURE_DATE_OR_TARGET_MISMATCH';
+  if(e.items.some(([id])=>before.state.checks?.[id]===true))return 'FIXTURE_ALREADY_CHECKED';
+  let receipt;
+  if(r.action?.kind==='autonomy_plan'&&r.action.operations?.length===1&&hmrPrayerTarget_(r.action.operations[0],today)&&r.autonomyProposal?.id){
+    const t=JSON.parse(hmMemberProps_().getProperty(HMG_AUTONOMY_.key)||'null');
+    if(!t||t.mixed||t.mailDerived)return 'UNSAFE_OR_MIXED_PLAN';
+    receipt=hmAutonomyCommit_(r.action,r.autonomyProposal.id);
+  }else if(hmrPrayerTarget_(r.action,today)&&r.proposalId&&r.missionView){
+    receipt=hmMissionCheckCommit_(r.action,r.proposalId);
+  }else return 'NO_EXACT_CONFIRMABLE_PROPOSAL';
+  const after=hmReadSheetState_(hmStateSheet_());
+  if(!receipt?.ok||after.revision!==before.revision+1||!e.items.every(([id])=>after.state.checks?.[id]===true))throw Error('Confirmation fictive non vérifiée.');
+  return 'CONFIRMED_TWO_SYNTHETIC_DELIVERABLES';
+}
+function hmRecetteV142Configure(key){
+  return hmrExclusive_(()=>hmrContext_(({p})=>{
+    if(p.getProperty('HMG_OPENAI_API_KEY'))throw Error('Une clé est déjà enregistrée; aucune clé remplacée.');
+    if(typeof key!=='string'||!/^sk-[A-Za-z0-9_-]{20,500}$/.test(key.trim()))throw Error('Format de clé invalide.');
+    p.setProperty('HMG_OPENAI_API_KEY',key.trim());p.setProperty('HMG_OPENAI_ENABLED','true');
+    return {ok:hmAgentConfig_().ready};
+  }));
+}
+function hmRecetteV142Prepare(run){if(!hmUuid_(run))throw Error('Run invalide.');return hmrExclusive_(()=>hmrContext_(({p,ss,snap})=>{const tr=hmrTrace_(ss,run),day=Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd');if(tr.busy)throw Error('Un appel précédent reste incertain; audit requis.');if(p.getProperty('RECETTE_V142_ACTIVE_RUN')===run)return {ok:true,day,revision:snap.revision};if(tr.rows.length)throw Error('Ancien run; aucune réinitialisation.');if(!hmAgentConfig_().ready)throw Error('NOT_CONFIGURED');const sheet=hmStateSheet_(),state=hmValidateState_(hmrFixture_(day));sheet.getRange(2,1,1,HMG_SHEETS_.columns).setValues([hmStateRow_(state,snap.revision+1)]);SpreadsheetApp.flush();const saved=hmReadSheetState_(sheet);if(saved.revision!==snap.revision+1||saved.state.priority!==HMR_MARKER_)throw Error('Initialisation non confirmée.');p.setProperties({RECETTE_V142_ACTIVE_RUN:run,RECETTE_V142_RUN_DAY:day});return {ok:true,day,revision:saved.revision};}));}
+function hmRecetteV142Smoke(run,level){
+  if(!['light','heavy'].includes(level))throw Error('Niveau inconnu.');
+  return hmrExclusive_(()=>hmrContext_(({ss,p})=>{
+    if(!hmUuid_(run)||p.getProperty('RECETTE_V142_ACTIVE_RUN')!==run||p.getProperty('RECETTE_V142_RUN_DAY')!==Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd'))throw Error('Recette non préparée ou date changée.');
+    const tr=hmrTrace_(ss,run),index=level==='light'?0:1,prior=tr.rows.find(x=>x.id===0&&x.step===index);
+    if(prior){if(prior.status==='running')throw Error('Test fournisseur incertain; ne pas relancer.');return prior.record;}
+    if(tr.busy)throw Error('Recette incertaine; ne pas relancer.');
+    const cfg=hmAgentConfig_();if(!cfg.ready)throw Error('NOT_CONFIGURED');if(!hmModelConfig_().valid)throw Error('MODEL_CONFIG');
+    tr.s.appendRow([run,0,index,'running',JSON.stringify({run,requested:level,status:'running'})]);const row=tr.s.getLastRow();SpreadsheetApp.flush();
+    const before=hmrLedger_(),started=Date.now();cfg.complexity=level;
+    const r=hmAgentProvider_(cfg,[{role:'user',content:'Test technique fictif. Réponds exactement HMG_OK, sans action.'}],'Test technique : answer=HMG_OK, action=null. Aucune donnée personnelle.',undefined,false);
+    const usage=hmrDelta_(before,hmrLedger_()),out={requested:level,model:r.model||null,level:r.level||null,ok:r.ok===true&&r.answer==='HMG_OK'&&!r.action&&r.level===level&&usage.accountingComplete,code:r.code||null,ms:Date.now()-started,usage};
+    out.run=run;out.id=0;out.step=index;out.status=out.ok?'done':'failed';out.timestamp=new Date().toISOString();tr.s.getRange(row,4,1,2).setValues([[out.status,JSON.stringify(out)]]);SpreadsheetApp.flush();return out;
+  }));
+}
+
 function doGet(){hmrGuard_();const t=HtmlService.createTemplateFromFile('RecetteV142UI');t.catalog=JSON.stringify(HMR_CASES_).replace(/</g,'\\u003c');return t.evaluate().setTitle('HUMBLE MG V142 — Recette isolée').addMetaTag('viewport','width=device-width,initial-scale=1');}
