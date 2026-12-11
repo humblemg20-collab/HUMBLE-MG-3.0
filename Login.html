@@ -1,14 +1,124 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>HUMBLE MG 3.0</title><style>body{background:#080c1b;color:#f6f8ff;font:16px system-ui;margin:0}#hmLogin{box-sizing:border-box;max-width:430px;margin:10vh auto;padding:32px;border:1px solid #2e395b;border-radius:24px;background:#121a32}#hmLogin label{display:block;margin:16px 0}#hmLogin input{box-sizing:border-box;width:100%;background:#080d20;color:white;border:1px solid #65718d;padding:12px;border-radius:9px;margin-top:6px}#hmLogin button{width:100%;border:0;padding:13px;border-radius:9px;background:#345aff;color:white;font-weight:700}#hmLogin small{color:#aeb9d2}#hmLogin h1{font-size:25px}#hmLoginStatus{min-height:24px;color:#f0ce82}#hmLogin .hmPasswordWrap{position:relative;margin-top:-12px;margin-bottom:16px}#hmLogin .hmPasswordWrap input{padding-right:110px;margin-top:0}#hmLogin #hmPasswordToggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:auto;display:flex;align-items:center;gap:5px;background:transparent;color:#c2cbe4;padding:8px;font-size:12px;font-weight:600;cursor:pointer}#hmLogin #hmPasswordToggle:focus-visible{outline:2px solid #a5b4fc;outline-offset:1px}</style></head><body><main id="hmLogin"><small>ESPACE PERSONNEL · ACCÈS SUR INVITATION</small><h1>HUMBLE MG 3.0</h1><p>Connectez-vous avec votre compte autorisé.</p><form id="hmLoginForm"><label>Adresse e-mail<input id="hmEmail" type="email" autocomplete="username" required></label><label for="hmPassword">Mot de passe</label><div class="hmPasswordWrap"><input id="hmPassword" type="password" autocomplete="current-password" required><button id="hmPasswordToggle" type="button" aria-controls="hmPassword" aria-pressed="false" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="hmEyeSlash" d="M3 3l18 18" style="display:none"/></svg><span id="hmPasswordToggleText">Afficher</span></button></div><button id="hmSubmit">Se connecter</button></form><p id="hmLoginStatus" role="status" aria-live="polite"></p><small>Utilisez votre compte Supabase existant. Pour une invitation ou une récupération d’accès, contactez l’administrateur.</small></main><script>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>HUMBLE MG 3.0</title><style>body{background:#080c1b;color:#f6f8ff;font:16px system-ui;margin:0}#hmLogin{box-sizing:border-box;max-width:430px;margin:10vh auto;padding:32px;border:1px solid #2e395b;border-radius:24px;background:#121a32}#hmLogin label{display:block;margin:16px 0}#hmLogin input{box-sizing:border-box;width:100%;background:#080d20;color:white;border:1px solid #65718d;padding:12px;border-radius:9px;margin-top:6px}#hmLogin button{width:100%;border:0;padding:13px;border-radius:9px;background:#345aff;color:white;font-weight:700}#hmLogin small{color:#aeb9d2}#hmLogin h1{font-size:25px}#hmLoginStatus{min-height:24px;color:#f0ce82}#hmLogin .hmPasswordWrap{position:relative;margin-top:-12px;margin-bottom:16px}#hmLogin .hmPasswordWrap input{padding-right:110px;margin-top:0}#hmLogin #hmPasswordToggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:auto;display:flex;align-items:center;gap:5px;background:transparent;color:#c2cbe4;padding:8px;font-size:12px;font-weight:600;cursor:pointer}#hmLogin #hmPasswordToggle:focus-visible{outline:2px solid #a5b4fc;outline-offset:1px}</style><style>#hmLogin[hidden],#hmSessionLoading[hidden],#hmSessionRetryActions[hidden]{display:none!important}#hmSessionRetryActions button{padding:10px 16px;border:1px solid #65718d;border-radius:8px;background:#121a32;color:#fff;cursor:pointer}</style></head><body><section id="hmSessionLoading" role="status" aria-live="polite" style="min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;box-sizing:border-box;font:16px system-ui"><strong>HUMBLE MG 3.0</strong><span id="hmSessionLoadingText">Ouverture de ton espace…</span><div id="hmSessionRetryActions" hidden><button type="button" id="hmSessionRetry">Réessayer</button> <button type="button" id="hmSessionSwitch">Changer de compte</button></div></section><main id="hmLogin" hidden><small>ESPACE PERSONNEL · ACCÈS SUR INVITATION</small><h1>HUMBLE MG 3.0</h1><p>Connectez-vous avec votre compte autorisé.</p><form id="hmLoginForm"><label>Adresse e-mail<input id="hmEmail" type="email" autocomplete="username" required></label><label for="hmPassword">Mot de passe</label><div class="hmPasswordWrap"><input id="hmPassword" type="password" autocomplete="current-password" required><button id="hmPasswordToggle" type="button" aria-controls="hmPassword" aria-pressed="false" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="hmEyeSlash" d="M3 3l18 18" style="display:none"/></svg><span id="hmPasswordToggleText">Afficher</span></button></div><button id="hmSubmit">Se connecter</button></form><p id="hmLoginStatus" role="status" aria-live="polite"></p><small>Utilisez votre compte Supabase existant. Pour une invitation ou une récupération d’accès, contactez l’administrateur.</small></main><script>
 const hmAuthConfig=<?!= hmAuthConfig ?>;
-let hmSession=null,hmRefreshing=null;
-async function hmAuthRequest(grant,body){const r=await fetch(hmAuthConfig.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:hmAuthConfig.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error('Connexion refusée.');const j=await r.json();if(!j.access_token||!j.refresh_token)throw Error('Session invalide.');return {...j,expires_at:Number(j.expires_at)||Math.floor(Date.now()/1000)+Number(j.expires_in||0)};}
-async function hmToken(){if(!hmSession)throw Error('Session requise.');if(hmSession.expires_at>Math.floor(Date.now()/1000)+60)return hmSession.access_token;if(!hmRefreshing)hmRefreshing=hmAuthRequest('refresh_token',{refresh_token:hmSession.refresh_token}).then(s=>{hmSession=s;return s.access_token}).finally(()=>hmRefreshing=null);return hmRefreshing;}
+let hmSession=null,hmRefreshing=null,hmSessionMounted=false,hmSessionInvalidated=false,hmSessionGeneration=0,hmSessionBusy=false,hmSessionEntryFlow=false;
+const hmSessionKey='humble-mg:auth:v1:'+hmAuthConfig.url;
+let hmSessionStorage=true;
+function hmSessionNormalize(j,marker){
+ if(!j||typeof j.access_token!=='string'||j.access_token.length>12000||!j.access_token||typeof j.refresh_token!=='string'||!j.refresh_token||j.refresh_token.length>8192)throw Error('Session invalide.');
+ const expires=Number(j.expires_at)||Math.floor(Date.now()/1000)+Number(j.expires_in||0);
+ if(!Number.isFinite(expires)||expires<=0||typeof marker!=='string'||!marker||marker.length>100)throw Error('Session invalide.');
+ return {v:1,marker,access_token:j.access_token,refresh_token:j.refresh_token,expires_at:expires};
+}
+function hmSessionRead(){
+ if(!hmSessionStorage)return hmSession;
+ try{const raw=localStorage.getItem(hmSessionKey);if(!raw)return null;try{const j=JSON.parse(raw);if(j.v!==1)throw Error('Version');return hmSessionNormalize(j,j.marker);}catch(_){localStorage.removeItem(hmSessionKey);return null;}}
+ catch(_){hmSessionStorage=false;return hmSession;}
+}
+function hmSessionWrite(s){hmSession=s;if(hmSessionStorage)try{localStorage.setItem(hmSessionKey,JSON.stringify(s));}catch(_){try{localStorage.removeItem(hmSessionKey);}catch(_){}hmSessionStorage=false;}return s;}
+function hmSessionForget(marker=null){
+ const current=hmSessionRead();
+ if(marker&&current&&current.marker!==marker)return false;
+ hmSession=null;hmSessionGeneration++;
+ if(hmSessionStorage)try{localStorage.removeItem(hmSessionKey);}catch(_){hmSessionStorage=false;}
+ return true;
+}
+function hmSessionLock(fn){const locks=navigator.locks;if(hmSessionStorage&&locks&&typeof locks.request==='function')return locks.request(hmSessionKey,{mode:'exclusive'},fn);return Promise.resolve().then(fn);}
+function hmAuthError(message,terminal=false){const e=Error(message);e.hmTerminal=terminal;return e;}
+async function hmAuthRequest(grant,body){
+ let r;try{r=await fetch(hmAuthConfig.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:hmAuthConfig.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?AbortSignal.timeout(15000):undefined});}catch(_){throw hmAuthError('Service de connexion indisponible. Réessaie.');}
+ if(!r.ok){let code='';try{const j=await r.json();code=String(j.error_code||j.code||'');}catch(_){}
+ const terminal=grant==='refresh_token'&&(['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','user_not_found','user_banned','bad_jwt','invalid_grant'].includes(code)||r.status===401||r.status===403);
+ throw hmAuthError(grant==='password'?'Connexion refusée ou indisponible.':terminal?'Session expirée ou révoquée.':'Renouvellement indisponible. Réessaie.',terminal);}
+ let j;try{j=await r.json();}catch(_){throw hmAuthError('Réponse de connexion indisponible.');}return j;
+}
+function hmSessionBlock(){
+ if(!hmSessionMounted||hmSessionInvalidated)return;hmSessionInvalidated=true;hmSession=null;hmSessionGeneration++;
+ const screen=document.createElement('div');screen.id='hmSessionBlocked';screen.setAttribute('role','alertdialog');screen.setAttribute('aria-modal','true');screen.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#080c1b;color:white;display:grid;place-content:center;text-align:center;padding:24px;font:16px system-ui;gap:16px';
+ const p=document.createElement('p');p.textContent='Session terminée ou compte modifié. Recharge pour ouvrir une session valide. Les modifications non synchronisées peuvent être perdues.';
+ const b=document.createElement('button');b.textContent='Recharger HUMBLE MG';b.onclick=()=>location.reload();screen.append(p,b);
+ for(const dialog of document.querySelectorAll('dialog[open]'))try{dialog.close();}catch(_){}for(const child of [...document.body.children])child.inert=true;document.body.append(screen);b.focus();
+}
+function hmSessionCurrent(){
+ if(hmSessionInvalidated)throw hmAuthError('Session terminée.',true);
+ const stored=hmSessionRead();
+ if(hmSessionMounted&&(!stored||!hmSession||stored.marker!==hmSession.marker)){hmSessionBlock();throw hmAuthError('Session modifiée.',true);}
+ if(hmSession&&stored&&hmSession.marker!==stored.marker)throw hmAuthError('Compte modifié.',true);
+ hmSession=stored;return stored;
+}
+async function hmToken(){
+ const current=hmSessionCurrent();if(!current)throw hmAuthError('Session requise.',true);
+ if(current.expires_at>Math.floor(Date.now()/1000)+60)return current.access_token;
+ if(!hmRefreshing){const marker=current.marker,epoch=hmSessionGeneration;
+ hmRefreshing=hmSessionLock(async()=>{
+  const s=hmSessionCurrent();if(!s||s.marker!==marker||epoch!==hmSessionGeneration)throw hmAuthError('Session modifiée.',true);
+  if(s.expires_at>Math.floor(Date.now()/1000)+60)return s.access_token;
+  try{const j=await hmAuthRequest('refresh_token',{refresh_token:s.refresh_token}),next=hmSessionNormalize(j,marker);
+   const live=hmSessionRead();if(epoch!==hmSessionGeneration||!live||live.marker!==marker)throw hmAuthError('Session modifiée.',true);
+   if(live.refresh_token!==s.refresh_token&&live.expires_at>Math.floor(Date.now()/1000)+60){hmSession=live;return live.access_token;}
+   return hmSessionWrite(next).access_token;
+  }catch(e){if(e.hmTerminal){const latest=hmSessionRead();if(latest&&latest.marker===marker&&latest.refresh_token!==s.refresh_token&&latest.expires_at>Math.floor(Date.now()/1000)+60){hmSession=latest;return latest.access_token;}if(hmSessionForget(marker))hmSessionBlock();}throw e;}
+ }).finally(()=>hmRefreshing=null);}
+ return hmRefreshing;
+}
+async function hmSessionLogin(email,password){
+ return hmSessionLock(async()=>{
+  const j=await hmAuthRequest('password',{email,password});
+  const marker=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2);
+  hmSessionGeneration++;hmSessionInvalidated=false;return hmSessionWrite(hmSessionNormalize(j,marker));
+ });
+}
+async function hmSignOut(){
+ if(!confirm('Se déconnecter ? Vérifiez que vos modifications sont synchronisées.'))return;
+ const marker=hmSession?.marker;hmSessionInvalidated=true;hmSessionGeneration++;
+ try{await hmSessionLock(async()=>{const s=hmSessionRead();if(s&&s.marker!==marker)return;hmSessionForget(marker);if(s)try{await fetch(hmAuthConfig.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:hmAuthConfig.key,Authorization:'Bearer '+s.access_token},cache:'no-store',credentials:'omit',redirect:'error',signal:typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?AbortSignal.timeout(6000):undefined});}catch(_){};});}finally{hmSession=null;document.body.replaceChildren();location.reload();}
+}
+window.addEventListener('storage',e=>{if(e.key!==hmSessionKey&&e.key!==null)return;if(hmSessionMounted)try{hmSessionCurrent();}catch(_){hmSessionBlock();}});
+function hmSessionRefreshVisible(){if(hmSessionMounted&&!hmSessionInvalidated&&!document.hidden)hmToken().catch(()=>{});}
+document.addEventListener('visibilitychange',hmSessionRefreshVisible);
+window.addEventListener('pageshow',hmSessionRefreshVisible);
+setInterval(hmSessionRefreshVisible,60000);
+function hmSessionShowLogin(message=''){
+ const login=document.getElementById('hmLogin'),loader=document.getElementById('hmSessionLoading');if(loader)loader.hidden=true;if(login)login.hidden=false;const b=document.getElementById('hmSubmit'),st=document.getElementById('hmLoginStatus');if(b)b.disabled=false;if(st)st.textContent=message;
+}
+function hmSessionShowLoader(message){
+ const login=document.getElementById('hmLogin'),loader=document.getElementById('hmSessionLoading');if(login)login.hidden=true;if(loader){loader.hidden=false;const st=document.getElementById('hmSessionLoadingText');if(st)st.textContent=message;const actions=document.getElementById('hmSessionRetryActions');if(actions)actions.hidden=true;}
+}
+function hmSessionShowRetry(message){
+ hmSessionShowLoader(message);const actions=document.getElementById('hmSessionRetryActions');if(actions)actions.hidden=false;
+}
+async function hmSessionOpen(){
+ const s=hmSessionCurrent();if(!s)throw hmAuthError('Session requise.',true);
+ const marker=s.marker,html=await hmCall('open');const live=hmSessionCurrent();if(!live||live.marker!==marker)throw hmAuthError('Compte modifié.',true);
+ if(typeof html!=='string'||!html.includes('hmBoot'))throw hmAuthError('Espace indisponible.');
+ hmSessionMounted=true;try{hmMount(html);hmSessionAfterMount();}catch(e){hmSessionBlock();throw hmAuthError('Échec de chargement de l’espace. Recharge.');}
+}
+async function hmSessionResume(){
+ if(hmSessionBusy||hmSessionMounted||hmSessionEntryFlow)return;hmSessionBusy=true;
+ try{const s=hmSessionRead();if(!s){hmSessionShowLogin();return;}hmSession=s;hmSessionShowLoader('Ouverture de ton espace…');await hmSessionOpen();}
+ catch(e){if(e.hmTerminal){if(!hmSessionRead())hmSessionShowLogin('Reconnecte-toi pour ouvrir ton espace.');else hmSessionShowRetry('La session a changé. Réessaie ou change de compte.');}else hmSessionShowRetry('Ton espace est momentanément indisponible. Ta session est conservée.');}
+ finally{hmSessionBusy=false;}
+}
+async function hmSessionSwitch(){
+ if(hmSessionBusy||hmSessionMounted)return;
+ hmSessionBusy=true;try{await hmSessionLock(()=>{hmSessionForget();});hmSessionShowLogin();}finally{hmSessionBusy=false;}
+}
+function hmSessionBind(){
+ const form=document.getElementById('hmLoginForm');form.onsubmit=async e=>{e.preventDefault();if(hmSessionBusy)return;hmSessionBusy=true;const pw=document.getElementById('hmPassword'),email=document.getElementById('hmEmail').value.trim(),password=pw.value;pw.value='';hmSessionShowLoader('Connexion…');let connected=false;
+ try{await hmSessionLogin(email,password);connected=true;await hmSessionOpen();}
+ catch(err){if(!connected)hmSessionShowLogin('Connexion refusée ou service indisponible. Vérifie ton compte.');else if(err.hmTerminal&&!hmSessionRead())hmSessionShowLogin('Session expirée. Reconnecte-toi.');else hmSessionShowRetry('Accès à ton espace non confirmé. Réessaie ou change de compte.');}
+ finally{hmSessionBusy=false;}};
+ document.getElementById('hmSessionRetry').onclick=()=>hmSessionResume();
+ document.getElementById('hmSessionSwitch').onclick=()=>hmSessionSwitch();
+ if(hmSessionEntryFlow)hmSessionShowLogin();else hmSessionResume();
+}
 async function hmCall(method,...args){const token=await hmToken();return new Promise((yes,no)=>google.script.run.withSuccessHandler(yes).withFailureHandler(no).hmRpc(token,method,args));}
 function hmSecureRun(){let yes=()=>{},no=()=>{};let p=new Proxy({}, {get(_t,k){if(k==='withSuccessHandler')return fn=>{yes=fn;return p};if(k==='withFailureHandler')return fn=>{no=fn;return p};return (...args)=>hmCall(k,...args).then(yes,no)}});return p;}
-async function hmSignOut(){if(!confirm('Se déconnecter ? Vérifiez que vos modifications sont synchronisées.'))return;try{if(hmSession)await fetch(hmAuthConfig.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:hmAuthConfig.key,Authorization:'Bearer '+hmSession.access_token}})}catch(e){}hmSession=null;document.body.replaceChildren();location.reload();}
+
 function hmMount(html){const parsed=new DOMParser().parseFromString(html,'text/html');const scripts=[...parsed.querySelectorAll('script')];scripts.forEach(s=>s.remove());for(const node of parsed.head.querySelectorAll('style'))document.head.append(document.importNode(node,true));document.body.replaceChildren(...[...parsed.body.childNodes].map(n=>document.importNode(n,true)));for(const s of scripts){if(s.src)throw Error('Script externe non autorisé.');const n=document.createElement('script');n.textContent=s.textContent;document.body.append(n);}}
 function hmPasswordVisible(show){const p=document.getElementById('hmPassword'),b=document.getElementById('hmPasswordToggle');p.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');document.getElementById('hmPasswordToggleText').textContent=show?'Masquer':'Afficher';document.getElementById('hmEyeSlash').style.display=show?'':'none';}
 document.getElementById('hmPasswordToggle').addEventListener('click',()=>hmPasswordVisible(document.getElementById('hmPassword').type==='password'));
 document.getElementById('hmLoginForm').addEventListener('submit',()=>hmPasswordVisible(false),true);
-document.getElementById('hmLoginForm').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('hmSubmit'),st=document.getElementById('hmLoginStatus'),pw=document.getElementById('hmPassword');b.disabled=true;st.textContent='Connexion…';try{hmSession=await hmAuthRequest('password',{email:document.getElementById('hmEmail').value.trim(),password:pw.value});pw.value='';const html=await hmCall('open');hmMount(html);}catch(e){hmSession=null;pw.value='';st.textContent='Accès refusé ou service indisponible. Vérifiez votre compte et votre invitation.';b.disabled=false;}};
+
+function hmSessionAfterMount(){document.title='HUMBLE MG 3.0';}
+hmSessionBind();
 </script></body></html>
