@@ -91,7 +91,8 @@ function hmOrgResult_(snapshot,q,today,now,budget,deadline,mailCache){const meta
 function hmOrgExecute_(queries,today,expectedRevision,mailCache){
  const initial=hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED'};const snapshot=hmReadSheetState_(hmStateSheet_());if(expectedRevision!==null&&snapshot.revision!==expectedRevision)return {ok:false,code:'DATA_CHANGED'};return {ok:true,snapshot};});
  if(!initial.ok)return initial;
- const snapshot=initial.snapshot,now=Utilities.formatDate(new Date(),'Europe/Rome','HH:mm'),deadline=Date.now()+20000,budget=Math.floor((mailCache?16000:4200)/Math.max(1,queries.length));
+ const snapshot=initial.snapshot,readClock=new Date(),now=Utilities.formatDate(readClock,'Europe/Rome','HH:mm'),deadline=Date.now()+20000,budget=Math.floor((mailCache?16000:4200)/Math.max(1,queries.length));
+ if(queries.some(q=>q.source==='free_slots')&&Utilities.formatDate(readClock,'Europe/Rome','yyyy-MM-dd')!==today)return {ok:false,code:'DATA_CHANGED'};
  const run=q=>{try{if(Date.now()>deadline)throw Error('Budget de consultation dépassé.');return hmOrgResult_(snapshot,q,today,now,budget,deadline,mailCache);}catch(e){return {source:q.source,path:q.path,error:hmAgentClean_(String(e?.message||'Consultation impossible.')).slice(0,240),scanComplete:false};}};
  const results=queries.map(q=>q.source==='mail'?run(q):hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())throw Error('Consentement requis.');if(hmReadSheetState_(hmStateSheet_()).revision!==snapshot.revision)throw Error('Données modifiées.');return run(q);}));
  return hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED'};if(hmReadSheetState_(hmStateSheet_()).revision!==snapshot.revision)return {ok:false,code:'DATA_CHANGED'};return {ok:true,revision:snapshot.revision,results};});

@@ -1,1 +1,1 @@
-<script>if(document.getElementById('hmSettingDate'))document.getElementById('hmSettingDate').textContent=hmToday;</script>
+<script>function hmPaintSettingDay_(){const e=document.getElementById('hmSettingDate');if(e)e.textContent=hmToday;}hmPaintSettingDay_();window.addEventListener('focus',hmPaintSettingDay_);document.addEventListener('visibilitychange',hmPaintSettingDay_);setInterval(hmPaintSettingDay_,60000);</script>

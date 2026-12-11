@@ -10,3 +10,8 @@ Cause: legacy replies force the notification sender rather than the contact in i
 
 ## 1.4 — Response, visualization, action
 Cause: classifier could select a factual report for a request to reorganize, and client rendered visual instead of text. Ported Fix 04 on the V138-based branch; preserve standing-rule offers, mission server previews, archive and card replacement. Added structured actionRequested signal to interactive read-only profiles, one independent reclassification of the same original user request; only an explicitly classified action may generate a confirmed proposal, never a write. Uncertain second classification asks one question. Automated read-only paths do not acquire an execution capability. 19 focused tests including 3 new recovery tests; 197 total pass. Live Luna and UI acceptance pending. Added no regex routing.
+
+## 1.5 — Heure Europe/Rome et validation Daily Pilot
+- Horloge civile dynamique côté navigateur, horodatage cohérent côté serveur et nouvelle demande si passage de minuit pendant la préparation. Les mois de facturation UTC et les calculs de dates civiles à partir d'une date explicite sont conservés.
+- Validation Daily Pilot : une carte, une occurrence exacte, un livrable implicite et son journal, une écriture confirmée; conservation des preuves et refus d'une occurrence future, ambiguë ou obsolète. Pas de modification de données avant confirmation.
+- Tests hors ligne : 23 tests de validation dont six nouveaux, 203 PASS cumulés. Essai du vrai navigateur et de Luna encore requis; les dates de sélection manuelle d'une page peuvent rester inchangées jusqu'à une nouvelle sélection.
