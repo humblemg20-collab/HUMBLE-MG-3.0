@@ -57,7 +57,7 @@ function hmrInit_(){
 }
 function hmrLedger_(){const l=hmAgentLedger_(hmProps_(),hmAgentClock_());return {calls:l.calls,input:l.input,output:l.output,cached:l.cached,reasoning:l.reasoningTokens,micro:l.charged,pending:l.pending,unsettled:l.unsettled,unknownPricing:l.unknownPricingCalls,light:l.lightCalls,heavy:l.heavyCalls};}
 function hmrDelta_(a,b){const d={};for(const k of Object.keys(a))d[k]=b[k]-a[k];d.estimatedUSD=d.micro/1e6;d.cachedPercent=d.input?100*d.cached/d.input:null;d.accountingComplete=b.pending===0&&d.unsettled===0&&d.unknownPricing===0;return d;}
-function hmRecetteV142Status(){return hmrContext_(({p,snap})=>({version:'V143-P0',environment:'ISOLATED_SYNTHETIC',providerReady:hmAgentConfig_().ready,models:hmModelConfig_(),usage:hmrLedger_(),fixtureRevision:snap.revision,caseCount:HMR_CASES_.length,externalActions:false,automaticConfirmation:'CASE_4_SYNTHETIC_ONLY',sheetUrl:hmSpreadsheet_().getUrl(),pricing:'Estimated from provider usage and configured rates; not invoice'}));}
+function hmRecetteV142Status(){return hmrContext_(({p,snap})=>({version:'V143-P1',environment:'ISOLATED_SYNTHETIC',providerReady:hmAgentConfig_().ready,models:hmModelConfig_(),usage:hmrLedger_(),fixtureRevision:snap.revision,caseCount:HMR_CASES_.length,externalActions:false,automaticConfirmation:'CASE_4_SYNTHETIC_ONLY',sheetUrl:hmSpreadsheet_().getUrl(),pricing:'Estimated from provider usage and configured rates; not invoice'}));}
 function hmrTrace_(ss,run){const s=ss.getSheetByName(HMR_TRACE_),all=s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,5).getValues().map((r,i)=>({row:i+2,run:r[0],id:Number(r[1]),step:Number(r[2]),status:r[3],record:JSON.parse(r[4])}));return {s,rows:all.filter(r=>r.run===run),busy:all.some(r=>r.status==='running')};}
 function hmRecetteV142Read(run){if(!hmUuid_(run))throw Error('Run invalide.');return hmrContext_(({ss})=>hmrTrace_(ss,run).rows.map(r=>r.record));}
 function hmrRedact_(x){if(Array.isArray(x))return x.map(hmrRedact_);if(x&&typeof x==='object'){const y={};for(const k of Object.keys(x))if(!/token|secret|password|proposalid|authorization|apikey/i.test(k))y[k]=hmrRedact_(x[k]);return y;}return x;}
@@ -83,10 +83,11 @@ function hmrStep_(run,id,step){
       else threadId=Utilities.getUuid();
       tr.s.appendRow([run,id,step,'running',JSON.stringify({run,id,step,status:'running',threadId})]);row=tr.s.getLastRow();SpreadsheetApp.flush();
     }finally{lock.releaseLock();}
-    const started=Date.now(),before=hmrLedger_(),result={version:'V143-P0',run,id,step,question:c.steps[step],expected:c.expect,limitation:c.limit||'',threadId,status:'done',confirmation:'NOT_EXECUTED'};
+    const started=Date.now(),before=hmrLedger_(),result={version:'V143-P1',run,id,step,question:c.steps[step],expected:c.expect,limitation:c.limit||'',threadId,status:'done',confirmation:'NOT_EXECUTED'};
     try{
       if(count){const get=hmMemory_('get',{id:threadId},email);if(!get.ok||get.record.rev!==rev||get.record.messages.length!==count)throw Error('Mémoire non confirmée.');history=get.record.messages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,2000)}));}
-      const r=hmAgentAsk_(c.steps[step],{unified:true,history,threadId,skillId:''},email);
+      if(id===4){result.fixtureEvidence=hmrPrayerEvidence_(snap);if(!result.fixtureEvidence.verified)throw Error('FIXTURE_PRAYER_NOT_VERIFIED');}
+      const r=hmAgentAsk_(c.steps[step],{unified:true,history,threadId,skillId:''},email,true);
       result.providerMs=Date.now()-started;result.ok=r?.ok===true;result.code=r?.code||null;result.answer=String(r?.answer||'').slice(0,12000);result.action=hmrRedact_(r?.action||null);result.actionState=r?.actionState||null;result.view=hmrRedact_(r?.autonomyProposal?.view||r?.missionView||r?.calendarView||r?.standingProposal?.view||null);result.autonomy=hmrRedact_(r?.autonomy||null);result.model=r?.model||null;result.level=r?.level||null;
       if(!result.ok)throw Error(result.code||'Réponse non confirmée.');
       const messages=[{role:'user',content:c.steps[step],origin:'user',scope:'all',...(r.constraintOps?.length?{constraintOps:r.constraintOps}:{})},{role:'assistant',content:result.answer,origin:'external',scope:'all',...(r.standingOffer?{standingOffer:r.standingOffer}:{})}];
@@ -102,6 +103,7 @@ function hmrStep_(run,id,step){
 }
 
 function hmrPrayerTarget_(a,today){return a?.kind==='complete_mission'&&a.targetName==='Prière et méditation'&&a.targetDate===today&&!a.itemLabel;}
+function hmrPrayerEvidence_(snap){const day=Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd'),q={source:'calendar',path:'',from:day,to:day,search:'',filters:[],fields:['id','name','date','time','end','items','validated'],operation:'rows',field:'',offset:0,limit:20},read=hmOrgExecute_([q],day,snap.revision,null),r=read.results?.[0],rows=r?.rows||[],target=rows.filter(x=>x.id==='v142-prayer'&&x.date===day&&x.name==='Prière et méditation');return {revision:snap.revision,day,source:'calendar',matched:r?.matched??null,complete:r?.scanComplete===true&&r.nextOffset===null,verified:read.ok===true&&target.length===1&&JSON.stringify(target[0].items?.map(x=>x[0]))===JSON.stringify(['v142-prayer-1','v142-prayer-2']),target:target.map(x=>({name:x.name,date:x.date,time:x.time,end:x.end,items:x.items,validated:x.validated})),error:r?.error||read.code||null};}
 function hmrConfirmPrayer_(r,before){
   const today=Utilities.formatDate(new Date(),'Europe/Rome','yyyy-MM-dd'),e=before.state.calendarEvents.find(x=>x.id==='v142-prayer');
   if(!e||e.date!==today||e.name!=='Prière et méditation'||JSON.stringify(e.items.map(x=>x[0]))!==JSON.stringify(['v142-prayer-1','v142-prayer-2']))return 'FIXTURE_DATE_OR_TARGET_MISMATCH';
@@ -139,8 +141,8 @@ function hmRecetteV142Smoke(run,level){
     const before=hmrLedger_(),started=Date.now();cfg.complexity=level;
     const r=hmAgentProvider_(cfg,[{role:'user',content:'Test technique fictif. Réponds exactement HMG_OK, sans action.'}],'Test technique : answer=HMG_OK, action=null. Aucune donnée personnelle.',undefined,false);
     const usage=hmrDelta_(before,hmrLedger_()),out={requested:level,model:r.model||null,level:r.level||null,ok:r.ok===true&&r.answer==='HMG_OK'&&!r.action&&r.level===level&&usage.accountingComplete,code:r.code||null,ms:Date.now()-started,usage};
-    out.version='V143-P0';out.run=run;out.id=0;out.step=index;out.status=out.ok?'done':'failed';out.timestamp=new Date().toISOString();tr.s.getRange(row,4,1,2).setValues([[out.status,JSON.stringify(out)]]);SpreadsheetApp.flush();return out;
+    out.version='V143-P1';out.run=run;out.id=0;out.step=index;out.status=out.ok?'done':'failed';out.timestamp=new Date().toISOString();tr.s.getRange(row,4,1,2).setValues([[out.status,JSON.stringify(out)]]);SpreadsheetApp.flush();return out;
   }));
 }
 
-function doGet(){hmrGuard_();const t=HtmlService.createTemplateFromFile('RecetteV142UI');t.catalog=JSON.stringify(HMR_CASES_).replace(/</g,'\\u003c');return t.evaluate().setTitle('HUMBLE MG V143 P0 — Recette isolée').addMetaTag('viewport','width=device-width,initial-scale=1');}
+function doGet(){hmrGuard_();const t=HtmlService.createTemplateFromFile('RecetteV142UI');t.catalog=JSON.stringify(HMR_CASES_).replace(/</g,'\\u003c');return t.evaluate().setTitle('HUMBLE MG V143 P1 — Recette isolée').addMetaTag('viewport','width=device-width,initial-scale=1');}
