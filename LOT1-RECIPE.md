@@ -20,3 +20,14 @@ Cause: classifier could select a factual report for a request to reorganize, and
 - Reclassification sémantique Gmail existante conservée. JSON invalide, réponse incomplète ou requête invalide : une nouvelle tentative au maximum, même schéma strict, plafond de sortie de 6500 jetons au lieu de 4000; jamais de relance automatique d'une écriture.
 - Refus de source Gmail/rendez-vous : une correction dans le périmètre autorisé, partagée avec le budget de récupération JSON. Préparation: calendrier, historique des réunions, mémoire, métadonnées Gmail liées au rendez-vous et extraits du seul Skill sélectionné. Les refus des autres lectures restent bloquants. Les codes de diagnostic ne sont plus affichés dans les erreurs conversationnelles traitées; journaux techniques sans contenu des échanges.
 - 18 tests ciblés, 221 PASS cumulés (fournisseur IA, Gmail, stockage simulés). Aucun coût réel mesuré, aucune donnée réelle modifiée, aucun déploiement. Recette réelle avec Luna et confirmation du propriétaire encore nécessaires.
+
+## Recette du 11 décembre 2026 — contrôle avant déploiement
+
+Code fonctionnel vérifié : 1c31f632e971c905a3c7c2a6556e4c7fa34a5f47 (base V138 @115).
+- 14 suites Node : 221/221 assertions PASS lors d'une nouvelle exécution complète.
+- Chrome réel en mode headless, profil temporaire distinct, page locale fictive : 8/8. Rejouer depuis la racine avec node tests/lot1-browser-acceptance.cjs (CHROME_PATH facultatif).
+- Contrôles Chrome : réponse avant visualisation ; cartes vides masquées ; contenu HTML affiché comme texte ; destinataire, objet et brouillon exacts ; minuit et heure été/hiver Europe/Rome ; correspondance action/confirmation/révision ; un seul RPC et case mise à jour après confirmation ; messages d'erreur compréhensibles.
+- Les services Gmail, Apps Script, Google Sheets et le fournisseur IA demeurent simulés dans cette recette. Le test Chrome exerce les fonctions extraites de la branche avec un DOM réel, pas une session complète de l'application.
+- Aucune clé OPENAI_API_KEY n'est présente dans l'environnement local de recette. La clé de production n'a pas été extraite, copiée ni affichée. L'ancien projet Apps Script de recette ne contient pas la présente version candidate. Aucun clasp push ni déploiement lancé.
+- Restent à valider : scénarios conversationnels avec le vrai modèle et les coûts par scénario, préparation d'action de bout en bout, intégration réelle Apps Script/Gmail sur des données de test. L'acceptation réelle du lot n'est donc pas encore acquise.
+- Précondition : environnement de recette isolé contenant la version candidate et une clé OpenAI configurée côté serveur, sans accès aux données/boîte de production. Accord explicite avant tout push de code Apps Script.
