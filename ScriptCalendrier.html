@@ -48,8 +48,7 @@ const csResults=el('section');csResults.id='cSmartSearchResults';csResults.hidde
 const csMetrics=el('div');csMetrics.id='cSmartDayMetrics';$('cStats').after(csMetrics);
 const csDaily=btn('Ouvrir Daily Routine',()=>{const d=day;routeButtons[7].click();window.hmDailyAfterSave?.(d)});csDaily.id='cSmartOpenDaily';$('cDayNew').setAttribute('aria-label','Ajouter une mission ce jour');$('cDayNew').before(csDaily);
 const csNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
-const csClockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-function csNow(){const a=Object.fromEntries(csClockFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return {day:a.year+'-'+a.month+'-'+a.day,time:a.hour+':'+a.minute}}
+function csNow(){return hmRomeClock_();}
 function csMatch(text){const q=csNorm(csSearch.value);return !q||csNorm(text).includes(q)}
 function csFiltered(e){return (csDomain.value==='all'||window.hmDomainOf(e)===csDomain.value)&&(csType.value==='all'||e.type===csType.value)&&(csStatus.value==='all'||(csStatus.value==='done')===!!complete(e))&&csMatch([e.name,e.type,csDomainNames.get(window.hmDomainOf(e)),...e.items.map(x=>x[1])].join(' '))}
 function csFinance(d){return (window.hmFinancialDue?.(d)||[]).filter(f=>(csDomain.value==='all'||csDomain.value==='finance')&&(csType.value==='all'||csType.value==='finance')&&csStatus.value!=='done'&&csMatch(f.label+' échéance financière '+(f.type==='receivable'?'à recevoir':'à payer')))}
