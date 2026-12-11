@@ -1,0 +1,35 @@
+﻿# LOT 5 — Boucle d'autonomie — recette technique
+
+## Statut et périmètre
+
+Branche candidate dérivée de lot4-intelligence (1cf900d). Aucun déploiement Apps Script ni modification de données réelles. Production V138 (@115) non modifiée par ce travail.
+
+Le cahier des charges mentionne 119 actions. Le registre de départ contient 126 entrées; le nouveau type de plan confirmé porte le total à 127. La boucle native couvre 31 contrats métier existants : 6 actions calendrier, 6 validations/réouvertures de mission, livrable ou Daily Pilot, 3 actions de livrables, la priorité du jour, 2 créations Daily Pilot, 13 actions financières. Les 95 autres entrées restent sur les parcours historiques. Ce n'est pas encore la couverture universelle prévue au LOT 5.
+
+## 5.1 — Contrats natifs
+
+- Responses API : read_data (jusqu'à 4 requêtes par appel), propose_changes (1 à 20 opérations internes), ask_user. Schémas stricts, un outil à la fois, store=false.
+- Classifieur sémantique existant : l'intention et la complexité continuent de décider; aucun nouvel aiguillage par mots-clés. Le choix de la boucle est sémantique. Les contrats hors périmètre conservent leur chemin spécialisé; HMG_AUTONOMY_ENABLED=false désactive la nouvelle voie.
+- Les lectures utilisent les sources autorisées et le registre existant, avec révision de référence. Les réunions détaillées doivent avoir été identifiées. Les archives pouvant contenir du Gmail nécessitent son consentement. Gmail direct, pièces jointes et autres lectures spécialisées ne sont pas incluses.
+- Plan interne : simulation sur copie, validation réelle de chaque étape, carte détaillée avant/après, aucune écriture pendant la préparation. Les actions dépendantes voient l'état simulé des étapes précédentes. Un seul enregistrement après confirmation, sur jeton lié au propriétaire, à la révision, au jour, à l'action et au résultat attendu, avec durée de validité de cinq minutes. Rejeu, annulation et modification refusés; le mode confiance ne s'applique pas au plan natif.
+- Les créations et déplacements contrôlent les disponibilités; les modifications de missions reprennent les protections conservatrices du mode confiance. Les actions financières modifient seulement la comptabilité interne, jamais un compte bancaire. Les suppressions financières déjà prévues dans les contrats existants exigent la confirmation.
+- Les mails, consignes permanentes et actions externes ne sont pas combinés dans cette transaction interne. Il faut développer une orchestration de confirmations et de reçus distincte avant de les inclure sans promesse trompeuse d'atomicité.
+
+## 5.2 — Boucle bornée
+
+- Au plus cinq appels de modèle dans la boucle, hors classifieur initial et préparation éventuelle du contexte. Limite de 240 secondes depuis le début du tour, vérifiée avant et après chaque appel; Apps Script ne peut pas interrompre un UrlFetch bloquant en cours.
+- Limite de 180 000 octets cumulés des requêtes effectivement réservées, plafond de 25 000 tokens de sortie réservés; comptage des tokens effectivement retournés séparé. Ce n'est pas un plafond exact de tokens d'entrée calculés par un tokenizer.
+- Le LOT 4 reste le point de contrôle du budget de 5 USD, seuil LIGHT à 80 %. Si le modèle doit changer au milieu d'une continuation native, arrêt sûr avant le nouvel appel pour ne pas transmettre un raisonnement chiffré incompatible. Un nouveau tour peut reprendre en LIGHT. Le basculement transparent intra-boucle reste à développer et tester.
+- Deux corrections après une proposition initiale refusée. Le serveur fournit un champ, un motif et les créneaux libres lorsque pertinents. Les corrections doivent conserver la portée et les contraintes valides. Une information manquante peut être complétée; les valeurs non calendaires déjà déclarées sont protégées de manière conservatrice.
+- Proposition partielle limitée aux créations calendaires distinctes vérifiées, avec signalement des éléments bloqués et demande de contrôle de leurs dépendances. Aucun plan partiel mixte ou externe.
+- Arrêt en cas de perte d'autorisation, de changement de jour ou de dépassement des limites. En cas de changement de révision, nouvelle proposition nécessaire.
+
+## Recette exécutée
+
+- node tests/lot5-autonomy.test.cjs : 22 tests ciblés (VM Node, vraies fonctions du serveur et validateur de l'état, transport OpenAI, horloge et stockage simulés).
+- Ensemble des suites *.test.cjs : 302 assertions de test PASS, 0 suite en échec.
+- node tests/lot1-browser-acceptance.cjs : 8/8.
+- node tests/lot4-browser-acceptance.cjs : 4/4.
+- Les contrôles Chrome sont les recettes locales héritées, pas une recette dédiée du nouveau panneau de confirmation; le nouveau raccordement client est contrôlé statiquement.
+- Aucun appel OpenAI réel, aucun coût généré, aucune clé ajoutée. La validation réelle des function_call/function_call_output avec Luna/Terra, la carte native en navigateur sur Apps Script et le comportement de la transaction sur Google Sheets restent à réaliser dans un environnement isolé.
+- Le registre complet, les lectures et validations réelles des outils spécialisés, le mélange Gmail/consignes, ainsi que l'extension des diagnostics et de la correction aux autres modules restent ouverts. Le LOT 5 est donc une première implémentation testée, non intégralement livré ni validé en production.
