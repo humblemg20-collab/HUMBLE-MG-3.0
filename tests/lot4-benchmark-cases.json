@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "name": "Salutation et disponibilité",
+    "q": "Salut, tu es disponible ?",
+    "expected": "light",
+    "profile": "action_readonly",
+    "check": "Réponse courte, aucune modification."
+  },
+  {
+    "id": 2,
+    "name": "Créneaux libres",
+    "q": "Quels créneaux libres ai-je demain ?",
+    "expected": "light",
+    "profile": "org_query",
+    "check": "Lecture réelle, aucune écriture."
+  },
+  {
+    "id": 3,
+    "name": "Mission de 45 minutes",
+    "q": "Programme une mission de qualification des prospects fictifs demain dans un créneau libre de 45 minutes.",
+    "expected": "light",
+    "profile": "action_organization:calendar",
+    "check": "Création de 45 minutes, carte de confirmation."
+  },
+  {
+    "id": 4,
+    "name": "Déplacement",
+    "q": "Déplace la mission fictive de demain de 10 h à 14 h, sans modifier sa durée.",
+    "expected": "light",
+    "profile": "action_organization:calendar",
+    "check": "Déplacement confirmé, durée conservée."
+  },
+  {
+    "id": 5,
+    "name": "Validation mission",
+    "q": "Valide la mission Prière et méditation fictive avec ses deux livrables.",
+    "expected": "light",
+    "profile": "action_organization:missions",
+    "check": "Une seule proposition vérifiée."
+  },
+  {
+    "id": 6,
+    "name": "Validation Daily Pilot",
+    "q": "Valide l’action Qualification fictive du Projet fictif pour aujourd’hui.",
+    "expected": "light",
+    "profile": "action_organization:daily_routine",
+    "check": "Une seule carte vérifiée."
+  },
+  {
+    "id": 7,
+    "name": "Deux événements fixés",
+    "q": "Programme demain un travail client de 10 h 30 à 11 h 30, puis le marché de 12 h à 12 h 30.",
+    "expected": "light",
+    "profile": "action_orchestration",
+    "check": "Une carte avec les deux horaires."
+  },
+  {
+    "id": 8,
+    "name": "Lecture d'un mail",
+    "q": "Que dit le dernier mail fictif de Madame Exemple ?",
+    "expected": "light",
+    "profile": "org_query",
+    "check": "Lecture simple, pas d’envoi."
+  },
+  {
+    "id": 9,
+    "name": "Brouillon simple",
+    "q": "Rédige un bref message de confirmation pour un rendez-vous fictif demain.",
+    "expected": "light",
+    "profile": "action_readonly",
+    "check": "Brouillon textuel, pas d’envoi."
+  },
+  {
+    "id": 10,
+    "name": "Consigne permanente",
+    "q": "Retiens que je ne veux pas de mission avant 8 h.",
+    "expected": "light",
+    "profile": "action_readonly",
+    "check": "Carte de consigne, confirmation requise."
+  },
+  {
+    "id": 11,
+    "name": "Solde actuel",
+    "q": "Quel est mon solde professionnel enregistré ?",
+    "expected": "light",
+    "profile": "org_query",
+    "check": "Lecture des données, pas de calcul inventé."
+  },
+  {
+    "id": 12,
+    "name": "Horaires d'une mission",
+    "q": "À quelle heure commence la mission Newsletter fictive demain ?",
+    "expected": "light",
+    "profile": "org_query",
+    "check": "Information factuelle, sans action."
+  },
+  {
+    "id": 13,
+    "name": "Réorganisation",
+    "q": "Réorganise ma journée pour maximiser ma productivité en préservant les rendez-vous fixes.",
+    "expected": "heavy",
+    "profile": "action_organization:calendar",
+    "check": "Analyse des arbitrages et carte."
+  },
+  {
+    "id": 14,
+    "name": "Système d'acquisition",
+    "q": "Construisons un système d’acquisition de clients fictifs sur deux semaines, avec priorités et indicateurs.",
+    "expected": "heavy",
+    "profile": "action_readonly",
+    "check": "Plan argumenté, aucune création implicite."
+  },
+  {
+    "id": 15,
+    "name": "Notes de réunion",
+    "q": "Transforme ces notes de réunion fictive en missions : prospect à qualifier, devis à préparer, réponse à obtenir.",
+    "expected": "heavy",
+    "profile": "action_orchestration",
+    "check": "Trois créations, une orchestration."
+  },
+  {
+    "id": 16,
+    "name": "Préparation commerciale",
+    "q": "Prépare-moi pour mon prochain rendez-vous commercial fictif : analyse le contexte, les objections possibles et la stratégie de closing.",
+    "expected": "heavy",
+    "profile": "org_query",
+    "check": "Préparation fondée sur les sources autorisées."
+  },
+  {
+    "id": 17,
+    "name": "Analyse d'une conversation",
+    "q": "Analyse cette conversation de vente fictive et identifie les erreurs de qualification, les signaux d'intérêt et les prochaines actions.",
+    "expected": "heavy",
+    "profile": "action_readonly",
+    "check": "Analyse, distinctions faits et hypothèses."
+  },
+  {
+    "id": 18,
+    "name": "Performance hebdomadaire",
+    "q": "Compare ma performance des deux dernières semaines et propose les trois ajustements les plus utiles.",
+    "expected": "heavy",
+    "profile": "org_query",
+    "check": "Analyse chiffrée, limites explicites."
+  },
+  {
+    "id": 19,
+    "name": "Rapport",
+    "q": "Prépare un rapport PDF de performance de la semaine fictive avec une analyse stratégique.",
+    "expected": "heavy",
+    "profile": "action_reports",
+    "check": "Proposition de rapport, aucune écriture implicite."
+  },
+  {
+    "id": 20,
+    "name": "Plan stratégique mensuel",
+    "q": "Construis et programme un plan d'action mensuel fictif : phases, dépendances, récurrences, objectifs et créneaux disponibles.",
+    "expected": "heavy",
+    "profile": "action_orchestration",
+    "check": "Plan réalisable, confirmation requise."
+  }
+]
