@@ -132,6 +132,7 @@ function hmMailIssue_(raw,allowedIds,work=null,decision=null){
  const m=hmMailContactKind_(a.kind)?hmMailMessage_(a.messageId,HMG_MAIL_.referenceBody):hmMailMessage_(a.messageId);let draftId='';if(hmMailContactKind_(a.kind)){const prepared=hmMailContactPrepare_(a,m,work,decision);a=prepared.a;draftId=prepared.draftId;}else{a.subject=hmMailCanonicalSubject_(m.subject);if(a.kind==='draft_mail_reply'&&hmMemberProps_().getProperty('HMG_MAIL_DRAFT_'+m.id))throw Error('Un brouillon existe déjà pour ce message. Demande son envoi ou vérifie-le dans Gmail.');
  if('to' in a){const requested=hmMailAddress_(a.to),sender=hmMailAddress_(m.from);if(requested&&requested!==sender&&hmMailContactAddresses_(m).some(x=>x.address===requested))throw Error('Le contact trouvé dans cet email nécessite un nouveau message, et non une réponse à la notification.');a.to=sender;if(!a.to)throw Error('Expéditeur invalide.');}
  if(a.kind==='send_mail_reply'){const saved=hmMemberProps_().getProperty('HMG_MAIL_DRAFT_'+m.id);if(saved){const d=JSON.parse(saved);if(d.id){draftId=d.id;a.body=hmMailGetDraft_(draftId,m).body;}}}}
+ if(!hmMailContactKind_(a.kind)&&!draftId&&['draft_mail_reply','send_mail_reply'].includes(a.kind)&&decision?.draftUse!=='reuse'&&typeof hmOwnerIdentitySign_==='function')a.body=hmOwnerIdentitySign_(a.body,decision);
  a=hmMailDraft_(a);if(!a)throw Error('Proposition canonique invalide.');const id=Utilities.getUuid(),p=hmMemberProps_(),key='HMG_MAIL_PROPOSAL',digest=hmMailDigest_(a),effectDigest=hmMailEffectDigest_(a);
  hmWithSheetLock_(()=>{hmMailRequire_();const ledger=hmMailLedgerKey_(a),prior=ledger?JSON.parse(p.getProperty(ledger)||'null'):null;if(prior&&(prior.status==='executing'||prior.status==='done'&&prior.digest===effectDigest))throw Error('Action Gmail déjà tentée. Vérifie Gmail avant toute nouvelle demande.');p.setProperty(key,JSON.stringify({id,uid:hmRequireOwner_().uid,digest,effectDigest,draftId,expires:Date.now()+300000,status:'pending'}));});
  return {action:a,proposalId:id};
@@ -209,6 +210,7 @@ function hmMailContactPrepare_(a,m,work,decision){
   }else if(draftId){const d=hmMailContactGetDraft_(draftId,a);a.body=d.body;a.subject=d.subject;}
   else throw Error('Je ne retrouve pas un brouillon précédent exact. Peux-tu préciser le texte à envoyer ?');
  }
+ if(!draftId&&a.draftSource==='compose'&&typeof hmOwnerIdentitySign_==='function')a.body=hmOwnerIdentitySign_(a.body,decision);
  if(draftId){const d=hmMailContactGetDraft_(draftId,a);if(d.body!==a.body||d.subject!==a.subject)throw Error('Le brouillon Gmail diffère du texte souhaité. Vérifie-le ou modifie-le dans Gmail avant une nouvelle confirmation.');}
  a=hmMailDraft_(a);if(!a||!a.body.trim())throw Error('Objet ou texte du nouveau message invalide.');hmMailContactRaw_(a);
  return {a,draftId};
