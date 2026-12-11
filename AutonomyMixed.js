@@ -2,7 +2,8 @@
  * effects follow in the displayed order, with independent one-use tickets and receipts.
  * No promise of rollback or transactionality across Gmail and PropertiesService.
  */
-function hmAutonomyExternalKinds_(){return ['add_standing_rule','edit_standing_rule','remove_standing_rule','draft_mail_reply','send_mail_reply','draft_mail_contact','send_mail_contact','archive_mail','mark_mail_read',"save_memory_note","delete_memory_note","delete_archived_thread","delete_meeting_archive","read_notification","read_all_notifications","remove_notification_device"];}
+function hmAutonomyClientKind_(k){return ["prepare_cockpit_restore","set_overview_indicators","send_test_notification","set_deliverable_file","import_skill_source","close_performance_review","restore_cockpit_backup"].includes(k);}
+function hmAutonomyExternalKinds_(){return ['add_standing_rule','edit_standing_rule','remove_standing_rule','draft_mail_reply','send_mail_reply','draft_mail_contact','send_mail_contact','archive_mail','mark_mail_read',"save_memory_note","delete_memory_note","delete_archived_thread","delete_meeting_archive","read_notification","read_all_notifications","remove_notification_device","generate_report","export_archived_thread","export_meeting_archive","export_cockpit_backup","invite_user","prepare_cockpit_restore","set_overview_indicators","send_test_notification","set_deliverable_file","import_skill_source","close_performance_review","restore_cockpit_backup"];}
 function hmAutonomyExternal_(a){return !!a&&hmAutonomyExternalKinds_().includes(a.kind);}
 function hmAutonomyMailPermission_(a,ctx){
  const mode=ctx.mailPermission;
@@ -22,6 +23,10 @@ function hmAutonomySlotsClear_(p,t){for(const x of t?.external||[])if(typeof x.s
 function hmAutonomyIssueMixed_(raw,ctx){
  hmRequireOwner_();const a=hmAutonomyDraft_(raw);if(!a||!a.operations.some(hmAutonomyExternal_))throw Error('Plan mixte invalide.');
  if(a.operations.filter(x=>hmActionSpec_(x.kind)?.module==='standing_rules').length>1)throw Error('Une consigne permanente explicite maximum dans cette carte.');
+ if(a.operations.filter(x=>hmAutonomyDownloadKind_(x.kind)).length>1)throw Error("Un seul fichier téléchargeable par carte pour éviter les téléchargements bloqués.");
+ if(a.operations.filter(x=>x.kind==="invite_user").length>1)throw Error("Une invitation maximum par carte.");
+ if(a.operations.some(x=>x.kind==="invite_user"&&!ctx.ownerEmails?.has(String(x.email).trim().toLowerCase())))throw Error("L’adresse exacte de l’invité doit avoir été donnée par le propriétaire dans ce fil.");
+ const localSteps=a.operations.filter(x=>hmAutonomyClientKind_(x.kind));if(localSteps.length>1||localSteps.length&&localSteps[0]!==a.operations.at(-1))throw Error("Une seule action locale, obligatoirement en dernière étape.");if(localSteps.some(x=>x.kind==="restore_cockpit_backup")&&a.operations.length!==1)throw Error("La restauration complète remplace la base : elle doit être confirmée seule.");if(localSteps.length&&a.operations.some(x=>x.kind==="invite_user"))throw Error("Termine l’invitation avant l’action locale pour éviter deux panneaux privés concurrents.");
  const internal=[],external=[],mailKeys=new Set();let extStarted=false;
  for(const x of a.operations){if(hmAutonomyExternal_(x)){extStarted=true;external.push(x);}else{if(extStarted)throw Error('Place les opérations internes avant les effets externes ; les effets externes ne peuvent pas être annulés avec la sauvegarde.');internal.push(x);}}
  if(ctx.standingAction&&!external.some(x=>hmActionSpec_(x.kind)?.module==='standing_rules'))throw Error('La consigne explicitement demandée manque dans la proposition.');
@@ -36,7 +41,7 @@ function hmAutonomyIssueMixed_(raw,ctx){
    if(hmActionSpec_(x.kind)?.module==='standing_rules'){
     if(!ctx.standingAction||JSON.stringify(hmStandingDraft_(x))!==JSON.stringify(hmStandingDraft_(ctx.standingAction)))throw Error('La consigne n’a pas été explicitement autorisée par le dernier message.');
     slot='HMG_AUTONOMY_STANDING_'+init.id+'_'+i;kind='standing';ticket=hmStandingPreview_(x,true,null,slot);view=ticket.view;
-   }else if(["save_memory_note","delete_memory_note","delete_archived_thread","delete_meeting_archive","read_notification","read_all_notifications","remove_notification_device"].includes(x.kind)){
+   }else if(["save_memory_note","delete_memory_note","delete_archived_thread","delete_meeting_archive","read_notification","read_all_notifications","remove_notification_device","generate_report","export_archived_thread","export_meeting_archive","export_cockpit_backup","invite_user","prepare_cockpit_restore","set_overview_indicators","send_test_notification","set_deliverable_file","import_skill_source","close_performance_review","restore_cockpit_backup"].includes(x.kind)){
     slot='HMG_AUTONOMY_AUX_'+init.id+'_'+i;kind='aux';ticket=hmAutonomyAuxIssue_(x,slot,ctx.currentThreadId);view=ticket.view;
    }else{
     slot='HMG_AUTONOMY_MAIL_'+init.id+'_'+i;kind='mail';ticket=hmMailIssue_(x,[...ctx.mailIds],ctx.mailWork,ctx.mailDecision,slot);view=hmAutonomyMailView_(ticket.action);
@@ -69,7 +74,7 @@ function hmAutonomyCommitMixed_(raw,id){
   t.savedRevision=saved.revision;p.setProperty(HMG_AUTONOMY_.key,JSON.stringify(t));return {t,saved};
  });
  if(claimed.failed)return {ok:false,partial:true,message:claimed.t.receipts[0].message,receipts:claimed.t.receipts};
- const {t,saved}=claimed;let stop=false;
+ const {t,saved}=claimed;let stop=false,download=null,invitation=null,localStep=null;
  for(const x of t.external){
   const op=a.operations[x.index];
   if(stop){t.receipts.push({index:x.index,status:'not_started',message:hmActionSpec_(op.kind).title+' : non lancé.'});continue;}
@@ -77,13 +82,13 @@ function hmAutonomyCommitMixed_(raw,id){
   try{
    hmWithSheetLock_(()=>{const live=JSON.parse(p.getProperty(HMG_AUTONOMY_.key)||'null');if(!live||live.id!==t.id||live.status!=='executing'||!hmAgentAuthorized_()||t.mailDerived&&!hmMailAllowed_()||hmReadSheetState_(hmStateSheet_()).revision!==saved.revision||Date.now()>=t.expires)throw Error('Autorisation, base ou délai modifié.');live.current=x.index;p.setProperty(HMG_AUTONOMY_.key,JSON.stringify(live));});
    started=true;
-   const r=x.kind==='mail'?hmMailAction_(op,x.id,x.slot):x.kind==='aux'?hmAutonomyAuxCommit_(op,x.id,x.slot):hmStandingCommit_(op,x.id,x.slot);
-   if(!r?.ok)throw Error('Opération non confirmée.');
-   t.receipts.push({index:x.index,status:'confirmed',message:String(r.message||hmActionSpec_(op.kind).title+' confirmé.').slice(0,160)});
+   const r=x.kind==='mail'?hmMailAction_(op,x.id,x.slot):x.kind==='aux'?hmAutonomyAuxCommit_(op,x.id,x.slot,saved.revision):hmStandingCommit_(op,x.id,x.slot);
+   if(!r?.ok)throw Error('Opération non confirmée.');if(r.download)download=r.download;if(r.invitation)invitation=r.invitation;if(r.localStep)localStep=r.localStep;
+   t.receipts.push({index:x.index,status:r.localStep?'ready_local':'confirmed',message:String(r.message||hmActionSpec_(op.kind).title+' confirmé.').slice(0,160)});
   }catch(e){stop=true;t.receipts.push({index:x.index,status:started?'unknown':'not_started',message:hmActionSpec_(op.kind).title+(started?' : résultat non confirmé ; vérifie le module avant de réessayer.':' : non lancé (autorisation, base ou délai modifié).')});}
   hmWithSheetLock_(()=>{const live=JSON.parse(p.getProperty(HMG_AUTONOMY_.key)||'null');if(live?.id===t.id&&live.status==='executing'){live.receipts=t.receipts;p.setProperty(HMG_AUTONOMY_.key,JSON.stringify(live));}});
  }
  hmWithSheetLock_(()=>{const live=JSON.parse(p.getProperty(HMG_AUTONOMY_.key)||'null');if(live?.id===t.id&&live.status==='executing'){live.status=stop?'partial':'done';live.receipts=t.receipts;delete live.current;p.setProperty(HMG_AUTONOMY_.key,JSON.stringify(live));hmAutonomySlotsClear_(p,t);}});
- const message=(stop?'Exécution partielle. ':'Plan confirmé. ')+t.receipts.map(x=>x.message).join('\n');
- return {ok:!stop,partial:stop,state:saved.state,revision:saved.revision,message,receipts:t.receipts};
+ const message=(stop?'Exécution partielle. ':localStep?'Étapes serveur traitées ; dernière étape locale en attente. ':'Plan confirmé. ')+t.receipts.map(x=>x.message).join('\n');
+ return {ok:!stop,partial:stop,state:saved.state,revision:saved.revision,message,receipts:t.receipts,...(download?{download}:{}),...(invitation?{invitation}:{}),...(localStep?{localStep}:{})};
 }

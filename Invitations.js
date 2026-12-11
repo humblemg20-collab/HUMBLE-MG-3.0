@@ -1,12 +1,12 @@
 /** HMG invitations, no Supabase admin key. Confirmed Auth identity remains authoritative. */
 const HMG_INVITE_TTL_=7*24*60*60*1000;
 function hmInviteHash_(token){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,Utilities.newBlob(token).getBytes())).replace(/=+$/,'');}
-function hmInviteSend_(email){
+function hmInviteSend_(email,onlyNew=false){
  hmRequireOwner_();email=hmEmail_(email);
  if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)||email.length>254||email===hmOwnerEmail_())throw Error('Adresse invalide.');
  return hmWithSheetLock_(()=>{
   hmRequireOwner_();const p=hmProps_(),key='HMG_MEMBER_'+email,old=hmRegistry_(email),now=Date.now();
-  if(old?.uid)throw Error('Compte déjà lié : utilisez la gestion des accès.');
+  if(old?.uid||onlyNew&&(old||p.getProperty(key)!==null))throw Error('Compte déjà lié ou invitation existante : utilisez la gestion des accès.');
   if(!old&&hmMemberList_().length>=20)throw Error('Limite pilote.');
   if(old?.issued&&now-old.issued<60000)throw Error('Réessayez dans une minute.');
   const token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');

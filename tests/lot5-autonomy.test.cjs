@@ -26,7 +26,7 @@ function fixture(){
  return {c,issue,commit,run,mixed,requests,get:()=>({live:clone(live),revision,writes}),advance:n=>{time+=n;},change:()=>revision++,revoke:()=>consent=false,mailOff:()=>mail=false,guest:()=>owner=false,props};
 }
 let n=0;function test(label,f){try{f();n++;console.log('PASS '+label);}catch(e){console.error('FAIL '+label+'\n'+e.stack);process.exitCode=1;}}
-test('107 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,107);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
+test('119 contracts represented in native tool schema; read-only cannot propose',()=>{const {c}=fixture();assert.equal(c.hmAutonomyKinds_().length,119);assert.equal(c.hmActionRegistry_().length,127);const tools=c.hmAutonomyTools_(true),schemas=tools[1].parameters.properties.operations.items.anyOf;assert.deepEqual([...new Set(schemas.flatMap(s=>s.properties.kind.enum))].sort(),[...c.hmAutonomyKinds_()].sort());assert.equal(c.hmAutonomyTools_(false).some(t=>t.name==='propose_changes'),false);assert.ok(tools.every(t=>t.strict));});
 test('Mixed priority and mission plan preview is pure, commit one write, exact replay refused',()=>{const f=fixture(),before=f.get(),r=f.issue(create(),priority);assert.deepEqual(f.get(),before);assert.equal(r.action.operations.length,2);const v=f.commit(r);assert.equal(v.ok,true);assert.equal(f.get().writes,1);assert.equal(f.get().live.dailyPriorities[tomorrow],'Acquisition');assert.equal(f.get().live.calendarEvents.length,3);assert.throws(()=>f.commit(r));});
 test('Two actual read tool calls followed by one confirmed proposal; exact call IDs preserved',()=>{const f=fixture(),r=f.run([tool('read_data',{queries:[query()]},'call_a'),tool('read_data',{queries:[query('free_slots')]},'call_b'),propose(create(),priority)]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.steps,3);assert.equal(r.autonomy.reads,2);assert.equal(f.requests.length,3);assert.equal(f.requests[1].input.at(-1).call_id,'call_a');assert.equal(f.requests[2].input.at(-1).call_id,'call_b');assert.equal(f.get().writes,0);assert.equal(f.commit(r).ok,true);});
 test('Corrected occupied slot retains exact mission duration and supplies free slots',()=>{const f=fixture(),r=f.run([propose(create('Mission B','10:30','11:30')),propose(create('Mission B','12:00','13:00'))]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.repairs,1);assert.equal(r.action.operations[0].time,'12:00');const result=JSON.parse(f.requests[1].input.at(-1).output);assert.equal(result.ok,false);assert.equal(result.issue.code,'SCHEDULE_CONFLICT');assert.ok(result.issue.freeSlots.length);assert.equal(f.get().writes,0);});
@@ -47,7 +47,7 @@ test('Native calls preserve LOT4 model accounting, actual token counts and stand
 test('A mixed plan with invalid dependent operation does not leave any partial state',()=>{const f=fixture(),ops=[create(),{kind:'add_mission_deliverable',targetName:'Unknown mission',targetDate:tomorrow,itemLabel:'Result'}],p=propose(...ops),r=f.run([p,p,p]);assert.equal(r.action,null);assert.equal(f.get().writes,0);assert.equal(f.get().live.calendarEvents.length,2);});
 test('20 operation limit, duplicate operation and protected external reads',()=>{const f=fixture(),ops=Array.from({length:20},(_,i)=>({kind:'set_daily_priority',date:new Date(Date.parse(tomorrow)+i*86400000).toISOString().slice(0,10),text:'Priorité '+i}));assert.equal(f.c.hmAutonomyDraft_(plan(...ops)).operations.length,20);assert.equal(f.c.hmAutonomyDraft_(plan(...ops,create())),null);assert.equal(f.c.hmAutonomyDraft_(plan(create(),create())),null);const ctx={today,revision:7,meetingIds:new Set()};assert.throws(()=>f.c.hmAutonomyRead_([query('mail')],ctx));f.mailOff();assert.throws(()=>f.c.hmAutonomyRead_([query('messages')],ctx));});
 test('Non-calendar missing field is diagnosed and repaired without changing known financial values',()=>{const f=fixture(),a={kind:'set_finance_opening',scope:'business',date:today};const r=f.run([propose(a),propose({...a,amount:500})]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.repairs,1);const result=JSON.parse(f.requests[1].input.at(-1).output);assert.equal(result.issue.field,'amount');assert.equal(f.commit(r).ok,true);});
-test('Client and server allowlist identical; no automatic trust for the wrapper',()=>{const f=fixture(),ui=read('ScriptPersonalAgent.html'),s=read('Autonomy.js');const extract=x=>x.slice(x.indexOf('function hmAutonomyKinds_(){'),x.indexOf('\nfunction hmAutonomyDraft_'));assert.equal(extract(ui),extract(s));assert.ok(!read('TrustMode.js').includes("'autonomy_plan'"));assert.ok(ui.includes('hmAutonomyCommit(a,sig)'));});
+test('Client and server allowlist identical; no automatic trust for the wrapper',()=>{const f=fixture(),ui=read('ScriptPersonalAgent.html'),s=read('Autonomy.js');const extract=x=>x.slice(x.indexOf('function hmAutonomyKinds_(){'),x.indexOf('\nfunction hmAutonomyDraft_'));assert.equal(extract(ui),extract(s));assert.ok(!read('TrustMode.js').includes("'autonomy_plan'"));assert.ok(ui.includes('hmAutonomyCommit(a,p.id)'));});
 
 
 const objective=(name='Acquisition',extra={})=>({kind:'create_objective',objectiveName:name,period:'2026-12',domain:'work',due:'2026-12-31',parentName:'',krName:'Prospects',unit:'prospects',start:0,target:10,current:0,krMode:'manual',finScope:'all',...extra});
@@ -233,7 +233,7 @@ test('Device removal requires an exact unchanged subscription and confirmation; 
  f.c.hmPushRemove_=(id,digest)=>{const i=rows.findIndex(x=>x.id===id&&f.c.hmCalendarDigest_(x)===digest);if(i<0)throw Error('changed');calls.push(['remove',id]);rows.splice(i,1);return {ok:true};};
  const p=f.mixed([priority,{kind:'remove_notification_device',deviceLabel:'Phone test'}]);assert.equal(calls.length,0);assert.ok(f.commit(p).ok);assert.equal(calls.length,1);assert.equal(rows.length,1);
  const q=f.mixed([{kind:'remove_notification_device',deviceLabel:'PC test'}]);rows[0].createdAt='2026-12-11';assert.throws(()=>f.commit(q));assert.equal(calls.length,1);
- assert.equal(f.c.hmAutonomyDraft_(plan({kind:'send_test_notification',deviceLabel:'PC test'})),null);
+ assert.ok(f.c.hmAutonomyClientKind_('send_test_notification'));
 });
 test('Declared independent groups allow partial plans across modules without splitting dependent project actions',()=>{
  const f=fixture(),ops=[project(),pilot('Qualification',{time:'10:15',end:'10:45'}),priority],p=tool('propose_changes',{operations:ops,independentGroups:[[0,1],[2]],answer:'Plan'});
@@ -245,6 +245,70 @@ test('An explicit no-split decision or invalid partition never produces a partia
 test('Flexible multi-deliverable mission repair changes only schedule and preserves duration and content',()=>{
  const f=fixture(),a={kind:'create_flexible_mission',name:'Publications',date:tomorrow,time:'10:15',end:'10:45',items:['Post A','Post B'],type:'Mission',domain:'work',priority:'normal'},r=f.run([propose(a),propose({...a,time:'13:00',end:'13:30'})]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.action.operations[0].time,'13:00');assert.deepEqual(Array.from(r.action.operations[0].items),a.items);
  const g=fixture(),v=g.run([propose(a),propose({...a,time:'13:00',end:'13:45'})]);assert.equal(v.action,null);assert.equal(g.get().writes,0);
+});
+
+
+test('Report mixed with internal changes uses canonical fixed period and saved revision, returns download without email',()=>{
+ const f=fixture(),calls=[];f.c.hmReportBuild_=(action,now,revision)=>{calls.push({action:clone(action),revision});assert.equal(revision,f.get().revision);return {name:'fixture.pdf',withAnalysis:false,blob:{getBytes:()=>Buffer.from('%PDF-fixture')}};};
+ const p=f.mixed([priority,{kind:'generate_report',period:'month',from:'',to:'',focus:''}]);assert.equal(calls.length,0);assert.equal(f.get().writes,0);assert.equal(p.action.operations[1].period,'custom');assert.equal(p.action.operations[1].to,today);
+ const r=f.commit(p);assert.ok(r.ok,JSON.stringify(r));assert.equal(calls.length,1);assert.equal(r.download.kind,'pdf');assert.equal(r.download.name,'fixture.pdf');assert.equal(f.get().writes,1);assert.throws(()=>f.commit(p));
+});
+test('Archive export uses exact revision and original meeting source, never writes before confirmation',()=>{
+ const f=fixture(),{rows,calls}=auxMock(f);const invoke=f.c.hmMemory_;f.c.hmMemory_=(op,arg,email)=>{if(op==='get'||op==='agentExportMeeting'){calls.push({op,arg});const r=rows.find(x=>x.id===arg.id);return r?{ok:true,record:clone(r),source:'Transcription originale fictive'}:{ok:false};}return invoke(op,arg,email);};
+ const p=f.mixed([priority,{kind:'export_meeting_archive',title:'Réunion terminée'}],{currentThreadId:'current-fixture'});assert.equal(calls.length,0);const r=f.commit(p);assert.ok(r.ok,JSON.stringify(r));assert.ok(r.download.text.includes('Transcription originale fictive'));assert.equal(r.download.kind,'text');assert.equal(rows.length,3);
+ const q=f.mixed([{kind:'export_archived_thread',title:'Ancien plan'}],{currentThreadId:'current-fixture'});assert.ok(f.commit(q).ok);
+ assert.throws(()=>f.mixed([{kind:'export_archived_thread',title:'Ancien plan'}],{currentThreadId:'archive-fixture'}));
+});
+test('Backup returns exact committed state, limits plan to one download and never exports during preview',()=>{
+ const f=fixture();assert.throws(()=>f.mixed([{kind:'export_cockpit_backup'},{kind:'generate_report',period:'month',from:'',to:'',focus:''}]));
+ const p=f.mixed([priority,{kind:'export_cockpit_backup'}]);assert.equal(f.get().writes,0);const r=f.commit(p);assert.ok(r.ok);assert.equal(r.download.kind,'backup');assert.deepEqual(clone(r.state),f.get().live);
+});
+test('A report failure after internal save returns honest partial receipt and stops later effects',()=>{
+ const f=fixture();f.c.hmReportBuild_=()=>{throw Error('Mock PDF error');};const {calls}=auxMock(f);const p=f.mixed([priority,{kind:'generate_report',period:'month',from:'',to:'',focus:''},{kind:'save_memory_note',content:'Note fictive'}]);const r=f.commit(p);
+ assert.equal(r.partial,true);assert.equal(f.get().writes,1);assert.equal(calls.length,0);assert.equal(r.download,undefined);assert.deepEqual(Array.from(r.receipts,x=>x.status),['confirmed','unknown','not_started']);
+});
+
+
+test('Invitation requires owner-provided exact address, new account and confirmation; private link never enters receipt store',()=>{
+ const f=fixture(),email='new@example.invalid',members=[],calls=[],link='https://digital.afrigreen24.com/#invite='+'a'.repeat(64);
+ f.c.hmEmail_=s=>String(s||'').trim().toLowerCase();f.c.hmOwnerEmail_=()=> 'owner@example.invalid';f.c.hmRegistry_=e=>members.find(x=>x.email===e)||null;f.c.hmMemberList_=()=>clone(members);f.c.hmInviteSend_=(e,onlyNew)=>{assert.equal(onlyNew,true);assert.ok(!members.some(x=>x.email===e));members.push({email:e,status:'PENDING'});calls.push(e);return {ok:true,sent:false,link,expires:Date.parse(tomorrow)};};
+ const op={kind:'invite_user',email};assert.throws(()=>f.mixed([priority,op]));assert.throws(()=>f.mixed([op],{ownerEmails:new Set(['wrong@example.invalid'])}));
+ const p=f.mixed([priority,op],{ownerEmails:new Set([email])});assert.equal(calls.length,0);assert.equal(f.get().writes,0);assert.ok(!JSON.stringify(p).includes(link));
+ const r=f.commit(p);assert.ok(r.ok,JSON.stringify(r));assert.equal(calls.length,1);assert.equal(r.invitation.link,link);assert.ok(!JSON.stringify(r.receipts).includes(link));assert.ok(!f.props.get('HMG_AUTONOMY_PROPOSAL_V1').includes(link));assert.throws(()=>f.commit(p));assert.throws(()=>f.mixed([op],{ownerEmails:new Set([email])}));
+});
+test('Invitation registry race is refused before internal write or email attempt',()=>{
+ const f=fixture(),email='new@example.invalid',members=[];f.c.hmEmail_=s=>String(s||'').trim().toLowerCase();f.c.hmOwnerEmail_=()=> 'owner@example.invalid';f.c.hmRegistry_=e=>members.find(x=>x.email===e)||null;f.c.hmMemberList_=()=>clone(members);let calls=0;f.c.hmInviteSend_=()=>{calls++;return {ok:true};};
+ const p=f.mixed([priority,{kind:'invite_user',email}],{ownerEmails:new Set([email])});members.push({email,status:'ACTIVE'});assert.throws(()=>f.commit(p));assert.equal(f.get().writes,0);assert.equal(calls,0);
+});
+
+
+test('Seven terminal browser contracts are proposed but never executed by server; local receipt is explicitly not confirmed',()=>{
+ const actions=[{kind:'prepare_cockpit_restore'},{kind:'set_overview_indicators',selection:'all',metricNames:[]},{kind:'send_test_notification',deviceLabel:'cet appareil'},{kind:'set_deliverable_file',targetName:'Mission A',targetDate:tomorrow,itemLabel:'Livrable'},{kind:'import_skill_source',skillName:'Skill',sourceName:'Document'},{kind:'close_performance_review',scope:'D',date:'2026-12-10',domain:'all'},{kind:'restore_cockpit_backup'}];
+ for(const a of actions){const f=fixture();let prior=0;if(a.kind==='import_skill_source'){perform(f,{kind:'create_custom_skill',name:'Skill',description:'',instructions:'Test',active:true});prior=1;}const ops=a.kind==='restore_cockpit_backup'?[a]:[priority,a],p=f.mixed(ops);assert.equal(f.get().writes,prior);const r=f.commit(p);assert.ok(r.ok,JSON.stringify(r));assert.equal(r.localStep.kind,a.kind);assert.equal(r.receipts.at(-1).status,'ready_local');assert.equal(f.get().writes,prior+(a.kind==='restore_cockpit_backup'?0:1));assert.throws(()=>f.commit(p));}
+});
+test('Terminal local step cannot precede mutations, repeat, accompany invitation or restore combined with changes',()=>{
+ const f=fixture(),local={kind:'prepare_cockpit_restore'},restore={kind:'restore_cockpit_backup'};
+ for(const ops of [[local,priority],[priority,local,{kind:'set_overview_indicators',selection:'all',metricNames:[]}],[priority,restore],[{kind:'invite_user',email:'new@example.invalid'},local]])assert.throws(()=>f.mixed(ops,{ownerEmails:new Set(['new@example.invalid'])}));
+ assert.equal(f.get().writes,0);
+});
+test('A failed preceding external operation prevents local authorization',()=>{
+ const f=fixture();f.c.hmReportBuild_=()=>{throw Error('Mock PDF error');};const p=f.mixed([priority,{kind:'generate_report',period:'month',from:'',to:'',focus:''},{kind:'prepare_cockpit_restore'}]),r=f.commit(p);assert.ok(r.partial);assert.equal(r.localStep,undefined);assert.equal(r.receipts.at(-1).status,'not_started');
+});
+
+
+test('Mid-turn model switch restarts once in LIGHT with verified evidence and no foreign reasoning items',()=>{
+ const f=fixture(),original=f.c.hmAgentProvider_,seen=[];let calls=0;
+ const readTool=tool('read_data',{queries:[query()]},'call_switch');
+ readTool.output.unshift({type:'reasoning',id:'rs_fixture',encrypted_content:'private-encrypted-fixture',summary:[]});
+ f.c.hmAgentProvider_=(cfg,input,guide,profile)=>{calls++;seen.push({cfg:clone(cfg.autonomyBudget),input:clone(input),complexity:cfg.complexity});if(calls===2)return {ok:false,code:'AUTONOMY_MODEL_CHANGE'};return original(cfg,input,guide,profile);};
+ const r=f.run([readTool,propose(create())]);assert.equal(r.actionState,'candidate',JSON.stringify(r));assert.equal(r.autonomy.modelRestarts,1);assert.equal(r.autonomy.steps,2);assert.equal(f.requests.length,2);assert.equal(seen[2].complexity,'light');assert.equal(seen[2].cfg.lastModel,null);assert.ok(JSON.stringify(seen[2].input).includes('Reprise LIGHT'));assert.ok(JSON.stringify(seen[2].input).includes('Mission A'));assert.ok(!JSON.stringify(seen[2].input).includes('private-encrypted-fixture'));assert.ok(!seen[2].input.some(x=>x.type==='function_call_output'));assert.equal(f.get().writes,0);
+});
+test('A second model-change refusal stops the turn without retrying indefinitely or writing',()=>{
+ const f=fixture(),original=f.c.hmAgentProvider_;let calls=0;f.c.hmAgentProvider_=(cfg,input,guide,profile)=>{calls++;return calls===1?original(cfg,input,guide,profile):{ok:false,code:'AUTONOMY_MODEL_CHANGE'};};
+ const r=f.run([tool('read_data',{queries:[query()]})]);assert.equal(r.action,null);assert.equal(calls,3);assert.equal(r.autonomy.modelRestarts,1);assert.equal(f.requests.length,1);assert.equal(f.get().writes,0);
+});
+test('Local server target checks reject unknown mission, missing skill and future review before confirmation',()=>{
+ const f=fixture();for(const op of [{kind:'set_deliverable_file',targetName:'Unknown',targetDate:tomorrow,itemLabel:'Livrable'},{kind:'import_skill_source',skillName:'Unknown',sourceName:'Source'},{kind:'close_performance_review',scope:'D',date:tomorrow,domain:'all'},{kind:'set_overview_indicators',selection:'selected',metricNames:['Unknown']}])assert.throws(()=>f.mixed([priority,op]));assert.equal(f.get().writes,0);
 });
 
 console.log('LOT5 tests passed: '+n);
