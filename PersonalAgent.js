@@ -959,20 +959,21 @@ function hmAgentLedger_(props,clock){
   if(!l||l.version!==1||typeof l.month!=='string'||typeof l.day!=='string'||!['count','calls','charged','input','output','pending','unsettled'].every(k=>Number.isSafeInteger(l[k])&&l[k]>=0)||l.pending>l.calls||l.unsettled>l.calls)throw Error('Budget indisponible.');}
  if(!l||l.month!==clock.month)l={version:1,month:clock.month,day:clock.day,count:0,calls:0,charged:0,input:0,output:0,pending:0,unsettled:0};
  if(l.day!==clock.day){l.day=clock.day;l.count=0;}
- for(const k of ['cached','cacheWrites','cacheWrites12h','cacheUsageCalls','unknownPricingCalls']){if(l[k]===undefined)l[k]=0;if(!Number.isSafeInteger(l[k])||l[k]<0)throw Error('Budget indisponible.');}return l;
+ for(const k of ['cached','cacheWrites','cacheWrites12h','cacheUsageCalls','unknownPricingCalls','lightCalls','heavyCalls','downgradedCalls','lightCharged','heavyCharged','reasoningTokens']){if(l[k]===undefined)l[k]=0;if(!Number.isSafeInteger(l[k])||l[k]<0)throw Error('Budget indisponible.');}return l;
 }
-function hmAgentUsageView_(l){return {model:HMG_AGENT_.model,month:l.month,requests:l.calls,today:l.count,remaining:null,inputTokens:l.input,outputTokens:l.output,cachedTokens:l.cached||0,cacheWriteTokens:l.cacheWrites||0,cacheWrite12hTokens:l.cacheWrites12h||0,cacheUsageCalls:l.cacheUsageCalls||0,unknownPricingCalls:l.unknownPricingCalls||0,estimatedUSD:l.charged/1e6,budgetUSD:HMG_AGENT_.monthBudget/1e6,pending:l.pending,unsettled:l.unsettled};}
-function hmAgentStatus_(){const m=hmRequireMember_(),ready=m.isOwner&&hmAgentConfig_().ready;let usage=null;try{if(m.isOwner)usage=hmWithSheetLock_(()=>hmAgentUsageView_(hmAgentLedger_(hmProps_(),hmAgentClock_())))}catch(_){}return {ready,owner:m.isOwner,authorized:m.isOwner&&hmAgentAuthorized_(),consentConfigured:m.isOwner&&hmAgentConsentConfigured_(),limit:null,model:HMG_AGENT_.model,usage};}
-function hmAgentReserve_(payload,profile){
- const lim=hmMeetingLimits_(profile),bytes=Utilities.newBlob(payload).getBytes().length,reserved=Math.max(HMG_AGENT_.reserve,Math.ceil(bytes*HMG_AGENT_.inputRate*1.25+lim.maxOutput*HMG_AGENT_.outputRate));
- if(bytes>lim.maxBytes)throw Error('Contexte trop volumineux.');
+function hmAgentUsageView_(l){return {model:hmModelConfig_().light,...hmModelPolicyView_(l),month:l.month,requests:l.calls,today:l.count,remaining:null,inputTokens:l.input,outputTokens:l.output,cachedTokens:l.cached||0,cacheWriteTokens:l.cacheWrites||0,cacheWrite12hTokens:l.cacheWrites12h||0,cacheUsageCalls:l.cacheUsageCalls||0,unknownPricingCalls:l.unknownPricingCalls||0,estimatedUSD:l.charged/1e6,budgetUSD:HMG_AGENT_.monthBudget/1e6,pending:l.pending,unsettled:l.unsettled};}
+function hmAgentStatus_(){const m=hmRequireMember_(),ready=m.isOwner&&hmAgentConfig_().ready;let usage=null;try{if(m.isOwner)usage=hmWithSheetLock_(()=>hmAgentUsageView_(hmAgentLedger_(hmProps_(),hmAgentClock_())))}catch(_){}return {ready,owner:m.isOwner,authorized:m.isOwner&&hmAgentAuthorized_(),consentConfigured:m.isOwner&&hmAgentConsentConfigured_(),limit:null,model:m.isOwner?hmModelConfig_().light:HMG_AGENT_.model,usage};}
+function hmAgentReserve_(payload,profile,complexity){
+ // Select and reserve atomically, using the exact payload that will be sent.
  return hmWithSheetLock_(()=>{
-  hmRequireOwner_();const props=hmProps_(),clock=hmAgentClock_(),l=hmAgentLedger_(props,clock);
-  if(l.charged+reserved>HMG_AGENT_.monthBudget)return {ok:false,code:'QUOTA',usage:hmAgentUsageView_(l)};
-  l.count++;l.calls++;l.pending++;l.charged+=reserved;props.setProperty(HMG_AGENT_.ledger,JSON.stringify(l));
-  return {ok:true,month:l.month,reserved,model:profile==='intent_classifier'?hmIntentModel_():HMG_AGENT_.model,profile,usage:hmAgentUsageView_(l)};
+  hmRequireOwner_();const props=hmProps_(),clock=hmAgentClock_(),l=hmAgentLedger_(props,clock),plan=hmModelPlan_(payload,profile,complexity,l.charged,hmModelConfig_(props));
+  if(!plan.ok)return {...plan,usage:hmAgentUsageView_(l)};
+  if(l.charged+plan.reserved>HMG_AGENT_.monthBudget)return {ok:false,code:'QUOTA',usage:hmAgentUsageView_(l)};
+  hmModelRecordReservation_(l,plan);props.setProperty(HMG_AGENT_.ledger,JSON.stringify(l));
+  return {...plan,month:l.month,usage:hmAgentUsageView_(l)};
  });
 }
+
 function hmAgentSettle_(ticket,usage){
  const parts=typeof hmUsageParts_==='function'?hmUsageParts_(usage,ticket.model||HMG_AGENT_.model):null;if(typeof hmUsageLog_==='function')hmUsageLog_(ticket,usage,parts);
  try{return hmWithSheetLock_(()=>{
@@ -980,8 +981,8 @@ function hmAgentSettle_(ticket,usage){
   if(l.month!==ticket.month)return hmAgentUsageView_(l);
   if(l.pending<1)throw Error('Budget incohérent.');
   l.pending--;
-  const i=usage?.input_tokens,o=usage?.output_tokens,valid=Number.isSafeInteger(i)&&i>=0&&i<=1000000&&Number.isSafeInteger(o)&&o>=0&&o<=100000;
-  if(valid){l.input+=i;l.output+=o;l.charged+=(parts?parts.micro:Math.ceil(i*HMG_AGENT_.inputRate+o*HMG_AGENT_.outputRate))-ticket.reserved;if(parts){l.cached+=parts.cached;l.cacheWrites+=parts.written;l.cacheWrites12h+=parts.write12;l.cacheUsageCalls+=Number(parts.cacheReported);l.unknownPricingCalls+=Number(!parts.known);}}else{l.unsettled++;}
+  const i=usage?.input_tokens,o=usage?.output_tokens,valid=Number.isSafeInteger(i)&&i>=0&&i<=1000000&&Number.isSafeInteger(o)&&o>=0&&o<=100000&&(!usage?.hmgServiceTier||usage.hmgServiceTier==='default');
+  if(valid){l.input+=i;l.output+=o;const delta=(parts?parts.micro:Math.ceil(i*HMG_AGENT_.inputRate+o*HMG_AGENT_.outputRate))-ticket.reserved;l.charged+=delta;if(['light','heavy'].includes(ticket.level)){const k=ticket.level+'Charged';l[k]+=delta;}if(parts){l.reasoningTokens+=parts.reasoning||0;l.cached+=parts.cached;l.cacheWrites+=parts.written;l.cacheWrites12h+=parts.write12;l.cacheUsageCalls+=Number(parts.cacheReported);l.unknownPricingCalls+=Number(!parts.known);}}else{l.unsettled++;}
   props.setProperty(HMG_AGENT_.ledger,JSON.stringify(l));return hmAgentUsageView_(l);
  });}catch(_){return {...ticket.usage,accountingPending:true};}
 }
@@ -996,7 +997,7 @@ function hmAgentDecodeResponse_(res,profile){
   const http=res.getResponseCode();
   if(http!==200)result={ok:false,code:http===401||http===403?'API_ACCESS':http===429?'API_LIMIT':http===400||http===404?'API_CONFIG':'PROVIDER_UNAVAILABLE'};
   else{
-   const json=JSON.parse(res.getContentText());rawUsage=json.usage||null;
+   const json=JSON.parse(res.getContentText());rawUsage=json.usage?{...json.usage,hmgServiceTier:typeof json.service_tier==='string'?json.service_tier:null}:null;
    const content=(json.output||[]).filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content||[]);
    const refusal=content.find(x=>x.type==='refusal'&&typeof x.refusal==='string');
    if(refusal)result={ok:true,answer:refusal.refusal.slice(0,lim.maxAnswer),action:null};
@@ -1009,27 +1010,36 @@ function hmAgentDecodeResponse_(res,profile){
  return {result,rawUsage};
 }
 function hmAgentProvider_(cfg,input,instructions,profile,identityEnabled=true){
- const payload=hmAgentPayload_(input,instructions,profile,identityEnabled),ticket=hmAgentReserve_(payload,profile);if(!ticket.ok)return ticket;
+ const template=hmAgentPayload_(input,instructions,profile,identityEnabled),ticket=hmAgentReserve_(template,profile,cfg.complexity);if(!ticket.ok)return ticket;const payload=ticket.payload;
  let parsed={result:{ok:false,code:'PROVIDER_UNAVAILABLE'},rawUsage:null};
  try{parsed=hmAgentDecodeResponse_(UrlFetchApp.fetch('https://api.openai.com/v1/responses',{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+cfg.token},payload,muteHttpExceptions:true,followRedirects:false}),profile);}catch(_){}
- const usage=hmAgentSettle_(ticket,parsed.rawUsage);if(!parsed.result.ok){try{console.log(JSON.stringify({event:'HMG_PROVIDER_ERROR',profile,code:parsed.result.code||'PROVIDER_UNAVAILABLE'}));}catch(_){}}return {...parsed.result,usage,remaining:usage.remaining,model:profile==='intent_classifier'?hmIntentModel_():HMG_AGENT_.model};
+ const usage=hmAgentSettle_(ticket,parsed.rawUsage);if(!parsed.result.ok){try{console.log(JSON.stringify({event:'HMG_PROVIDER_ERROR',profile,model:ticket.model,level:ticket.level,code:parsed.result.code||'PROVIDER_UNAVAILABLE'}));}catch(_){}}return {...parsed.result,usage,remaining:usage.remaining,model:ticket.model,level:ticket.level,effort:ticket.effort,modelDowngrade:ticket.downgrade};
 }
 /** Reserve the entire parallel batch before sending anything. Reconcile every reservation exactly once. */
 function hmAgentAuditBatch_(cfg,jobs){
  if(!Array.isArray(jobs)||!jobs.length||jobs.length>8||jobs.some(j=>!['meeting_segment','meeting_reviewer'].includes(j.profile)))return {ok:false,code:'MEETING_AUDIT_BATCH'};
- const requests=jobs.map(j=>{const payload=hmAgentPayload_(j.input,j.instructions,j.profile),lim=hmMeetingLimits_(j.profile),bytes=Utilities.newBlob(payload).getBytes().length;if(bytes>lim.maxBytes)throw Error('MEETING_AUDIT_SIZE');return {profile:j.profile,payload,reserved:Math.max(HMG_AGENT_.reserve,Math.ceil(bytes*HMG_AGENT_.inputRate*1.25+lim.maxOutput*HMG_AGENT_.outputRate))};});
- const reserve=hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED'};const props=hmProps_(),l=hmAgentLedger_(props,hmAgentClock_()),total=requests.reduce((n,r)=>n+r.reserved,0);if(l.charged+total>HMG_AGENT_.monthBudget)return {ok:false,code:'QUOTA',usage:hmAgentUsageView_(l)};l.count+=requests.length;l.calls+=requests.length;l.pending+=requests.length;l.charged+=total;props.setProperty(HMG_AGENT_.ledger,JSON.stringify(l));const usage=hmAgentUsageView_(l);return {ok:true,tickets:requests.map(r=>({ok:true,month:l.month,reserved:r.reserved,profile:r.profile,model:HMG_AGENT_.model,usage})),usage};});
+ const templates=jobs.map(j=>({profile:j.profile,template:hmAgentPayload_(j.input,j.instructions,j.profile)}));
+ const reserve=hmWithSheetLock_(()=>{
+  hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED'};
+  const props=hmProps_(),l=hmAgentLedger_(props,hmAgentClock_()),models=hmModelConfig_(props),plans=[];
+  // All-or-nothing reservation; the projected cost of prior jobs in this batch is included.
+  let charged=l.charged;
+  for(const j of templates){const p=hmModelPlan_(j.template,j.profile,'heavy',charged,models);if(!p.ok)return {...p,usage:hmAgentUsageView_(l)};charged+=p.reserved;if(charged>HMG_AGENT_.monthBudget)return {ok:false,code:'QUOTA',usage:hmAgentUsageView_(l)};plans.push(p);}
+  for(const p of plans)hmModelRecordReservation_(l,p);props.setProperty(HMG_AGENT_.ledger,JSON.stringify(l));const usage=hmAgentUsageView_(l);
+  return {ok:true,tickets:plans.map(p=>({...p,month:l.month,usage})),usage};
+ });
  if(!reserve.ok)return reserve;
- let replies=[];try{replies=UrlFetchApp.fetchAll(requests.map(r=>({url:'https://api.openai.com/v1/responses',method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+cfg.token},payload:r.payload,muteHttpExceptions:true,followRedirects:false})));}catch(_){}
+ let replies=[];try{replies=UrlFetchApp.fetchAll(reserve.tickets.map(r=>({url:'https://api.openai.com/v1/responses',method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+cfg.token},payload:r.payload,muteHttpExceptions:true,followRedirects:false})));}catch(_){}
  let usage=reserve.usage;
- const results=requests.map((r,i)=>{const parsed=hmAgentDecodeResponse_(replies[i],r.profile);usage=hmAgentSettle_(reserve.tickets[i],parsed.rawUsage);return {...parsed.result,usage,model:HMG_AGENT_.model};});
+ const results=reserve.tickets.map((r,i)=>{const parsed=hmAgentDecodeResponse_(replies[i],r.profile);usage=hmAgentSettle_(r,parsed.rawUsage);return {...parsed.result,usage,model:r.model,level:r.level,effort:r.effort,modelDowngrade:r.downgrade};});
  return {ok:true,results,usage};
 }
+
 function hmAgentSmoke_(expectedAccount){
  const member=hmRequireOwner_();if(member.email!==expectedAccount)throw Error('Session modifiée.');
  const cfg=hmAgentConfig_();if(!cfg.ready)return {ok:false,code:'NOT_CONFIGURED'};
  const r=hmAgentProvider_(cfg,[{role:'user',content:'Test technique fictif. Réponds exactement HMG_OK, sans action.'}],'Test technique : answer=HMG_OK, action=null. Aucune donnée personnelle.',undefined,false);
- return {ok:r.ok&&r.answer==='HMG_OK'&&!r.action,code:r.ok?'TEST_RESPONSE':r.code,usage:r.usage,model:HMG_AGENT_.model};
+ return {ok:r.ok&&r.answer==='HMG_OK'&&!r.action,code:r.ok?'TEST_RESPONSE':r.code,usage:r.usage,model:r.model||hmIntentModel_()};
 }
 /** Owner-only editor smoke check; no user data, no key output. */
 function hmAgentSmokeFromEditor_(){
@@ -1174,14 +1184,14 @@ function hmAgentAskCore_(question,options,expectedAccount,turn){
  const localRead=unified&&(hmOrgActionCatalogCommand_(q)||options.skillId===HMG_ORG_ID_&&hmOrgAuditCommand_(q));if(special||preflight.session)cfg.complexity='heavy';
  if(!preflight.session&&!localRead&&!special){
   if(preflight.stored)work=hmWorkRefresh_(cfg,preflight.stored);if(preflight.stored&&!hmWorkMayUse_(preflight.stored.messages))return {ok:false,code:'MAIL_CONSENT_REQUIRED'};
-  const c=hmAgentClassifyIntent_(cfg,q,history,today,false,work,turn.routeReview===true);if(turn.routeReview&&(!c.ok||c.mode!=='action'&&c.mode!=='clarify')){if(!c.ok&&['QUOTA','CONSENT_REQUIRED','MAIL_CONSENT_REQUIRED'].includes(c.code))return c;return hmWorkClarifyReply_('Souhaites-tu que je prépare une modification dans HUMBLE MG ? Précise laquelle.',preflight.revision);}
+  const c=hmAgentClassifyIntent_(cfg,q,history,today,false,work,turn.routeReview===true);if(turn.routeReview&&(!c.ok||c.mode!=='action'&&c.mode!=='clarify')){if(!c.ok&&['QUOTA','CONSENT_REQUIRED','MAIL_CONSENT_REQUIRED','MODEL_CONFIG'].includes(c.code))return c;return hmWorkClarifyReply_('Souhaites-tu que je prépare une modification dans HUMBLE MG ? Précise laquelle.',preflight.revision);}
   if(c.ok&&typeof hmWorkRecentSelection_==='function')work=hmWorkRecentSelection_(work,preflight.stored,c.recentReference);
   if(c.ok&&typeof hmStandingTurn_==='function'){const s=hmStandingTurn_(c,q,preflight.stored?.messages||history);if(s?.offer&&Array.isArray(c.constraintOps)&&!c.constraintOps.some(x=>x.op==='retain'&&x.quote===c.standingRule.quote)){const scope=HMG_CONSTRAINT_.scopes.includes(c.module)?c.module:'conversation';if(c.constraintOps.length<HMG_CONSTRAINT_.maxOps)c.constraintOps=[...c.constraintOps,{op:'retain',scope,quote:c.standingRule.quote,id:''}];}}
   if(c.ok&&c.mode==='clarify'){if(unified&&!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED'};if(preflight.stored&&!hmWorkMayUse_(preflight.stored.messages))return {ok:false,code:'MAIL_CONSENT_REQUIRED'};return hmWorkClarifyReply_(c.clarification,preflight.revision);}
   if(unified&&c.ok){const updated=hmWorkConstraintTurn_(c,q,work,(preflight.stored?.messages.length||0)+1);if(updated.clarify)return hmWorkClarifyReply_(updated.clarify,preflight.revision);work=updated.work;if(updated.ops.length){turn.ops=updated.ops;turn.notice=updated.notice;turn.revision=preflight.revision;turn.mailDerived=work?.mailDerived===true;}}
   if(unified&&c.ok&&typeof hmStandingTurn_==='function'){const standing=hmStandingTurn_(c,q,preflight.stored?.messages||history);if(standing?.action){try{const p=hmStandingPreview_(standing.action,true);return {ok:true,answer:'Vérifie cette consigne avant de la confirmer.',action:p.action,standingProposal:p,actionState:'candidate',mode:'generative',revision:preflight.revision,usage:c.usage};}catch(e){return {ok:true,answer:String(e.message||'Consigne indisponible.'),action:null,actionState:'not_prepared',mode:'generative',revision:preflight.revision};}}if(c.module==='standing_rules'&&c.mode==='action')return hmWorkClarifyReply_('Quelle consigne exacte veux-tu enregistrer, modifier ou supprimer ?',preflight.revision);if(standing?.offer){turn.standingOffer=standing.offer;turn.standingPrimary=c.mode==='action';turn.revision=preflight.revision;}}
   // Fallback : si la compréhension de l'intention échoue (hors quota/consentement), on répond en lecture seule au lieu d'échouer.
-  if(!c.ok&&['QUOTA','CONSENT_REQUIRED'].includes(c.code))return {ok:false,code:c.code,stage:'intent',usage:c.usage};
+  if(!c.ok&&['QUOTA','CONSENT_REQUIRED','MODEL_CONFIG'].includes(c.code))return {ok:false,code:c.code,stage:'intent',usage:c.usage};
   if(c.ok){cfg.complexity=c.complexity==='heavy'?'heavy':'light';explicitAction=c.mode==='action';intentModule=explicitAction?c.module:'';repairTiming=c.repairTiming==='flexible'?'flexible':'fixed';if(explicitAction&&intentModule==='mail')mailDecision={delivery:c.mailDelivery||'none',draftUse:c.mailDraftUse==='reuse'?'reuse':'compose',signature:c.mailSignature==='preserve'?'preserve':'auto'};mailRead=!explicitAction&&c.module==='mail'&&c.dataRequired===true;mailAdvice=!explicitAction&&c.module==='mail'&&c.dataRequired===false;if(mailRead)mailRange=hmMailReadRange_(c,today);meetingRead=!explicitAction&&c.module==='meeting_preparation';intentDataRequired=c.dataRequired===true;visualPlan=unified&&!explicitAction?hmVisualPlan_(c):null;intentUsage=c.usage;}else{intentFallback=true;intentUsage=c.usage||null;}
   if(c.ok&&unified&&c.module==='strategic_day'&&(!options.skillId||options.skillId===HMG_ORG_ID_))return hmDayAsk_(cfg,q,history,options,today,c.mode==='action',work);
   if(explicitAction&&intentModule==='unknown')return {ok:true,answer:"Je comprends que tu souhaites une modification, mais je ne peux pas identifier le module concerné. Précise ce que tu veux modifier dans HUMBLE MG.",mode:'generative',action:null,actionState:'not_prepared',revision:preflight.revision};
