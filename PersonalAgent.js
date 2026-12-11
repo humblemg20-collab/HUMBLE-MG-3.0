@@ -1201,14 +1201,15 @@ function hmAgentAskCore_(question,options,expectedAccount,turn){
  if(repairOrigin&&action&&!hmRepairSameScope_(repairOrigin,action,fit.repairTiming))return finish('La correction changerait la portée de la demande. Quelles contraintes dois-je conserver exactement ?');
  if(explicitAction&&unified&&issue&&hmRepairEligible_(fit.profile,raw?.kind)){
   hmRepairLog_(raw.kind,issue,repairCount+1);if(repairCount<2){repairOrigin=repairOrigin||raw;const retry=hmRepairRetry_(cfg,fit,raw,issue,++repairCount,repairOrigin);if(retry?.ok){if(retry.action&&!hmRepairSameScope_(repairOrigin,retry.action,fit.repairTiming))return finish('La correction changerait la portée de la demande. Quelles contraintes dois-je conserver exactement ?');r=retry;continue;}if(retry&&!retry.ok)return retry;}
-  return finish(hmRepairHuman_(issue),{actionState:'invalid'});
+  const partial=hmRepairPartial_(repairOrigin||raw,data.revision);if(partial)return {...partial,usage:r.usage};return finish(hmRepairHuman_(issue),{actionState:'invalid'});
  }
- const actionState=action?'candidate':(r.actionInvalid||invalidGoal)?'invalid':r.action?'not_authorized':explicitAction?'not_prepared':'none';let answer=r.answer;if(actionState==='invalid')answer='Le contrat de cette action ne permet pas de vérifier les informations reçues. Quel élément précis veux-tu modifier ?';else if(actionState==='not_authorized')answer='Aucune action préparée. Reformule explicitement la modification que tu souhaites.';else if(!action&&((explicitAction&&/\b(?:bouton|clique[rz]?|appuie[rz]?|confirme[rz]?\s+(?:ici|ci-dessous|la proposition)|c.est fait|j.ai (?:préparé|programmé|créé|modifié|déplacé|enregistré|exécuté))\b/i.test(answer))||/\b(?:bouton (?:de confirmation|confirmer)|action (?:prête|préparée|enregistrée|exécutée))\b/i.test(answer))){answer='Aucune proposition validable n’a été générée. Précise la modification souhaitée ou reformule ta demande.';}const clean={...r};delete clean.repairCandidate;delete clean.repairIssue;
+ const actionState=action?'candidate':(r.actionInvalid||invalidGoal)?'invalid':r.action?'not_authorized':explicitAction?'not_prepared':'none';let answer=r.answer;if(actionState==='invalid')answer='Le contrat de cette action ne permet pas de vérifier les informations reçues. Quel élément précis veux-tu modifier ?';else if(actionState==='not_authorized')answer='Aucune action préparée. Reformule explicitement la modification que tu souhaites.';else if(!action&&((explicitAction&&/\b(?:bouton|clique[rz]?|appuie[rz]?|confirme[rz]?\s+(?:ici|ci-dessous|la proposition)|c.est fait|j.ai (?:préparé|programmé|créé|modifié|déplacé|enregistré|exécuté))\b/i.test(answer))||/\b(?:bouton (?:de confirmation|confirmer)|action (?:prête|préparée|enregistrée|exécutée))\b/i.test(answer))){answer='Aucune proposition validable n’a été générée. Précise la modification souhaitée ou reformule ta demande.';}if(repairOrigin?.kind==='orchestrate_actions'&&!action&&!r.actionInvalid&&repairCount>0){const partial=hmRepairPartial_(repairOrigin,data.revision,r.answer);if(partial)return {...partial,usage:r.usage};}
+ const clean={...r};delete clean.repairCandidate;delete clean.repairIssue;
  try{if(action&&unified&&typeof hmRepairScheduleCheck_==='function')hmRepairScheduleCheck_(action,data.revision);
  if(unified&&['complete_mission','reopen_mission','complete_mission_item','reopen_mission_item','complete_pilot_action','reopen_pilot_action'].includes(action?.kind)){try{const issued=hmMissionCheckIssue_(action,data.revision);if(issued.already)return {ok:true,answer:issued.answer,action:null,actionState:'none',mode:'generative',revision:issued.revision,usage:r.usage};return {...clean,answer,mode:'generative',...issued,actionState,revision:issued.revision};}catch(e){return {ok:true,answer:String(e.message||'Validation indisponible.')+' Aucune modification enregistrée.',mode:'generative',action:null,actionState:'not_prepared',revision:data.revision};}}
  if(action?.kind==='generate_report'){try{const issued=hmReportPreview_(action,false);return {...clean,answer,mode:'generative',action:issued.action,reportProposal:issued,actionState,revision:issued.revision};}catch(e){return {ok:true,answer:String(e.message||'Rapport indisponible.'),mode:'generative',action:null,actionState:'not_prepared',revision:data.revision};}}if(hmPlanIsCreation_(action)){const issued=hmPlanIssue_(action,data.revision);return {...clean,answer,mode:'generative',...issued,actionState,revision:data.revision};}if(action?.kind==='reorganize_day'){const issued=hmCalendarIssue_(action,data.revision);return {...clean,answer,mode:'generative',...issued,actionState,revision:data.revision};}if(action&&hmActionSpec_(action.kind)?.module==='mail'){try{const issued=hmMailIssue_(action,(data.mail?.messages||[]).map(x=>x.id),hmWorkMailView_(work),{...mailDecision,referenceIds:data.mail?.priorReferences||[]});return {...clean,answer,mode:'generative',...issued,actionState,revision:data.revision};}catch(e){return {ok:true,answer:String(e.message||'Proposition Gmail indisponible.'),mode:'generative',action:null,actionState:'not_prepared',revision:data.revision};}}return {...clean,answer,mode:'generative',action,actionState,revision:data.revision};
  }catch(e){const issue=e?.proposalIssue;if(issue&&explicitAction&&unified&&hmRepairEligible_(fit.profile,action?.kind)){
-  hmRepairLog_(action.kind,issue,repairCount+1);if(repairCount<2){repairOrigin=repairOrigin||action;const retry=hmRepairRetry_(cfg,fit,action,issue,++repairCount,repairOrigin);if(retry?.ok){r=retry;continue;}if(retry&&!retry.ok)return retry;}return finish(hmRepairHuman_(issue));
+  hmRepairLog_(action.kind,issue,repairCount+1);if(repairCount<2){repairOrigin=repairOrigin||action;const retry=hmRepairRetry_(cfg,fit,action,issue,++repairCount,repairOrigin);if(retry?.ok){r=retry;continue;}if(retry&&!retry.ok)return retry;}const partial=hmRepairPartial_(repairOrigin||action,data.revision);if(partial)return {...partial,usage:r.usage};return finish(hmRepairHuman_(issue));
  }return finish(String(e.message||'Le serveur ne peut pas vérifier cette action.')+' Aucune modification enregistrée.');}
  }
 
@@ -1357,6 +1358,33 @@ function hmRepairScheduleCheck_(a,revision){
  const dates=a.kind==='create_exact_series'?a.dates:a.kind==='create_recurring_mission'?hmPlanDates_(a):[a.date];for(const date of dates)check(date,a.time,a.end);
 
  });
+}
+
+
+/** After exhausted repair, offer a clearly disclosed subset of pure creations only.
+ * Never remove an operation from a mixed, destructive or external batch.
+ */
+function hmRepairPartial_(raw,revision,question){
+ if(!hmRepairCandidateSafe_(raw)||raw?.kind!=='orchestrate_actions'||!hmAgentAuthorized_())return null;
+ const partial=hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return null;
+  const snap=hmReadSheetState_(hmStateSheet_());if(snap.revision!==revision)return null;
+  const clock=new Date(),today=Utilities.formatDate(clock,'Europe/Rome','yyyy-MM-dd'),now=Utilities.formatDate(clock,'Europe/Rome','HH:mm'),accepted=[],blocked=[];
+  for(let i=0;i<raw.steps.length;i++){
+   const x=hmAgentDraft_(hmRepairDefaults_(raw.steps[i],true));
+   if(!x||x.goalId){blocked.push({name:String(raw.steps[i]?.name||'Étape '+(i+1)).slice(0,180),reason:hmRepairFieldIssue_(raw.steps[i],'action_orchestration').reason});continue;}
+   try{const trial={kind:'orchestrate_actions',steps:[...accepted,x]};const p=hmPlanCompute_(snap.state,trial,today,now,'dry-run-partial',true);hmValidateState_(p.state);accepted.push(x);}
+   catch(e){blocked.push({name:x.name,reason:String(e.message||'Créneau non vérifiable').slice(0,300)});}
+  }
+  return accepted.length&&blocked.length?{accepted,blocked}:null;
+ });
+ if(!partial||!hmAgentAuthorized_())return null;
+ // A single recurring creation can still use the ordinary validated calendar preview.
+ let action,issued={};const {accepted,blocked}=partial;
+ try{if(accepted.length>1){action={kind:'orchestrate_actions',steps:accepted};issued=hmPlanIssue_(action,revision);action=issued.action;}
+  else{action=accepted[0];hmRepairScheduleCheck_(action,revision);}
+ }catch(_){return null;}
+ const list=blocked.map(x=>'- '+x.name+' : '+x.reason).join('\n');
+ return {ok:true,action,...issued,actionState:'candidate',mode:'generative',revision,partialPlan:true,answer:'Je peux préparer les '+accepted.length+' création(s) ci-dessous, mais pas les éléments suivants :\n'+list+'\n\nLa carte ne contient que les créations vérifiées. Vérifie leurs éventuelles dépendances avant de confirmer. '+(typeof question==='string'&&question.trim()?question.trim():'Quel ajustement souhaites-tu pour les éléments restants ?')};
 }
 
 function hmDayDirection_(d,day,q){
