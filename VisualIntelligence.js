@@ -8,8 +8,9 @@ function hmVisualIntentValid_(x){
 function hmVisualPlan_(x){
  if(!x||x.mode!=='question'||!x.view||x.view==='none')return null;
  const mod={finance_summary:['finance'],finance_flow:['finance'],finance_categories:['finance'],performance:['performance'],calendar:['calendar','missions'],objectives:['vision']}[x.view];
- if(!hmVisualIntentValid_(x)||!mod?.includes(x.module)||!x.dataRequired||!x.from||!x.to)return {invalid:true};
- if(!x.view.startsWith('finance_')&&x.scope!=='all')return {invalid:true};
+ if(!hmVisualIntentValid_(x)||!mod?.includes(x.module)||!x.dataRequired)return null;
+ if(!x.from||!x.to)return {invalid:true};
+ if(!x.view.startsWith('finance_')&&x.scope!=='all')return null;
  return {kind:x.view,from:x.from,to:x.to,group:x.group,scope:x.scope};
 }
 function hmVisualText_(s,max=240){return hmAgentClean_(String(s??'')).slice(0,max);}
@@ -52,7 +53,7 @@ function hmVisualReportData_(snapshot,p,today){
   }else if(p.kind==='finance_flow'){
    const bins=hmVisualPeriod_(from,to,p.group),m=new Map(bins.keys.map(k=>[k,Object.fromEntries(scopes.map(s=>[s,[0,0]]))]));
    for(const t of inRange){const x=m.get(bins.key(t.date))[t.scope],i=t.type==='income'?0:1;x[i]=hmVisualAdd_(x[i],t.cents);}
-   v.title='Cartographie des flux financiers';v.columns=[col(p.group==='day'?'Date':p.group==='month'?'Mois':'Année')];
+   v.metrics.push(metric('Transactions sur la période',inRange.length,'count'));v.title='Cartographie des flux financiers';v.columns=[col(p.group==='day'?'Date':p.group==='month'?'Mois':'Année')];
    scopes.forEach((s,i)=>{const a=v.columns.length;v.columns.push(col(labels[s]+' · Entrées','eur'),col(labels[s]+' · Sorties','eur'),col(labels[s]+' · Net','eur'));v.series.push(series(a,i?'income2':'income'),series(a+1,i?'expense2':'expense'));});
    v.rows=bins.keys.map(k=>[k,...scopes.flatMap(s=>{const [a,b]=m.get(k)[s];return [a/100,b/100,hmVisualAdd_(a,-b)/100];})]);
   }else{
@@ -94,9 +95,37 @@ function hmVisualValidate_(v){
  return v;
 }
 function hmVisualFormat_(x,f){if(x===null)return 'Non disponible';if(f==='eur')return x.toFixed(2).replace('.',',')+' €';if(f==='percent')return x+' %';if(f==='minutes')return x+' min';return String(x);}
-function hmVisualAnswer_(v){return v.title+' — '+v.period+'\n\n'+v.metrics.map(m=>m.label+' : '+hmVisualFormat_(m.value,m.format)).join('\n')+'\n\n'+v.note;}
+function hmVisualHasData_(v){
+ if(!v||!Array.isArray(v.rows)||!Array.isArray(v.metrics)||!v.rows.length||!v.rows.every(Array.isArray)||!v.metrics.every(m=>m&&typeof m==='object'))return false;
+ if(v.kind==='objectives'||v.kind==='calendar'||v.kind==='finance_categories')return true;
+ if(v.kind==='performance')return v.rows.some(r=>Number.isFinite(r[1])&&r[1]>0);
+ if(v.kind==='finance_summary')return v.rows.some(r=>Number.isFinite(r[5])&&r[5]>0||Number.isFinite(r[4]));
+ if(v.kind==='finance_flow')return v.metrics.some(m=>m.label==='Transactions sur la période'&&Number.isFinite(m.value)&&m.value>0)||v.rows.some(r=>r.slice(1).some(n=>Number.isFinite(n)&&n!==0));
+ return false;
+}
+
+function hmVisualAnswer_(v){
+ const f=(n,t)=>hmVisualFormat_(n,t),period='Pour la période '+v.period+', ',has=hmVisualHasData_(v);
+ let text='';
+ if(v.kind==='objectives'){
+  const n=v.metrics[0].value,manual=v.metrics[1].value,done=v.metrics[2].value;
+  text=n?period+'tu as '+n+' objectif(s) enregistré(s). Parmi les objectifs affichés, '+manual+' ont un avancement manuel calculable et '+done+' sont atteints selon ce calcul.':period+'aucun objectif enregistré ne correspond aux dates. Je ne peux donc pas mesurer un avancement stratégique à partir de ces objectifs ; on peut examiner tes projets et ton calendrier pour définir la prochaine priorité.';
+ }else if(v.kind==='calendar'||v.kind==='performance'){
+  const total=v.metrics[0].value,done=v.metrics[1].value,rate=v.metrics[2].value;
+  text=total?period+'le calendrier actif contient '+total+' activité(s), dont '+done+' validée(s), soit '+f(rate,'percent')+'. Il reste '+(total-done)+' activité(s) non validée(s), ce qui ne signifie pas nécessairement qu’elles n’ont pas été réalisées.':period+'aucune activité enregistrée ne correspond aux dates. Le taux de validation est donc non calculable, et non égal à zéro.';
+ }else if(v.kind==='finance_summary'){
+  text=period+v.rows.map(r=>r[0]+' : '+f(r[1],'eur')+' d’entrées, '+f(r[2],'eur')+' de sorties et '+f(r[3],'eur')+' de flux net').join(' ; ')+'. '+v.rows.map(r=>r[0]+' : '+(r[4]===null?'trésorerie non calculable faute de solde initial applicable':'trésorerie enregistrée calculée à '+f(r[4],'eur'))).join(' ; ')+'.';
+ }else if(v.kind==='finance_flow'){
+  const n=v.metrics.find(m=>m.label==='Transactions sur la période')?.value||0;
+  text=period+(n?'les flux reposent sur '+n+' transaction(s) enregistrée(s). '+v.metrics.filter(m=>m.label.endsWith('Entrées')||m.label.endsWith('Sorties')).map(m=>m.label+' : '+f(m.value,m.format)).join(' ; ')+'.':'aucun mouvement financier enregistré ne correspond aux dates. Il n’y a donc pas de flux à représenter sur cette période.');
+ }else if(v.kind==='finance_categories'){
+  text=has?period+'les dépenses enregistrées se répartissent en '+v.rows.length+' catégorie(s) par périmètre. La première ligne par montant est « '+v.rows[0][0]+' » ('+v.rows[0][1]+'), avec '+f(v.rows[0][2],'eur')+'.':period+'aucune dépense enregistrée ne correspond aux dates. Il n’y a donc pas de répartition de dépenses à afficher.';
+ }
+ return text+(v.note?'\n\n'+v.note:'');
+}
+
 function hmVisualReport_(plan,today,usage){
  const result=(answer,extra={})=>({ok:true,mode:'generative',action:null,actionState:'none',answer,usage,...extra});
  if(plan.invalid)return result('Précise la période et le périmètre à consulter pour que je puisse calculer un rapport fiable.');
- return hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED',usage};const snap=hmReadSheetState_(hmStateSheet_());try{const visual=hmVisualReportData_(snap,plan,today);return result(hmVisualAnswer_(visual),{visual,revision:snap.revision});}catch(e){const code=String(e?.message||'');const message=code==='VISUAL_RANGE'?'La période ou le volume dépasse la capacité de ce rapport. Demande une période plus courte ou un regroupement mensuel/annuel.':code==='VISUAL_FUTURE'?'Le rapport financier porte sur les mouvements enregistrés jusqu’à aujourd’hui. Choisis une date de fin au plus tard aujourd’hui.':code==='VISUAL_FINANCE_DATA'?'Des données financières incohérentes empêchent un calcul fiable. Vérifie les transactions et soldes initiaux.':'Rapport indisponible : je ne peux pas fournir de chiffres vérifiés.';return result(message,{revision:snap.revision});}});
+ return hmWithSheetLock_(()=>{hmRequireOwner_();if(!hmAgentAuthorized_())return {ok:false,code:'CONSENT_REQUIRED',usage};const snap=hmReadSheetState_(hmStateSheet_());try{const visual=hmVisualReportData_(snap,plan,today);return result(hmVisualAnswer_(visual),{...(hmVisualHasData_(visual)?{visual}:{}),revision:snap.revision});}catch(e){const code=String(e?.message||'');const message=code==='VISUAL_RANGE'?'La période ou le volume dépasse la capacité de ce rapport. Demande une période plus courte ou un regroupement mensuel/annuel.':code==='VISUAL_FUTURE'?'Le rapport financier porte sur les mouvements enregistrés jusqu’à aujourd’hui. Choisis une date de fin au plus tard aujourd’hui.':code==='VISUAL_FINANCE_DATA'?'Des données financières incohérentes empêchent un calcul fiable. Vérifie les transactions et soldes initiaux.':'Rapport indisponible : je ne peux pas fournir de chiffres vérifiés.';return result(message,{revision:snap.revision});}});
 }
