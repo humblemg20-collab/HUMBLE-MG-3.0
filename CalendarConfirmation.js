@@ -44,8 +44,8 @@ function hmCalendarReorgPlan_(state,raw,today,now){
  const movedIds=new Set(changed.map(x=>x.old.id));
  for(const date of [...new Set(changed.map(x=>x.next.date))]){
   const fixed=rows(date).filter(e=>!movedIds.has(e.id)).map(e=>({e,i:interval(e)})).filter(x=>x.i),placed=changed.filter(x=>x.next.date===date).sort((a,b)=>a.start-b.start);
-  for(const p of placed){const clash=fixed.find(x=>x.i[0]<p.end&&p.start<x.i[1]);if(clash)throw Error('Chevauchement : '+p.next.name+' / '+clash.e.name+' ('+date+').');if(gap&&fixed.some(x=>p.start>=x.i[1]&&p.start-x.i[1]<gap||x.i[0]>=p.end&&x.i[0]-p.end<gap))warnings.push('Pause inférieure à '+gap+' min autour de '+p.next.name);}
-  for(let i=1;i<placed.length;i++){if(placed[i].start<placed[i-1].end)throw Error('Chevauchement : '+placed[i-1].next.name+' / '+placed[i].next.name);if(gap&&placed[i].start-placed[i-1].end<gap)warnings.push('Pause inférieure à '+gap+' min entre '+placed[i-1].next.name+' et '+placed[i].next.name);}
+  for(const p of placed){const clash=fixed.find(x=>x.i[0]<p.end&&p.start<x.i[1]);if(clash){const reason='Chevauchement : '+p.next.name+' / '+clash.e.name+' ('+date+').',e=Error(reason);e.proposalIssue={field:'placements.newTime',reason,code:'SCHEDULE_CONFLICT',date,freeSlots:hmOrgFree_(rows(date),date,today,now,360,1320).slice(0,8)};throw e;}if(gap&&fixed.some(x=>p.start>=x.i[1]&&p.start-x.i[1]<gap||x.i[0]>=p.end&&x.i[0]-p.end<gap))warnings.push('Pause inférieure à '+gap+' min autour de '+p.next.name);}
+  for(let i=1;i<placed.length;i++){if(placed[i].start<placed[i-1].end){const reason='Chevauchement : '+placed[i-1].next.name+' / '+placed[i].next.name,e=Error(reason);e.proposalIssue={field:'placements.newTime',reason,code:'SCHEDULE_CONFLICT',date,freeSlots:hmOrgFree_(rows(date),date,today,now,360,1320).slice(0,8)};throw e;}if(gap&&placed[i].start-placed[i-1].end<gap)warnings.push('Pause inférieure à '+gap+' min entre '+placed[i-1].next.name+' et '+placed[i].next.name);}
  }
  const byId=new Map(changed.map(x=>[x.old.id,x.next]));
  d.calendarEvents=(d.calendarEvents||[]).map(e=>byId.get(e.id)||e);
