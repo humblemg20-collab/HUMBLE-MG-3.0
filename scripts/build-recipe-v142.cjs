@@ -18,6 +18,7 @@ const a={calls:3,input:100,output:5,cached:0,reasoning:0,micro:100,pending:0,uns
 assert.equal(JSON.stringify(c.hmrRedact_({token:'abc',proposalId:'abc',nested:{apiKey:'abc',name:'ok'}})),'{"nested":{"name":"ok"}}');
 const client=ui.match(/<script>([\s\S]*?)<\/script>/)[1].replace('<?!= catalog ?>',JSON.stringify(cases));new vm.Script(client);
 assert(template.includes('function hmrConfirmPrayer_'));assert(!template.includes('hmMailAction_('));assert.equal(c.hmrPrayerTarget_({kind:'complete_mission',targetName:'Prière et méditation',targetDate:'2026-12-11'},'2026-12-11'),true);assert.equal(c.hmrPrayerTarget_({kind:'send_email'},'2026-12-11'),false);assert.equal(c.hmrPrayerTarget_({kind:'complete_mission',targetName:'Autre mission',targetDate:'2026-12-11'},'2026-12-11'),false);assert.equal(c.hmrPrayerTarget_({kind:'complete_mission',targetName:'Prière et méditation',targetDate:'2026-12-12'},'2026-12-11'),false);
+assert(ui.includes('targets={4:[0],5:[0],13:[1,2,3,6,7]}'));assert(template.includes("if(id!==13&&step>0"));assert(template.includes("version:'V143-P0'"));
 console.log('PASS recipe checks: 11 non-Gmail cases, 20 non-Gmail benchmark prompts, isolation/owner gates, unknown sheet refusal, real state validator, usage delta, redaction, UI syntax, exact prayer-only confirmation guard.');
 if(process.argv.includes('--check'))process.exit(0);
 const [stage,prod,out]=process.argv.slice(2);assert(stage&&prod&&out,'Usage: node scripts/build-recipe-v142.cjs <existing staging directory> <production snapshot> <new output directory>');
