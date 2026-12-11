@@ -50,13 +50,13 @@ function hmMemoryWriteThread_(sheet,row,a,old){
   if(chunks.length>HMG_MEMORY_.maxChunks)return false;
   const preview=[messages[0],...messages.slice(-3)].map(m=>m.content.slice(0,400)).join('\n').slice(0,1800);
   const manifest={...meta,count:messages.length,bytes:bytes.length,chunks:chunks.length,preview};
-  values=[a.id,'m:'+Utilities.base64Encode(hmMemoryBytes_(manifest)),...chunks];
+  let encoded='m:'+Utilities.base64Encode(hmMemoryBytes_(manifest));if(encoded.length>14000){manifest.preview=preview.slice(0,400);encoded='m:'+Utilities.base64Encode(hmMemoryBytes_(manifest));}if(encoded.length>14000)return false;values=[a.id,encoded,...chunks];
  }
  while(values.length<2+(old?.chunks||0))values.push('');
  if(sheet.getMaxColumns()<values.length)sheet.insertColumnsAfter(sheet.getMaxColumns(),values.length-sheet.getMaxColumns());
  sheet.getRange(row,1,1,values.length).setValues([values]);SpreadsheetApp.flush();return true;
 }
-function hmMemoryMessages_(a){if(!Array.isArray(a)||!a.length||a.length>HMG_MEMORY_.maxMessages)throw Error('Nombre de messages invalide.');return a.map(x=>{if(!x||!['user','assistant'].includes(x.role)||!['local','external','user'].includes(x.origin)||x.role==='user'&&x.origin!=='user'||x.role==='assistant'&&x.origin==='user')throw Error('Message invalide.');const scope=x.scope===null?null:x.scope;if(scope!==null&&!['planning','vision','finance','all'].includes(scope))throw Error('Périmètre invalide.');if(x.origin==='external'&&!scope||x.origin==='local'&&scope!==null)throw Error('Origine invalide.');if(x.visual!==undefined&&x.role!=='assistant')throw Error('Rapport visuel invalide.');return {role:x.role,content:hmMemoryText_(x.content,x.role==='assistant'?12000:6000),origin:x.origin,scope,...(x.visual!==undefined?{visual:hmVisualValidate_(x.visual)}:{})};});}
+function hmMemoryMessages_(a){if(!Array.isArray(a)||!a.length||a.length>HMG_MEMORY_.maxMessages)throw Error('Nombre de messages invalide.');return a.map(x=>{if(!x||!['user','assistant'].includes(x.role)||!['local','external','user'].includes(x.origin)||x.role==='user'&&x.origin!=='user'||x.role==='assistant'&&x.origin==='user')throw Error('Message invalide.');const scope=x.scope===null?null:x.scope;if(scope!==null&&!['planning','vision','finance','all'].includes(scope))throw Error('Périmètre invalide.');if(x.origin==='external'&&!scope||x.origin==='local'&&scope!==null)throw Error('Origine invalide.');if(x.visual!==undefined&&x.role!=='assistant')throw Error('Rapport visuel invalide.');return {role:x.role,content:hmMemoryText_(x.content,x.role==='assistant'?12000:6000),origin:x.origin,scope,...(x.visual!==undefined?{visual:hmVisualValidate_(x.visual)}:{}),...(x.role==='assistant'&&hmWorkEvent_(x.actionEvent)?{actionEvent:hmWorkEvent_(x.actionEvent)}:{})};});}
 function hmMemory_(op,p,expectedAccount){const m=hmRequireMember_();if(m.email!==expectedAccount)throw Error('Session modifiée.');if(!p||typeof p!=='object'||Array.isArray(p))throw Error('Requête invalide.');if(op==='aiConsent')return hmAgentSetConsent_(p.enabled);
  return hmWithSheetLock_(()=>{hmRequireMember_();const create=op==='save'||op==='addNote'||op==='agentAddNote',db=hmMemoryRows_(create),find=id=>db.rows.find(x=>x.id===id),threads=db.rows.filter(x=>x.kind==='thread'),notes=db.rows.filter(x=>x.kind==='note'),now=new Date().toISOString();
   if(op==='list')return hmMemoryListView_(threads,notes,p);
@@ -79,7 +79,7 @@ function hmMemory_(op,p,expectedAccount){const m=hmRequireMember_();if(m.email!=
    if(append&&p.appendFrom!==(old?hmMemoryCount_(old):0))return {ok:false,code:'CONFLICT'};
    const messages=append?[...(old?.messages||[]),...incoming]:incoming;
    if(messages.length>HMG_MEMORY_.maxMessages||hmMemoryBytes_(messages).length>HMG_MEMORY_.maxBytes)return {ok:false,code:'THREAD_LIMIT'};
-   const a={kind:'thread',id:p.id,uid:m.uid,rev:p.rev+1,title,created:old?.created||now,updated:now,messages,skillId};
+   const a={kind:'thread',id:p.id,uid:m.uid,rev:p.rev+1,title,created:old?.created||now,updated:now,messages,skillId,...(append&&old?.workingMemory?{workingMemory:old.workingMemory}:{})};
    if(!hmMemoryWriteThread_(db.sheet,old?.row||db.sheet.getLastRow()+1,a,old))return {ok:false,code:'THREAD_LIMIT'};
    return hmMemorySaveReply_(a,append,p,threads,notes);
   }
