@@ -1,6 +1,6 @@
 /** LOT 5 — native tool loop, server verified operations, no execution during reasoning. */
 const HMG_AUTONOMY_=Object.freeze({key:'HMG_AUTONOMY_PROPOSAL_V1',maxSteps:5,maxRepair:2,maxMs:240000,maxInputBytes:180000,maxOutput:25000});
-function hmAutonomyKinds_(){return ['create_mission','create_recurring_mission','schedule_free_mission','modify_mission','move_mission','reorganize_day','complete_mission','reopen_mission','complete_mission_item','reopen_mission_item','complete_pilot_action','reopen_pilot_action','add_mission_deliverable','rename_mission_deliverable','set_deliverable_note','set_daily_priority','create_pilot_project','create_pilot_action','create_finance_transaction','update_finance_transaction','delete_finance_transaction','set_finance_budget','delete_finance_budget','create_finance_obligation','settle_finance_obligation','cancel_finance_settlement','delete_finance_obligation','create_finance_asset','update_finance_asset','delete_finance_asset','set_finance_opening'];}
+function hmAutonomyKinds_(){return ['create_mission','create_recurring_mission','schedule_free_mission','modify_mission','move_mission','reorganize_day','complete_mission','reopen_mission','complete_mission_item','reopen_mission_item','complete_pilot_action','reopen_pilot_action','add_mission_deliverable','rename_mission_deliverable','set_deliverable_note','set_daily_priority','create_pilot_project','create_pilot_action','create_finance_transaction','update_finance_transaction','delete_finance_transaction','set_finance_budget','delete_finance_budget','create_finance_obligation','settle_finance_obligation','cancel_finance_settlement','delete_finance_obligation','create_finance_asset','update_finance_asset','delete_finance_asset','set_finance_opening',"set_vision_text","create_objective","update_objective","delete_objective","add_key_result","set_key_result_current","create_okr_metric","set_okr_daily_result","set_okr_period_target","set_okr_reference_target","create_traguardo","set_traguardo_step","set_traguardo_metric","change_objective_domain","edit_key_result","remove_key_result","link_calendar_okr","manage_okr_link","create_project_okr","clone_traguardo","set_pilot_slot","stop_pilot_action","set_pilot_reminder","set_pilot_project_metric","link_pilot_action_metric","set_pilot_time_rule","replace_pilot_action","resume_pilot_action","set_pilot_project_path","set_pilot_daily_goal","set_historical_routine_hours","set_generated_routine_reminder","remove_mission_deliverable","set_deliverable_url","remove_deliverable_proof","set_performance_review","set_performance_correction","reopen_performance_review","set_notification_switch","set_notification_lead","create_exact_series","create_flexible_mission","edit_calendar_mission","set_calendar_project_goal","set_historical_goal","set_mission_reminder","set_mission_goal"];}
 function hmAutonomyDraft_(raw){
  if(!raw||raw.kind!=='autonomy_plan'||Object.keys(raw).some(k=>!['kind','operations'].includes(k))||!Array.isArray(raw.operations)||raw.operations.length<1||raw.operations.length>20)return null;
  const kinds=new Set(hmAutonomyKinds_()),operations=[];
@@ -94,6 +94,16 @@ function hmAutonomyPilotCreate_(state,a,today,now,seed){
 }
 
 function hmAutonomyStep_(state,a,today,now,seed,stamp,created){
+ const spec=hmActionSpec_(a.kind);
+ if(spec.contract==='calendar_flexible_v1')return hmAutonomyFlexibleStep_(state,a,today,now,seed,created);
+ if(['create_exact_series','set_mission_reminder','set_mission_goal'].includes(a.kind))return hmAutonomyCalendarExtraStep_(state,a,today,now,seed,created);
+ if(spec.contract==='vision_action_v1')return hmAutonomyVisionStep_(state,a,today,seed);
+ if(spec.contract==='vision_extended_v1')return hmAutonomyVisionExtraStep_(state,a,today,seed,stamp);
+ if(spec.contract==='routine_extended_v1')return hmAutonomyRoutineStep_(state,a,today,now,seed);
+ if(['set_pilot_slot','stop_pilot_action','set_pilot_reminder','set_pilot_project_metric','link_pilot_action_metric'].includes(a.kind))return hmAutonomyPilotStep_(state,a,today,now,seed);
+ if(spec.contract==='review_action_v1')return hmAutonomyReviewStep_(state,a,today);
+ if(spec.contract==='notification_action_v1')return hmAutonomyNoticeStep_(state,a);
+ if(spec.contract==='deliverable_action_v1')return hmAutonomyDeliverableStep_(state,a,today,seed);
  if(['create_pilot_project','create_pilot_action'].includes(a.kind))return hmAutonomyPilotCreate_(state,a,today,now,seed);
  if(hmActionSpec_(a.kind)?.module==='finance')return hmAutonomyFinanceStep_(state,a,today,seed);
  if(['create_mission','create_recurring_mission','schedule_free_mission'].includes(a.kind)){
@@ -189,7 +199,7 @@ function hmAutonomyCompute_(snapshot,raw,today,now,seed,stamp){
   const x=a.operations[i];try{const p=hmAutonomyStep_(d,x,today,now,seed+'-'+i,stamp,created);if(!p?.state||!p.view?.after)throw Error('Aperçu incomplet.');d=hmValidateState_(p.state);views.push(p.view);}
   catch(e){const err=Error('Étape '+(i+1)+' · '+x.kind+' : '+String(e.message||'Contrat invalide.'));err.proposalIssue={field:'operations['+i+']',reason:err.message,kind:x.kind,index:i,...(e.proposalIssue||{})};throw err;}
  }
- const finalCreated=new Map();for(const e of d.calendarEvents||[]){if(typeof e.id==='string'&&e.id.startsWith('cal-'+seed+'-')&&e.time&&e.end){const total=(finalCreated.get(e.date)||0)+hmOrgMinute_(e.end)-hmOrgMinute_(e.time);if(total>240)throw Error('Plus de 4 heures de nouvelles missions le '+e.date+'.');finalCreated.set(e.date,total);}}
+ const finalCreated=new Map();for(const e of d.calendarEvents||[]){if(typeof e.id==='string'&&e.id.startsWith('cal-'+seed+'-')&&e.time){const start=hmOrgMinute_(e.time),end=hmOrgMinute_(e.end),total=(finalCreated.get(e.date)||0)+(end===null?30:end-start);if(total>240)throw Error('Plus de 4 heures de nouvelles missions le '+e.date+'.');finalCreated.set(e.date,total);}}
  if(hmCalendarDigest_(d)===hmCalendarDigest_(snapshot))throw Error('Aucun changement net.');
  const lines=[];views.forEach((v,i)=>{lines.push({text:(i+1)+'. '+v.title});if(v.before){lines.push({text:'Avant : '+v.before.name,small:true},...(v.before.lines||[]).map(x=>({text:x.text,small:true})));}lines.push({text:'Après : '+v.after.name},...(v.after.lines||[]));if(v.warning)lines.push({text:v.warning,small:true});});
  const view={title:'Plan d’action vérifié par le serveur',before:null,after:{heading:'Avant / après · ordre d’exécution',name:a.operations.length+' opération(s)',lines},dates:[],summary:a.operations.length+' opération(s) vérifiées',warning:'Une seule écriture interne, après confirmation. Aucune action externe incluse.'};

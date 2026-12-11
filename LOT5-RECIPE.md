@@ -1,4 +1,4 @@
-﻿# LOT 5 — Boucle d'autonomie — recette technique
+# LOT 5 — Boucle d'autonomie — recette technique
 
 ## Statut et périmètre
 
@@ -33,3 +33,10 @@ Le cahier des charges mentionne 119 actions. Le registre de départ contient 126
 - Les contrôles Chrome sont les recettes locales héritées, pas une recette dédiée du nouveau panneau de confirmation; le nouveau raccordement client est contrôlé statiquement.
 - Aucun appel OpenAI réel, aucun coût généré, aucune clé ajoutée. La validation réelle des function_call/function_call_output avec Luna/Terra, la carte native en navigateur sur Apps Script et le comportement de la transaction sur Google Sheets restent à réaliser dans un environnement isolé.
 - Le registre complet, les lectures et validations réelles des outils spécialisés, le mélange Gmail/consignes, ainsi que l'extension des diagnostics et de la correction aux autres modules restent ouverts. Le LOT 5 est donc une première implémentation testée, non intégralement livré ni validé en production.
+
+## Extension 5.1 — Contrats internes (deuxième itération)
+
+- 47 nouveaux contrats métiers, total 78 sur les 126 entrées initiales. Réutilisation des validateurs et règles des planificateurs existants : 20 contrats Vision/OKR/Traguardo, 12 routines/Daily Pilot, 3 livrables sans fichier, 3 revues, 2 préférences de notification, 7 actions calendrier (séries exactes, missions à plusieurs livrables, édition, associations et rappels).
+- Simulations sur copie côté serveur, identifiants déterministes, conservation des preuves et de l’historique KR, contrôles des conflits sur les séries et règles, résultat vérifié avec la validation intégrale de l’état. Le client et le serveur partagent la liste des types admis. Le fichier AutonomyAdapters.js transpose des planificateurs qui étaient auparavant exclusivement dans le navigateur ; ces deux implémentations devront rester synchronisées.
+- 33 tests ciblés au total (11 nouveaux scénarios multi-contrats, incluant la création d’un projet puis ses liens dans le même lot). Les appels fournisseurs et le stockage restent simulés. Les suppressions calendaires nouvelles et l’extension de leur portée restent au LOT 7.
+- Le périmètre externe (Gmail, consignes, fichiers, archives, restaurations, invitations, notifications externes), quelques contrats internes et la recette réelle restent ouverts. La documentation précédente décrit le premier état de 31 contrats, cette section le met à jour.
