@@ -1,6 +1,7 @@
 /** V72 - owner-only Meeting Intelligence; source stored separately from chat. */
 const HMG_MEETING_=Object.freeze({id:'meeting_intelligence_v1',tab:'HMG_AI_MEETINGS_V1',maxChars:150000,chunkChars:7000,slots:22,maxRows:100});
 function hmMeetingLimits_(profile){
+ if(['autonomy_action','autonomy_read'].includes(profile))return {maxBytes:HMG_AGENT_.maxBytes,maxOutput:3000,maxAnswer:6000};
  if(profile==='meeting_analysis')return {maxBytes:1000000,maxOutput:5000,maxAnswer:5800};
  if(profile==='meeting_full')return {maxBytes:1000000,maxOutput:4000,maxAnswer:5800};
  if(profile==='meeting_audit')return {maxBytes:1000000,maxOutput:5000,maxAnswer:5800};
