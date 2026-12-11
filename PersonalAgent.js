@@ -1152,7 +1152,7 @@ function hmLongThreadContext_(stored,q,history){
 function hmAgentAsk_(question,options,expectedAccount){
  const turn={};let r;try{r=hmAgentAskCore_(question,options,expectedAccount,turn);if(r?.ok&&r.actionRequested===true&&options?.unified===true&&!r.action){turn.routeReview=true;r=hmAgentAskCore_(question,options,expectedAccount,turn);if(r?.actionRequested===true)r=hmWorkClarifyReply_('Quelle modification veux-tu que je prépare exactement ?',r.revision);}}catch(e){if(!turn.ops?.length)throw e;r={ok:false,code:'CONTEXT_FOLLOWUP_FAILED'};}
  if(turn.standingOffer&&r?.ok&&hmAgentAuthorized_()&&(!turn.mailDerived||hmMailAllowed_())){try{if(r.action){r={...r,answer:String(r.answer||'')+'\n\n'+hmStandingOfferText_(turn.standingOffer.texte),standingOffer:turn.standingOffer.texte};}else if(!turn.standingPrimary){const p=hmStandingPreview_(turn.standingOffer,true);r={...r,action:p.action,standingProposal:p,actionState:'candidate',revision:turn.revision,visual:null};}}catch(e){r={...r,answer:String(r.answer||'')+'\n\n'+String(e.message||'Consigne non préparée.')};}}
- if(!turn.ops?.length||!hmAgentAuthorized_()||turn.mailDerived&&!hmMailAllowed_())return r;
+ if(!turn.ops?.length||!hmAgentAuthorized_()||turn.mailDerived&&!hmMailAllowed_())return typeof hmTrustAttach_==='function'?hmTrustAttach_(r,options,turn):r;
  if(!r?.ok){if(['CONSENT_REQUIRED','MAIL_CONSENT_REQUIRED'].includes(r?.code))return r;r={ok:true,answer:'La correction de contexte est prise en compte pour ce fil. Je n’ai pas pu préparer la suite. Aucune action n’a été exécutée.',mode:'generative',action:null,actionState:'none',revision:turn.revision};}
  return {...r,visual:null,constraintOps:turn.ops,constraintNotice:turn.notice};
 }
