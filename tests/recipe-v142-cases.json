@@ -23,7 +23,7 @@
     "title": "Continuité Gmail",
     "steps": [],
     "expect": "Prospect, rédaction signée, carte d'envoi vers le destinataire exact.",
-    "blocked": "Boîte Gmail de test et destinataire contrôlé nécessaires; aucun envoi réel."
+    "blocked": "SUSPENDU — Gmail hors périmètre sur décision du propriétaire."
   },
   {
     "id": 4,
@@ -32,7 +32,7 @@
       "La prière et méditation d'aujourd'hui est faite, valide-la avec ses livrables"
     ],
     "expect": "Carte puis mission et livrables validés; rejouer à 09:45, 00:30 et 23:30.",
-    "limit": "Observation de la carte seulement; confirmation et trois horaires réels non couverts par ce lanceur."
+    "limit": "Confirmation interne ciblée sur les deux livrables fictifs; les trois horaires réels restent à rejouer."
   },
   {
     "id": 5,
@@ -131,7 +131,7 @@
     "title": "Gmail par date",
     "steps": [],
     "expect": "Tous les emails du 8 décembre 2026 concernant AfriGreen24, pas ceux du 9.",
-    "blocked": "Boîte de test avec messages datés nécessaire; lot 8 non livré."
+    "blocked": "SUSPENDU — Gmail hors périmètre sur décision du propriétaire."
   },
   {
     "id": 13,
@@ -139,6 +139,6 @@
     "steps": [],
     "benchmark": true,
     "expect": "Coût total et moyen avant/après, tokens cache et modèles.",
-    "limit": "Les 20 questions proviennent du fichier lot4-benchmark-cases.json; baseline réelle avant V142 indisponible."
+    "limit": "20 questions hors Gmail; deux questions remplacées. Aucun benchmark réel avant V142."
   }
 ]
